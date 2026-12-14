@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { publishRequest, publishResponse } from '@internal/realtime-protocol';
 import type { PublishRequest } from '@internal/realtime-protocol';
 
-const publishErrorBody = z.object({
-  error: z.object({ code: z.string(), message: z.string() }).partial(),
-}).partial();
+const publishErrorBody = z
+  .object({
+    error: z.object({ code: z.string(), message: z.string() }).partial(),
+  })
+  .partial();
 
 export class RealtimeError extends Error {
   code: string;
@@ -51,9 +53,15 @@ export class RealtimeServer {
   }
 
   async publish(opts: PublishOptions): Promise<{ eventId: string }> {
-    const body = publishRequest.parse({ channel: opts.channel, event: opts.event, data: opts.data });
+    const body = publishRequest.parse({
+      channel: opts.channel,
+      event: opts.event,
+      data: opts.data,
+    });
     const result = await Effect.runPromise(Effect.result(this.publishEffect(body)));
-    if (Result.isFailure(result)) {throw result.failure;}
+    if (Result.isFailure(result)) {
+      throw result.failure;
+    }
     return result.success;
   }
 
@@ -62,16 +70,21 @@ export class RealtimeServer {
     const url = `${baseUrl}/v1/apps/${encodeURIComponent(appId)}/events`;
     const attempt = Effect.gen(function* () {
       const res = yield* Effect.tryPromise({
-        try: (signal) => fetch(url, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify(body),
-          signal,
-        }),
-        catch: (error) => new RealtimeError('network_error', error instanceof Error ? error.message : 'network error'),
+        try: (signal) =>
+          fetch(url, {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify(body),
+            signal,
+          }),
+        catch: (error) =>
+          new RealtimeError(
+            'network_error',
+            error instanceof Error ? error.message : 'network error',
+          ),
       });
 
       const json: unknown = yield* Effect.promise(() => res.json().catch(() => null));
@@ -79,15 +92,19 @@ export class RealtimeServer {
       if (!res.ok) {
         const errBody = publishErrorBody.safeParse(json);
         const err = errBody.success ? errBody.data.error : undefined;
-        return yield* Effect.fail(new RealtimeError(
-          err?.code ?? `http_${res.status}`,
-          err?.message ?? `publish failed with status ${res.status}`,
-          res.status,
-        ));
+        return yield* Effect.fail(
+          new RealtimeError(
+            err?.code ?? `http_${res.status}`,
+            err?.message ?? `publish failed with status ${res.status}`,
+            res.status,
+          ),
+        );
       }
       const parsed = publishResponse.safeParse(json);
       if (!parsed.success) {
-        return yield* Effect.fail(new RealtimeError('bad_response', 'publish response failed validation', res.status));
+        return yield* Effect.fail(
+          new RealtimeError('bad_response', 'publish response failed validation', res.status),
+        );
       }
       return { eventId: parsed.data.eventId };
     });
@@ -97,17 +114,19 @@ export class RealtimeServer {
       Effect.timeoutOption(timeoutMs),
       Effect.flatMap((out) =>
         out._tag === 'None'
-          ? Effect.fail(new RealtimeError('network_error', `publish timed out after ${timeoutMs}ms`))
-          : Effect.succeed(out.value)),
+          ? Effect.fail(
+              new RealtimeError('network_error', `publish timed out after ${timeoutMs}ms`),
+            )
+          : Effect.succeed(out.value),
+      ),
       Effect.retry(
-        Schedule.min([
-          Schedule.exponential('1 second'),
-          Schedule.spaced('8 seconds'),
-        ]).pipe(
+        Schedule.min([Schedule.exponential('1 second'), Schedule.spaced('8 seconds')]).pipe(
           Schedule.jittered,
           Schedule.upTo({ times: maxRetries }),
           Schedule.setInputType<RealtimeError>(),
-          Schedule.while(({ input }) => input.code === 'network_error' || (input.status ?? 0) >= 500),
+          Schedule.while(
+            ({ input }) => input.code === 'network_error' || (input.status ?? 0) >= 500,
+          ),
         ),
       ),
     );
