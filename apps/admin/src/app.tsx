@@ -199,7 +199,12 @@ export default function App() {
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <AccountCard accountId={account.id} accounts={[account]} onSignOut={logout} />
+          <AccountCard
+            accountId={account.id}
+            accounts={[account]}
+            items={[{ label: `Build ${__COMMIT_HASH__}` }]}
+            onSignOut={logout}
+          />
         </SidebarFooter>
       </DashboardShellSidebar>
 
