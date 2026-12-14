@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   BroadcastIcon,
   LightningIcon,
@@ -31,10 +31,6 @@ function toSeries(at: string, series: Array<TimelineSeries>) {
     t: new Date(now - (TIMELINE_MINUTES - 1 - i) * 60_000),
     ...Object.fromEntries(series.map((s) => [s.key, s.buckets[i] ?? 0])),
   }));
-}
-
-interface DashboardViewProps {
-  onError: (message: string) => void;
 }
 
 function MetricCard({ icon: Icon, label, tone, value }: {
@@ -102,39 +98,21 @@ function formatMegabytes(value: number): string {
   return `${value.toPrecision(2)} MB`;
 }
 
-export function DashboardView({ onError }: DashboardViewProps) {
-  const [stats, setStats] = useState<LiveStatsResponse | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setStats(await api<LiveStatsResponse>('/stats'));
-    } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
-    }
-  }, [onError]);
-
-  const manualRefresh = () => {
-    setRefreshing(true);
-    void load().finally(() => setRefreshing(false));
-  };
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- load() sets state only after awaiting; the effect starts polling when the view mounts
-    void load();
-    const interval = setInterval(() => {
-      if (!document.hidden) {void load();}
-    }, POLL_MS);
-    return () => clearInterval(interval);
-  }, [load]);
+export function DashboardView() {
+  const { data: stats, isRefetching, refetch } = useQuery({
+    queryKey: ['stats'],
+    queryFn: () => api<LiveStatsResponse>('/stats'),
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+  });
 
   const totals = stats?.totals;
 
   return (
     <div className="flex flex-col gap-5">
       <LiveRefreshHeader
-        onRefresh={manualRefresh}
-        refreshing={refreshing}
+        onRefresh={() => { void refetch(); }}
+        refreshing={isRefetching}
         updatedAt={stats?.at}
       />
 

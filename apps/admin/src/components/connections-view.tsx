@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { PaperPlaneTiltIcon, PlugsConnectedIcon } from '@phosphor-icons/react/dist/ssr';
 import { Badge } from '@/siteplane/components/badge';
@@ -255,27 +256,16 @@ function ConnectionDetail({ conn, missing, onError }: {
   missing: boolean;
   onError: (message: string) => void;
 }) {
-  const [appChannels, setAppChannels] = useState<Array<AppChannel>>([]);
   const appId = conn?.appId;
 
-  const loadChannels = useCallback(async () => {
-    if (!appId) {return;}
-    try {
-      const res = await api<AppChannelsResponse>(`/apps/${appId}/channels`);
-      setAppChannels(res.channels);
-    } catch {
-      setAppChannels([]);
-    }
-  }, [appId]);
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- loadChannels() sets state only after awaiting; the effect restarts polling when the app changes
-    void loadChannels();
-    const interval = setInterval(() => {
-      if (!document.hidden) {void loadChannels();}
-    }, POLL_MS);
-    return () => clearInterval(interval);
-  }, [loadChannels]);
+  const { data: channelsData } = useQuery({
+    queryKey: ['app-channels', appId],
+    queryFn: () => api<AppChannelsResponse>(`/apps/${appId}/channels`).catch(() => null),
+    enabled: appId !== undefined,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+  });
+  const appChannels = channelsData?.channels ?? [];
 
   return (
     <Card>
@@ -309,32 +299,14 @@ function ConnectionDetail({ conn, missing, onError }: {
 }
 
 export function ConnectionsView({ onError }: ConnectionsViewProps) {
-  const [data, setData] = useState<ConnectionsResponse | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const { data, isRefetching, refetch } = useQuery({
+    queryKey: ['connections'],
+    queryFn: () => api<ConnectionsResponse>('/connections'),
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+  });
   const [page, setPage] = useState(1);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      setData(await api<ConnectionsResponse>('/connections'));
-    } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
-    }
-  }, [onError]);
-
-  const manualRefresh = () => {
-    setRefreshing(true);
-    void load().finally(() => setRefreshing(false));
-  };
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- load() sets state only after awaiting; the effect starts polling when the view mounts
-    void load();
-    const interval = setInterval(() => {
-      if (!document.hidden) {void load();}
-    }, POLL_MS);
-    return () => clearInterval(interval);
-  }, [load]);
 
   const connections = data?.connections ?? [];
   const totalPages = Math.max(1, Math.ceil(connections.length / PAGE_SIZE));
@@ -345,8 +317,8 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
   return (
     <div className="flex flex-col gap-5">
       <LiveRefreshHeader
-        onRefresh={manualRefresh}
-        refreshing={refreshing}
+        onRefresh={() => { void refetch(); }}
+        refreshing={isRefetching}
         updatedAt={data?.at}
       />
 

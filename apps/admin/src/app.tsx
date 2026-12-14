@@ -1,18 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
-import { SignIn, useAuth, useUser } from '@clerk/clerk-react';
-import {
-  GaugeIcon,
-  KeyIcon,
-  LinkSimpleIcon,
-  PlugsConnectedIcon,
-  RocketIcon,
-  ScrollIcon,
-  SquaresFourIcon,
-} from '@phosphor-icons/react/dist/ssr';
-import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
-import { AccountCard } from '@/siteplane/components/account-card';
 import type { AccountCardAccount } from '@/siteplane/components/account-card';
+import { AccountCard } from '@/siteplane/components/account-card';
 import { Badge } from '@/siteplane/components/badge';
 import {
   DashboardShell,
@@ -36,19 +23,33 @@ import {
   SidebarMenuItem,
 } from '@/siteplane/components/sidebar';
 import { Spinner } from '@/siteplane/components/spinner';
-import { notify } from './notify';
-import { api, setTokenGetter } from './api';
-import { FlaroLogo, FlaroMark } from './components/flaro-logo';
+import { SignIn, useAuth, useUser } from '@clerk/clerk-react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
+import {
+  GaugeIcon,
+  KeyIcon,
+  LinkSimpleIcon,
+  PlugsConnectedIcon,
+  RocketIcon,
+  ScrollIcon,
+  SquaresFourIcon,
+} from '@phosphor-icons/react/dist/ssr';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
 import type { AdminApp, AuditEntry } from './api';
+import { api, setAuthFailureHandler, setTokenGetter } from './api';
 import { ApplicationsView } from './components/applications-view';
+import { AuditLogView } from './components/audit-log-view';
 import { ConnectionsView } from './components/connections-view';
 import { DashboardView } from './components/dashboard-view';
-import { AuditLogView } from './components/audit-log-view';
+import { FlaroLogo, FlaroMark } from './components/flaro-logo';
 import { GenerateTokenView } from './components/generate-token-view';
 import { QuickStartView } from './components/quick-start-view';
-import { SecretDialog } from './components/secret-dialog';
 import type { SecretValue } from './components/secret-dialog';
+import { SecretDialog } from './components/secret-dialog';
 import { TestConsoleView } from './components/test-console-view';
+import { notify } from './notify';
 
 const NAV_GROUPS: Array<{ label: string; items: Array<{ path: string; label: string; icon: PhosphorIcon }> }> = [
   {
@@ -82,44 +83,40 @@ function initialsOf(name: string, email: string): string {
 export default function App() {
   const { isLoaded, isSignedIn, getToken, signOut } = useAuth();
   const { user } = useUser();
-
-  useEffect(() => {
-    if (!isSignedIn) { setTokenGetter(null); return; }
-    setTokenGetter(getToken);
-  }, [isSignedIn, getToken]);
-
-  const [location] = useLocation();
-  const title = NAV_ITEMS.find((item) => item.path === location)?.label ?? 'Dashboard';
-  const [apps, setApps] = useState<Array<AdminApp>>([]);
-  const [audit, setAudit] = useState<Array<AuditEntry>>([]);
-  const [secret, setSecret] = useState<SecretValue | null>(null);
-  const [activeAppId, setActiveAppId] = useState('');
+  const queryClient = useQueryClient();
 
   const logout = useCallback(() => {
     if (isSignedIn) { void signOut(); }
   }, [isSignedIn, signOut]);
 
-  const refresh = useCallback(async () => {
-    try {
-      const d = await api<{ apps: Array<AdminApp> }>('/apps');
-      setApps(d.apps);
-      const a = await api<{ entries: Array<AuditEntry> }>('/audit');
-      setAudit(a.entries);
-    } catch (error) {
-      notify.error(error instanceof Error ? error.message : String(error));
-      if (error instanceof Error && /403|401/.test(error.message)) {logout();}
-    }
-  }, [logout]);
+  useEffect(() => {
+    if (!isSignedIn) { setTokenGetter(null); setAuthFailureHandler(null); return; }
+    setTokenGetter(getToken);
+    setAuthFailureHandler(logout);
+  }, [isSignedIn, getToken, logout]);
 
-  // oxlint-disable-next-line react/set-state-in-effect -- refresh() sets state only after awaits; the effect syncs data when auth state changes
-  useEffect(() => { if (isSignedIn) {void refresh();} }, [isSignedIn, refresh]);
+  const [location] = useLocation();
+  const title = NAV_ITEMS.find((item) => item.path === location)?.label ?? 'Dashboard';
+  const [secret, setSecret] = useState<SecretValue | null>(null);
+  const [activeAppId, setActiveAppId] = useState('');
+
+  const { data: apps = [] } = useQuery({
+    queryKey: ['apps'],
+    queryFn: () => api<{ apps: Array<AdminApp> }>('/apps').then((d) => d.apps),
+    enabled: isSignedIn === true,
+  });
+  const { data: audit = [] } = useQuery({
+    queryKey: ['audit'],
+    queryFn: () => api<{ entries: Array<AuditEntry> }>('/audit').then((a) => a.entries),
+    enabled: isSignedIn === true,
+  });
 
   useEffect(() => {
     document.title = `${title} — Flaro Admin`;
   }, [title]);
 
   const run = (fn: () => Promise<void>) => {
-    fn().then(refresh).catch((error: unknown) => {
+    fn().then(() => queryClient.invalidateQueries()).catch((error: unknown) => {
       notify.error(error instanceof Error ? error.message : String(error));
     });
   };
@@ -137,11 +134,6 @@ export default function App() {
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-muted/40 p-4">
         <FlaroLogo className="h-10" />
         <SignIn />
-        <p className="max-w-sm text-center text-muted-foreground text-xs">
-          Requires a Clerk token with an admin claim (JWT template
-          realtime-admin, org role, or public_metadata.role). The first user
-          to sign in is granted admin automatically.
-        </p>
       </div>
     );
   }
@@ -209,7 +201,7 @@ export default function App() {
           <DashboardShellMain className="flex flex-col gap-5 p-6">
             <Switch>
               <Route path="/">
-                <DashboardView onError={notify.error} />
+                <DashboardView />
               </Route>
               <Route path="/applications">
                 <ApplicationsView
@@ -242,7 +234,11 @@ export default function App() {
                 <AuditLogView audit={audit} />
               </Route>
               <Route path="/quickstart">
-                <QuickStartView appId={activeAppId} />
+                <QuickStartView
+                  appId={activeAppId}
+                  apps={apps}
+                  onAppIdChange={setActiveAppId}
+                />
               </Route>
               <Route>
                 <Redirect replace to="/" />

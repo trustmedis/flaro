@@ -57,6 +57,9 @@ type TokenGetter = () => Promise<string | null>;
 let tokenGetter: TokenGetter | null = null;
 export const setTokenGetter = (g: TokenGetter | null) => { tokenGetter = g; };
 
+let authFailureHandler: (() => void) | null = null;
+export const setAuthFailureHandler = (h: (() => void) | null) => { authFailureHandler = h; };
+
 // The first requests on page load race ahead of Clerk: child effects run
 // before the App effect that registers the getter, and the session token
 // itself takes a moment to issue. Wait briefly so requests never leave
@@ -77,6 +80,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/admin${path}`, { ...init, headers });
   const data: unknown = res.ok ? await res.json() : await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401 || res.status === 403) {authFailureHandler?.();}
     const parsed = apiErrorBody.safeParse(data);
     const err = parsed.success ? parsed.data.error : undefined;
     throw new Error(err?.code ? `${err.code}: ${err.message}` : `HTTP ${res.status}`);

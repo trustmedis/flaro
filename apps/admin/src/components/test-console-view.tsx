@@ -61,25 +61,45 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
       setWsConnected(false);
       tlog(`closed ${e.code}`);
       notify.info(`Disconnected (${e.code})`);
-      if (wsRef.current === ws) {wsRef.current = null;}
+      if (wsRef.current === ws) {
+        wsRef.current = null;
+      }
     };
     ws.onerror = () => {
       tlog('socket error');
       notify.error('WebSocket error');
     };
     ws.onmessage = (e) => {
+      let parsed: unknown;
       try {
-        const frame = JSON.parse(String(e.data)) as { type?: string; channel?: string; error?: { message?: string } };
-        tlog(`<< ${JSON.stringify(frame)}`);
-        if (frame.type === 'subscription.succeeded') {
-          notify.success(`Subscribed to ${frame.channel ?? 'channel'}`);
-        } else if (frame.type === 'subscription.failed' || frame.type === 'error') {
-          notify.error(frame.error?.message ?? `${frame.type}`);
-        } else if (frame.type === 'event') {
-          notify.info(`Event on ${frame.channel ?? 'channel'}`);
-        }
+        parsed = JSON.parse(String(e.data));
       } catch {
+        parsed = undefined;
+      }
+      if (typeof parsed !== 'object' || parsed === null) {
         tlog(`<< ${String(e.data)}`);
+        return;
+      }
+      tlog(`<< ${JSON.stringify(parsed)}`);
+      const type = 'type' in parsed ? parsed.type : undefined;
+      const channel = 'channel' in parsed ? String(parsed.channel) : 'channel';
+      const err =
+        'error' in parsed &&
+        typeof parsed.error === 'object' &&
+        parsed.error !== null &&
+        'message' in parsed.error
+          ? String(parsed.error.message)
+          : undefined;
+      if (type === 'subscription.succeeded') {
+        notify.success(`Subscribed to ${channel}`);
+      } else if (
+        type === 'subscription.failed' ||
+        type === 'connection.error' ||
+        type === 'error'
+      ) {
+        notify.error(err ?? String(type));
+      } else if (type === 'event') {
+        notify.info(`Event on ${channel}`);
       }
     };
     wsRef.current = ws;
@@ -129,10 +149,10 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
     }
     run(async () => {
       const parsed: unknown = JSON.parse(data || '{}');
-      const r = await api<{ eventId: string; accepted: boolean }>(
-        `/apps/${appId}/publish`,
-        { method: 'POST', body: JSON.stringify({ channel: pubChannel, event, data: parsed }) },
-      );
+      const r = await api<{ eventId: string; accepted: boolean }>(`/apps/${appId}/publish`, {
+        method: 'POST',
+        body: JSON.stringify({ channel: pubChannel, event, data: parsed }),
+      });
       tlog(`publish ok ${r.eventId} ${pubChannel} ${event} ${data}`);
       notify.success(`Published ${event} to ${pubChannel}`);
     });

@@ -41,6 +41,14 @@ export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateT
 
   const appItems = apps.map((app) => ({ value: app.id, label: `${app.name} (${app.id})` }));
 
+  const ttlNum = Number(ttl);
+  const canSubmit =
+    Boolean(appId) &&
+    sub.trim().length > 0 &&
+    Number.isInteger(ttlNum) &&
+    ttlNum >= 1 &&
+    ttlNum <= 300;
+
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     run(async () => {
@@ -122,7 +130,7 @@ export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateT
             />
           </Field>
           <div className="sm:col-span-2">
-            <Button type="submit" variant="accent">Generate token</Button>
+            <Button disabled={!canSubmit} type="submit" variant="accent">Generate token</Button>
           </div>
         </Form>
         {generated ? (
