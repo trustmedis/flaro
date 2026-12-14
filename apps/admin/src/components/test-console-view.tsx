@@ -26,12 +26,15 @@ export function TestConsoleView({ appId }: TestConsoleViewProps) {
   const [pubChannel, setPubChannel] = useState('public:demo');
   const [event, setEvent] = useState('test.ping');
   const [data, setData] = useState('{"hello":"world"}');
-  const [testLog, setTestLog] = useState<Array<string>>([]);
+  const [testLog, setTestLog] = useState<Array<{ id: number; line: string }>>([]);
   const [wsConnected, setWsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
+  const logSeq = useRef(0);
 
-  const tlog = (message: string) =>
-    setTestLog((log) => [...log.slice(-100), `${new Date().toLocaleTimeString()} ${message}`]);
+  const tlog = (message: string) => {
+    const entry = { id: ++logSeq.current, line: `${new Date().toLocaleTimeString()} ${message}` };
+    setTestLog((log) => [...log.slice(-100), entry]);
+  };
   const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
 
   function toggleConnect() {
@@ -76,7 +79,12 @@ export function TestConsoleView({ appId }: TestConsoleViewProps) {
         },
         body: JSON.stringify({ channel: pubChannel, event, data: parsed }),
       });
-      tlog(`publish HTTP ${res.status} ${await res.text()}`);
+      const body = await res.text();
+      if (res.ok) {
+        tlog(`publish ok ${res.status} ${body}`);
+      } else {
+        tlog(`publish failed ${res.status} ${body}`);
+      }
     } catch (error) {
       tlog(`publish error ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -192,7 +200,7 @@ export function TestConsoleView({ appId }: TestConsoleViewProps) {
               {testLog.length === 0 ? (
                 <p className="text-muted-foreground">No activity yet.</p>
               ) : (
-                testLog.map((line, index) => <div key={index}>{line}</div>)
+                testLog.map((entry) => <div key={entry.id}>{entry.line}</div>)
               )}
             </div>
           </ScrollArea>

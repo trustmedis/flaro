@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ArrowClockwiseIcon,
   BroadcastIcon,
   LightningIcon,
   PlugsConnectedIcon,
@@ -8,8 +7,6 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { AreaChart } from '@/siteplane/components/area-chart';
-import { Badge, BadgeDot } from '@/siteplane/components/badge';
-import { Button } from '@/siteplane/components/button';
 import {
   Card,
   CardDescription,
@@ -21,6 +18,7 @@ import { FeaturedIcon } from '@/siteplane/components/featured-icon';
 import { Skeleton } from '@/siteplane/components/skeleton';
 import { api } from '../api';
 import type { LiveStatsResponse } from '../api';
+import { LiveRefreshHeader } from './live-refresh-header';
 
 const POLL_MS = 3000;
 const TIMELINE_MINUTES = 60;
@@ -134,25 +132,11 @@ export function DashboardView({ onError }: DashboardViewProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-3">
-        <Badge variant="success">
-          <BadgeDot />
-          Live
-        </Badge>
-        <span className="text-muted-foreground text-sm">
-          {stats ? `Updated ${new Date(stats.at).toLocaleString()}` : 'Connecting…'}
-        </span>
-        <Button
-          className="ms-auto"
-          loading={refreshing}
-          onClick={manualRefresh}
-          size="xs"
-          variant="ghost"
-        >
-          <ArrowClockwiseIcon aria-hidden="true" />
-          Refresh
-        </Button>
-      </div>
+      <LiveRefreshHeader
+        onRefresh={manualRefresh}
+        refreshing={refreshing}
+        updatedAt={stats?.at}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowClockwiseIcon, PaperPlaneTiltIcon, PlugsConnectedIcon } from '@phosphor-icons/react/dist/ssr';
-import { Badge, BadgeDot } from '@/siteplane/components/badge';
+import { PaperPlaneTiltIcon, PlugsConnectedIcon } from '@phosphor-icons/react/dist/ssr';
+import { Badge } from '@/siteplane/components/badge';
 import { Button } from '@/siteplane/components/button';
 import {
   Card,
@@ -48,6 +48,7 @@ import {
 import { Textarea } from '@/siteplane/components/textarea';
 import { api } from '../api';
 import type { AppChannel, AppChannelsResponse, ConnectionsResponse, LiveConnection, ProbeResult } from '../api';
+import { LiveRefreshHeader } from './live-refresh-header';
 
 const POLL_MS = 3000;
 const PAGE_SIZE = 10;
@@ -149,6 +150,103 @@ function ProbePanel({ appChannels, conn, onError }: {
   );
 }
 
+function ConnectionDetailEmpty({ missing }: { missing: boolean }) {
+  return (
+    <Empty className="px-4 py-8">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <PlugsConnectedIcon aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>{missing ? 'Connection closed' : 'Nothing selected'}</EmptyTitle>
+        <EmptyDescription>
+          {missing
+            ? 'This socket disconnected since you selected it.'
+            : 'Click a connection in the table to see its details and probe its channels.'}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+
+function ConnectionDataList({ conn }: { conn: LiveConnection }) {
+  return (
+    <DataList>
+      <DataListItem>
+        <DataListLabel>Connection ID</DataListLabel>
+        <DataListValue className="flex items-center gap-1">
+          <span className="min-w-0 font-mono text-xs">{conn.connId}</span>
+          <CopyButton value={conn.connId} />
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>Application</DataListLabel>
+        <DataListValue className="flex items-center gap-2">
+          {conn.appName}
+          <Badge variant="outline">{conn.environment}</Badge>
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>Mode</DataListLabel>
+        <DataListValue>
+          <Badge variant={conn.mode === 'pusher' ? 'accent' : 'secondary'}>{conn.mode}</Badge>
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>Host</DataListLabel>
+        <DataListValue>
+          <span className="font-mono text-xs">{conn.host || '—'}</span>
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>User agent</DataListLabel>
+        <DataListValue>
+          <span className="break-all text-xs">{conn.userAgent || '—'}</span>
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>Connected</DataListLabel>
+        <DataListValue>
+          <span className="text-xs">
+            {conn.connectedAt ? `${new Date(conn.connectedAt).toLocaleString()} (${formatConnectedAt(conn.connectedAt)})` : '—'}
+          </span>
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>Channels</DataListLabel>
+        <DataListValue>
+          <span className="flex flex-wrap gap-1">
+            {conn.channels.length === 0
+              ? <span className="text-muted-foreground">—</span>
+              : conn.channels.map((ch) => (
+                <Badge key={ch} variant="outline">{ch}</Badge>
+              ))}
+          </span>
+        </DataListValue>
+      </DataListItem>
+    </DataList>
+  );
+}
+
+function AppChannelList({ appChannels, conn }: {
+  appChannels: Array<AppChannel>;
+  conn: LiveConnection;
+}) {
+  const connChannels = new Set(conn.channels);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="font-medium text-sm">All channels on {conn.appName}</div>
+      <div className="flex flex-wrap gap-1">
+        {appChannels.map((ch) => (
+          <Badge key={ch.name} variant={connChannels.has(ch.name) ? 'accent' : 'outline'}>
+            {ch.name}
+            <span className="ms-1 text-muted-foreground tabular-nums">{ch.subscribers}</span>
+          </Badge>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ConnectionDetail({ conn, missing, onError }: {
   conn: LiveConnection | null;
   missing: boolean;
@@ -168,8 +266,7 @@ function ConnectionDetail({ conn, missing, onError }: {
   }, [appId]);
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- resets stale channels when the selected app changes
-    setAppChannels([]);
+    // oxlint-disable-next-line react/set-state-in-effect -- loadChannels() sets state only after awaiting; the effect restarts polling when the app changes
     void loadChannels();
     const interval = setInterval(() => {
       if (!document.hidden) {void loadChannels();}
@@ -189,88 +286,13 @@ function ConnectionDetail({ conn, missing, onError }: {
       </CardHeader>
       <CardPanel className="flex flex-col gap-4">
         {conn === null ? (
-          <Empty className="px-4 py-8">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <PlugsConnectedIcon aria-hidden="true" />
-              </EmptyMedia>
-              <EmptyTitle>{missing ? 'Connection closed' : 'Nothing selected'}</EmptyTitle>
-              <EmptyDescription>
-                {missing
-                  ? 'This socket disconnected since you selected it.'
-                  : 'Click a connection in the table to see its details and probe its channels.'}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <ConnectionDetailEmpty missing={missing} />
         ) : (
           <>
-            <DataList>
-              <DataListItem>
-                <DataListLabel>Connection ID</DataListLabel>
-                <DataListValue className="flex items-center gap-1">
-                  <span className="min-w-0 font-mono text-xs">{conn.connId}</span>
-                  <CopyButton value={conn.connId} />
-                </DataListValue>
-              </DataListItem>
-              <DataListItem>
-                <DataListLabel>Application</DataListLabel>
-                <DataListValue className="flex items-center gap-2">
-                  {conn.appName}
-                  <Badge variant="outline">{conn.environment}</Badge>
-                </DataListValue>
-              </DataListItem>
-              <DataListItem>
-                <DataListLabel>Mode</DataListLabel>
-                <DataListValue>
-                  <Badge variant={conn.mode === 'pusher' ? 'accent' : 'secondary'}>{conn.mode}</Badge>
-                </DataListValue>
-              </DataListItem>
-              <DataListItem>
-                <DataListLabel>Host</DataListLabel>
-                <DataListValue>
-                  <span className="font-mono text-xs">{conn.host || '—'}</span>
-                </DataListValue>
-              </DataListItem>
-              <DataListItem>
-                <DataListLabel>User agent</DataListLabel>
-                <DataListValue>
-                  <span className="break-all text-xs">{conn.userAgent || '—'}</span>
-                </DataListValue>
-              </DataListItem>
-              <DataListItem>
-                <DataListLabel>Connected</DataListLabel>
-                <DataListValue>
-                  <span className="text-xs">
-                    {conn.connectedAt ? `${new Date(conn.connectedAt).toLocaleString()} (${formatConnectedAt(conn.connectedAt)})` : '—'}
-                  </span>
-                </DataListValue>
-              </DataListItem>
-              <DataListItem>
-                <DataListLabel>Channels</DataListLabel>
-                <DataListValue>
-                  <span className="flex flex-wrap gap-1">
-                    {conn.channels.length === 0
-                      ? <span className="text-muted-foreground">—</span>
-                      : conn.channels.map((ch) => (
-                        <Badge key={ch} variant="outline">{ch}</Badge>
-                      ))}
-                  </span>
-                </DataListValue>
-              </DataListItem>
-            </DataList>
+            <ConnectionDataList conn={conn} />
             <Separator />
             {appChannels.length > 0 ? (
-              <div className="flex flex-col gap-2">
-                <div className="font-medium text-sm">All channels on {conn.appName}</div>
-                <div className="flex flex-wrap gap-1">
-                  {appChannels.map((ch) => (
-                    <Badge key={ch.name} variant={conn.channels.includes(ch.name) ? 'accent' : 'outline'}>
-                      {ch.name}
-                      <span className="ms-1 text-muted-foreground tabular-nums">{ch.subscribers}</span>
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+              <AppChannelList appChannels={appChannels} conn={conn} />
             ) : null}
             <div>
               <div className="mb-3 font-medium text-sm">Probe channel</div>
@@ -319,25 +341,11 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-3">
-        <Badge variant="success">
-          <BadgeDot />
-          Live
-        </Badge>
-        <span className="text-muted-foreground text-sm">
-          {data ? `Updated ${new Date(data.at).toLocaleString()}` : 'Connecting…'}
-        </span>
-        <Button
-          className="ms-auto"
-          loading={refreshing}
-          onClick={manualRefresh}
-          size="xs"
-          variant="ghost"
-        >
-          <ArrowClockwiseIcon aria-hidden="true" />
-          Refresh
-        </Button>
-      </div>
+      <LiveRefreshHeader
+        onRefresh={manualRefresh}
+        refreshing={refreshing}
+        updatedAt={data?.at}
+      />
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
@@ -442,6 +450,7 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
 
         <ConnectionDetail
           conn={selected}
+          key={selected?.appId ?? 'none'}
           missing={selectedKey !== null && selected === null}
           onError={onError}
         />

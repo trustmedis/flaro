@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { FolderIcon, WarningCircleIcon } from '@phosphor-icons/react/dist/ssr';
 import { Alert, AlertDescription, AlertTitle } from '@/siteplane/components/alert';
 import {
@@ -86,6 +86,181 @@ function statusVariant(status: string): 'success' | 'error' | 'secondary' {
   if (status === 'active') {return 'success';}
   if (status === 'disabled' || status === 'revoked') {return 'error';}
   return 'secondary';
+}
+
+function ConfirmDangerDialog({ confirmLabel, description, error, errorTitle, onConfirm, onOpenChange, open, pending, title }: {
+  confirmLabel: string;
+  description: ReactNode;
+  error: string;
+  errorTitle: string;
+  onConfirm: () => void;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+  pending: boolean;
+  title: ReactNode;
+}) {
+  return (
+    <AlertDialog onOpenChange={onOpenChange} open={open}>
+      <AlertDialogPopup>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <div>
+            <AlertDialogDescription>{description}</AlertDialogDescription>
+            {error ? (
+              <Alert className="mt-3" variant="error">
+                <WarningCircleIcon aria-hidden="true" />
+                <AlertTitle>{errorTitle}</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
+          </div>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose disabled={pending} render={<Button variant="ghost" />}>
+            Cancel
+          </AlertDialogClose>
+          <Button loading={pending} onClick={onConfirm} variant="destructive">
+            {confirmLabel}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
+  );
+}
+
+function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret }: {
+  detail: AppDetail | null;
+  onClose: () => void;
+  onRevoke: (credential: Credential) => void;
+  onUpdated: (detail: AppDetail) => void;
+  run: (fn: () => Promise<void>) => void;
+  setSecret: (secret: SecretValue) => void;
+}) {
+  const appId = detail?.app.id;
+
+  const newCredential = () => {
+    if (!appId) {return;}
+    run(async () => {
+      const r = await api<{ apiKey: string }>(
+        `/apps/${appId}/credentials`,
+        { method: 'POST', body: JSON.stringify({ scopes: ['events:publish'] }) },
+      );
+      setSecret({ title: 'New API key', value: r.apiKey });
+      onUpdated(await api<AppDetail>(`/apps/${appId}`));
+    });
+  };
+
+  const rotateSecret = () => {
+    if (!appId) {return;}
+    run(async () => {
+      const r = await api<{ tokenSecret: string }>(
+        `/apps/${appId}/token-secret`,
+        { method: 'POST' },
+      );
+      setSecret({ title: 'Rotated tokenSecret', value: r.tokenSecret });
+    });
+  };
+
+  return (
+    <DetailDrawer
+      onOpenChange={(open) => { if (!open) {onClose();} }}
+      open={detail !== null}
+    >
+      <DetailDrawerPopup>
+        {detail ? (
+          <>
+            <DetailDrawerHeader>
+              <DetailDrawerTitle>{detail.app.name}</DetailDrawerTitle>
+              <DetailDrawerDescription>
+                {detail.app.environment} · {detail.app.status}
+              </DetailDrawerDescription>
+            </DetailDrawerHeader>
+            <DetailDrawerBody>
+              <DataList>
+                <DataListItem>
+                  <DataListLabel>Application ID</DataListLabel>
+                  <DataListValue className="flex items-center gap-1">
+                    <span className="min-w-0 font-mono text-xs">{detail.app.id}</span>
+                    <CopyButton value={detail.app.id} />
+                  </DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>Environment</DataListLabel>
+                  <DataListValue>{detail.app.environment}</DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>Status</DataListLabel>
+                  <DataListValue>
+                    <Badge variant={statusVariant(detail.app.status)}>{detail.app.status}</Badge>
+                  </DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>Created</DataListLabel>
+                  <DataListValue>
+                    {new Date(detail.app.createdAt).toLocaleString()}
+                  </DataListValue>
+                </DataListItem>
+              </DataList>
+
+              <h3 className="mt-5 mb-2 font-medium text-sm">Credentials</h3>
+              <Table aria-label="Credentials" size="xs">
+                <TableHeader>
+                  <TableHead id="keyId" isRowHeader>Key ID</TableHead>
+                  <TableHead id="scopes">Scopes</TableHead>
+                  <TableHead id="status">Status</TableHead>
+                  <TableHead id="actions" align="end">Actions</TableHead>
+                </TableHeader>
+                <TableBody
+                  renderEmptyState={() => (
+                    <p className="p-4 text-center text-muted-foreground text-sm">
+                      No credentials yet.
+                    </p>
+                  )}
+                >
+                  {detail.credentials.map((credential) => (
+                    <TableRow
+                      id={credential.keyId}
+                      key={credential.keyId}
+                      textValue={credential.keyId}
+                    >
+                      <TableCell>
+                        <span className="font-mono text-xs">{credential.keyId}</span>
+                      </TableCell>
+                      <TableCell>{credential.scopes.join(', ')}</TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariant(credential.status)}>
+                          {credential.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell align="end">
+                        {credential.status === 'active' ? (
+                          <Button
+                            onClick={() => onRevoke(credential)}
+                            size="xs"
+                            variant="outline-destructive"
+                          >
+                            Revoke
+                          </Button>
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </DetailDrawerBody>
+            <DetailDrawerFooter>
+              <Button onClick={newCredential}>
+                New credential
+              </Button>
+              <Button onClick={rotateSecret} variant="outline">
+                Rotate token secret
+              </Button>
+            </DetailDrawerFooter>
+          </>
+        ) : null}
+      </DetailDrawerPopup>
+    </DetailDrawer>
+  );
 }
 
 export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId }: ApplicationsViewProps) {
@@ -264,186 +439,48 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
         </CardPanel>
       </Card>
 
-      <DetailDrawer
-        onOpenChange={(open) => { if (!open) {setDetail(null);} }}
-        open={detail !== null}
-      >
-        <DetailDrawerPopup>
-          {detail ? (
-            <>
-              <DetailDrawerHeader>
-                <DetailDrawerTitle>{detail.app.name}</DetailDrawerTitle>
-                <DetailDrawerDescription>
-                  {detail.app.environment} · {detail.app.status}
-                </DetailDrawerDescription>
-              </DetailDrawerHeader>
-              <DetailDrawerBody>
-                <DataList>
-                  <DataListItem>
-                    <DataListLabel>Application ID</DataListLabel>
-                    <DataListValue className="flex items-center gap-1">
-                      <span className="min-w-0 font-mono text-xs">{detail.app.id}</span>
-                      <CopyButton value={detail.app.id} />
-                    </DataListValue>
-                  </DataListItem>
-                  <DataListItem>
-                    <DataListLabel>Environment</DataListLabel>
-                    <DataListValue>{detail.app.environment}</DataListValue>
-                  </DataListItem>
-                  <DataListItem>
-                    <DataListLabel>Status</DataListLabel>
-                    <DataListValue>
-                      <Badge variant={statusVariant(detail.app.status)}>{detail.app.status}</Badge>
-                    </DataListValue>
-                  </DataListItem>
-                  <DataListItem>
-                    <DataListLabel>Created</DataListLabel>
-                    <DataListValue>
-                      {new Date(detail.app.createdAt).toLocaleString()}
-                    </DataListValue>
-                  </DataListItem>
-                </DataList>
+      <AppDetailDrawer
+        detail={detail}
+        onClose={() => setDetail(null)}
+        onRevoke={(credential) => { setActionError(''); setRevokeTarget(credential); }}
+        onUpdated={setDetail}
+        run={run}
+        setSecret={setSecret}
+      />
 
-                <h3 className="mt-5 mb-2 font-medium text-sm">Credentials</h3>
-                <Table aria-label="Credentials" size="xs">
-                  <TableHeader>
-                    <TableHead id="keyId" isRowHeader>Key ID</TableHead>
-                    <TableHead id="scopes">Scopes</TableHead>
-                    <TableHead id="status">Status</TableHead>
-                    <TableHead id="actions" align="end">Actions</TableHead>
-                  </TableHeader>
-                  <TableBody
-                    renderEmptyState={() => (
-                      <p className="p-4 text-center text-muted-foreground text-sm">
-                        No credentials yet.
-                      </p>
-                    )}
-                  >
-                    {detail.credentials.map((credential) => (
-                      <TableRow
-                        id={credential.keyId}
-                        key={credential.keyId}
-                        textValue={credential.keyId}
-                      >
-                        <TableCell>
-                          <span className="font-mono text-xs">{credential.keyId}</span>
-                        </TableCell>
-                        <TableCell>{credential.scopes.join(', ')}</TableCell>
-                        <TableCell>
-                          <Badge variant={statusVariant(credential.status)}>
-                            {credential.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell align="end">
-                          {credential.status === 'active' ? (
-                            <Button
-                              onClick={() => { setActionError(''); setRevokeTarget(credential); }}
-                              size="xs"
-                              variant="outline-destructive"
-                            >
-                              Revoke
-                            </Button>
-                          ) : null}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </DetailDrawerBody>
-              <DetailDrawerFooter>
-                <Button
-                  onClick={() => run(async () => {
-                    const r = await api<{ apiKey: string }>(
-                      `/apps/${detail.app.id}/credentials`,
-                      { method: 'POST', body: JSON.stringify({ scopes: ['events:publish'] }) },
-                    );
-                    setSecret({ title: 'New API key', value: r.apiKey });
-                    setDetail(await api<AppDetail>(`/apps/${detail.app.id}`));
-                  })}
-                >
-                  New credential
-                </Button>
-                <Button
-                  onClick={() => run(async () => {
-                    const r = await api<{ tokenSecret: string }>(
-                      `/apps/${detail.app.id}/token-secret`,
-                      { method: 'POST' },
-                    );
-                    setSecret({ title: 'Rotated tokenSecret', value: r.tokenSecret });
-                  })}
-                  variant="outline"
-                >
-                  Rotate token secret
-                </Button>
-              </DetailDrawerFooter>
-            </>
-          ) : null}
-        </DetailDrawerPopup>
-      </DetailDrawer>
-
-      <AlertDialog
+      <ConfirmDangerDialog
+        confirmLabel="Disable"
+        description={(
+          <>
+            Subscribers and publishers of <span className="font-mono">{disableTarget?.id}</span> will
+            lose access. Credentials stay on record.
+          </>
+        )}
+        error={actionError}
+        errorTitle="Couldn't disable the application"
+        onConfirm={confirmDisable}
         onOpenChange={(open) => { if (!open && !pending) {setDisableTarget(null);} }}
         open={disableTarget !== null}
-      >
-        <AlertDialogPopup>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Disable {disableTarget?.name}?</AlertDialogTitle>
-            <div>
-              <AlertDialogDescription>
-                Subscribers and publishers of <span className="font-mono">{disableTarget?.id}</span> will
-                lose access. Credentials stay on record.
-              </AlertDialogDescription>
-              {actionError ? (
-                <Alert className="mt-3" variant="error">
-                  <WarningCircleIcon aria-hidden="true" />
-                  <AlertTitle>Couldn&apos;t disable the application</AlertTitle>
-                  <AlertDescription>{actionError}</AlertDescription>
-                </Alert>
-              ) : null}
-            </div>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose disabled={pending} render={<Button variant="ghost" />}>
-              Cancel
-            </AlertDialogClose>
-            <Button loading={pending} onClick={confirmDisable} variant="destructive">
-              Disable
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogPopup>
-      </AlertDialog>
+        pending={pending}
+        title={`Disable ${disableTarget?.name}?`}
+      />
 
-      <AlertDialog
+      <ConfirmDangerDialog
+        confirmLabel="Revoke"
+        description={(
+          <>
+            Publishers using <span className="font-mono">{revokeTarget?.keyId}</span> will be
+            rejected immediately. This can&apos;t be undone.
+          </>
+        )}
+        error={actionError}
+        errorTitle="Couldn't revoke the credential"
+        onConfirm={confirmRevoke}
         onOpenChange={(open) => { if (!open && !pending) {setRevokeTarget(null);} }}
         open={revokeTarget !== null}
-      >
-        <AlertDialogPopup>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Revoke credential?</AlertDialogTitle>
-            <div>
-              <AlertDialogDescription>
-                Publishers using <span className="font-mono">{revokeTarget?.keyId}</span> will be
-                rejected immediately. This can&apos;t be undone.
-              </AlertDialogDescription>
-              {actionError ? (
-                <Alert className="mt-3" variant="error">
-                  <WarningCircleIcon aria-hidden="true" />
-                  <AlertTitle>Couldn&apos;t revoke the credential</AlertTitle>
-                  <AlertDescription>{actionError}</AlertDescription>
-                </Alert>
-              ) : null}
-            </div>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose disabled={pending} render={<Button variant="ghost" />}>
-              Cancel
-            </AlertDialogClose>
-            <Button loading={pending} onClick={confirmRevoke} variant="destructive">
-              Revoke
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogPopup>
-      </AlertDialog>
+        pending={pending}
+        title="Revoke credential?"
+      />
     </div>
   );
 }

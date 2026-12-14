@@ -9,6 +9,9 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@cloudflare/oxlint-config@0.2.0'
   - '@nkzw/oxlint-config@4.1.0'
+peerDependencyRules:
+  allowedVersions:
+    typescript: "7"
 permissions:
   '@cloudflare/oxlint-config':
     skills: true
