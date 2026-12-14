@@ -36,7 +36,7 @@ import {
   SidebarMenuItem,
 } from '@/siteplane/components/sidebar';
 import { Spinner } from '@/siteplane/components/spinner';
-import { toastManager } from '@/siteplane/components/toast';
+import { notify } from './notify';
 import { api, setTokenGetter } from './api';
 import { FlaroLogo, FlaroMark } from './components/flaro-logo';
 import type { AdminApp, AuditEntry } from './api';
@@ -44,7 +44,7 @@ import { ApplicationsView } from './components/applications-view';
 import { ConnectionsView } from './components/connections-view';
 import { DashboardView } from './components/dashboard-view';
 import { AuditLogView } from './components/audit-log-view';
-import { MintTokenView } from './components/mint-token-view';
+import { GenerateTokenView } from './components/generate-token-view';
 import { QuickStartView } from './components/quick-start-view';
 import { SecretDialog } from './components/secret-dialog';
 import type { SecretValue } from './components/secret-dialog';
@@ -63,7 +63,7 @@ const NAV_GROUPS: Array<{ label: string; items: Array<{ path: string; label: str
   {
     label: 'Tools',
     items: [
-      { path: '/mint', label: 'Mint token', icon: KeyIcon },
+      { path: '/tokens', label: 'Generate token', icon: KeyIcon },
       { path: '/console', label: 'Test console', icon: PlugsConnectedIcon },
       { path: '/quickstart', label: 'Quick start', icon: RocketIcon },
     ],
@@ -72,10 +72,6 @@ const NAV_GROUPS: Array<{ label: string; items: Array<{ path: string; label: str
 
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
-const notify = {
-  error: (message: string) => toastManager.add({ title: message, type: 'error' }),
-  info: (message: string) => toastManager.add({ title: message }),
-};
 
 function initialsOf(name: string, email: string): string {
   const source = name.trim() || email;
@@ -218,14 +214,13 @@ export default function App() {
               <Route path="/applications">
                 <ApplicationsView
                   apps={apps}
-                  refresh={refresh}
                   run={run}
                   setActiveAppId={setActiveAppId}
                   setSecret={setSecret}
                 />
               </Route>
-              <Route path="/mint">
-                <MintTokenView
+              <Route path="/tokens">
+                <GenerateTokenView
                   appId={activeAppId}
                   apps={apps}
                   onAppIdChange={setActiveAppId}
@@ -236,7 +231,12 @@ export default function App() {
                 <ConnectionsView onError={notify.error} />
               </Route>
               <Route path="/console">
-                <TestConsoleView appId={activeAppId} />
+                <TestConsoleView
+                  appId={activeAppId}
+                  apps={apps}
+                  onAppIdChange={setActiveAppId}
+                  run={run}
+                />
               </Route>
               <Route path="/audit">
                 <AuditLogView audit={audit} />

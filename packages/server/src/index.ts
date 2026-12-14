@@ -1,3 +1,4 @@
+import { Effect, Result, Schedule } from 'effect';
 import { z } from 'zod';
 import { publishRequest, publishResponse } from '@internal/realtime-protocol';
 import type { PublishRequest } from '@internal/realtime-protocol';
@@ -51,55 +52,64 @@ export class RealtimeServer {
 
   async publish(opts: PublishOptions): Promise<{ eventId: string }> {
     const body = publishRequest.parse({ channel: opts.channel, event: opts.event, data: opts.data });
-    let attempt = 0;
-    let lastError: RealtimeError | undefined;
-    while (attempt <= this.maxRetries) {
-      attempt++;
-      try {
-        return await this.attemptPublish(body);
-      } catch (error) {
-        lastError = error instanceof RealtimeError ? error : new RealtimeError('network_error', String(error));
-        const retryable = lastError.code === 'network_error' || (lastError.status ?? 0) >= 500;
-        if (!retryable || attempt > this.maxRetries) {throw lastError;}
-        await new Promise((r) => { setTimeout(r, Math.min(1000 * 2 ** (attempt - 1), 8000)); });
-      }
-    }
-    throw lastError ?? new RealtimeError('unknown', 'publish failed');
+    const result = await Effect.runPromise(Effect.result(this.publishEffect(body)));
+    if (Result.isFailure(result)) {throw result.failure;}
+    return result.success;
   }
 
-  private async attemptPublish(body: PublishRequest): Promise<{ eventId: string }> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-    let res: Response;
-    try {
-      res = await fetch(`${this.baseUrl}/v1/apps/${encodeURIComponent(this.appId)}/events`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${this.apiKey}`,
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal,
+  private publishEffect(body: PublishRequest): Effect.Effect<{ eventId: string }, RealtimeError> {
+    const { baseUrl, appId, apiKey, timeoutMs, maxRetries } = this;
+    const url = `${baseUrl}/v1/apps/${encodeURIComponent(appId)}/events`;
+    const attempt = Effect.gen(function* () {
+      const res = yield* Effect.tryPromise({
+        try: (signal) => fetch(url, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(body),
+          signal,
+        }),
+        catch: (error) => new RealtimeError('network_error', error instanceof Error ? error.message : 'network error'),
       });
-    } catch (error) {
-      throw new RealtimeError('network_error', error instanceof Error ? error.message : 'network error');
-    } finally {
-      clearTimeout(timer);
-    }
 
-    const json = z.unknown().parse(await res.json().catch(() => null));
+      const json: unknown = yield* Effect.promise(() => res.json().catch(() => null));
 
-    if (!res.ok) {
-      const errBody = publishErrorBody.safeParse(json);
-      const err = errBody.success ? errBody.data.error : undefined;
-      throw new RealtimeError(
-        err?.code ?? `http_${res.status}`,
-        err?.message ?? `publish failed with status ${res.status}`,
-        res.status,
-      );
-    }
-    const parsed = publishResponse.safeParse(json);
-    if (!parsed.success) {throw new RealtimeError('bad_response', 'publish response failed validation', res.status);}
-    return { eventId: parsed.data.eventId };
+      if (!res.ok) {
+        const errBody = publishErrorBody.safeParse(json);
+        const err = errBody.success ? errBody.data.error : undefined;
+        return yield* Effect.fail(new RealtimeError(
+          err?.code ?? `http_${res.status}`,
+          err?.message ?? `publish failed with status ${res.status}`,
+          res.status,
+        ));
+      }
+      const parsed = publishResponse.safeParse(json);
+      if (!parsed.success) {
+        return yield* Effect.fail(new RealtimeError('bad_response', 'publish response failed validation', res.status));
+      }
+      return { eventId: parsed.data.eventId };
+    });
+
+    return attempt.pipe(
+      // Interrupting the effect aborts the fetch via its signal.
+      Effect.timeoutOption(timeoutMs),
+      Effect.flatMap((out) =>
+        out._tag === 'None'
+          ? Effect.fail(new RealtimeError('network_error', `publish timed out after ${timeoutMs}ms`))
+          : Effect.succeed(out.value)),
+      Effect.retry(
+        Schedule.min([
+          Schedule.exponential('1 second'),
+          Schedule.spaced('8 seconds'),
+        ]).pipe(
+          Schedule.jittered,
+          Schedule.upTo({ times: maxRetries }),
+          Schedule.setInputType<RealtimeError>(),
+          Schedule.while(({ input }) => input.code === 'network_error' || (input.status ?? 0) >= 500),
+        ),
+      ),
+    );
   }
 }

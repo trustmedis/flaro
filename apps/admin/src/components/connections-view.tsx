@@ -47,6 +47,7 @@ import {
 } from '@/siteplane/components/table';
 import { Textarea } from '@/siteplane/components/textarea';
 import { api } from '../api';
+import { notify } from '../notify';
 import type { AppChannel, AppChannelsResponse, ConnectionsResponse, LiveConnection, ProbeResult } from '../api';
 import { LiveRefreshHeader } from './live-refresh-header';
 
@@ -93,10 +94,12 @@ function ProbePanel({ appChannels, conn, onError }: {
     setFieldError(null);
     setSending(true);
     try {
-      setResult(await api<ProbeResult>(`/apps/${conn.appId}/publish`, {
+      const r = await api<ProbeResult>(`/apps/${conn.appId}/publish`, {
         method: 'POST',
         body: JSON.stringify({ channel, event: eventName, data }),
-      }));
+      });
+      setResult(r);
+      notify.success(`Delivered to ${r.delivered} socket${r.delivered === 1 ? '' : 's'} on ${channel}`);
     } catch (error) {
       onError(error instanceof Error ? error.message : String(error));
     } finally {

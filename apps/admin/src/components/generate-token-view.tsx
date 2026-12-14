@@ -21,38 +21,35 @@ import {
   SelectValue,
 } from '@/siteplane/components/select';
 import { TagsInput } from '@/siteplane/components/tags-input';
-import { mintSubscriberToken } from '../api';
+import { api } from '../api';
+import { notify } from '../notify';
 import type { AdminApp } from '../api';
 
-interface MintTokenViewProps {
+interface GenerateTokenViewProps {
   apps: Array<AdminApp>;
   appId: string;
   onAppIdChange: (id: string) => void;
   run: (fn: () => Promise<void>) => void;
 }
 
-export function MintTokenView({ apps, appId, onAppIdChange, run }: MintTokenViewProps) {
-  const [secret, setSecret] = useState('');
+export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateTokenViewProps) {
   const [sub, setSub] = useState('user-1');
   const [channels, setChannels] = useState<Array<string>>(['public:*']);
   const [iss, setIss] = useState('');
   const [ttl, setTtl] = useState('300');
-  const [minted, setMinted] = useState('');
+  const [generated, setGenerated] = useState('');
 
   const appItems = apps.map((app) => ({ value: app.id, label: `${app.name} (${app.id})` }));
 
-  function mint(event: FormEvent<HTMLFormElement>) {
+  function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     run(async () => {
-      const token = await mintSubscriberToken(secret, {
-        appId,
-        sub,
-        channels,
-        iss: iss || `${appId}-backend`,
-        aud: 'flaro',
-        ttl: Number(ttl),
+      const r = await api<{ token: string }>(`/apps/${appId}/tokens`, {
+        method: 'POST',
+        body: JSON.stringify({ sub, channels, iss: iss || undefined, ttl: Number(ttl) }),
       });
-      setMinted(token);
+      setGenerated(r.token);
+      notify.success('Subscriber token generated');
     });
   }
 
@@ -60,19 +57,20 @@ export function MintTokenView({ apps, appId, onAppIdChange, run }: MintTokenView
     <Card className="max-w-2xl">
       <CardHeader>
         <div>
-          <CardTitle>Mint subscriber token</CardTitle>
+          <CardTitle>Generate subscriber token</CardTitle>
           <CardDescription>
-            Sign a short-lived subscriber JWT with the application&apos;s token secret.
+            Issue a short-lived subscriber JWT, signed server-side with the
+            application&apos;s token secret.
           </CardDescription>
         </div>
       </CardHeader>
       <CardPanel>
-        <Form className="grid gap-4 sm:grid-cols-2" onSubmit={mint}>
+        <Form className="grid gap-4 sm:grid-cols-2" onSubmit={generate}>
           <Field className="sm:col-span-2" name="appId">
             <Select
               items={appItems}
               name="appId"
-              onValueChange={(value) => onAppIdChange(String(value))}
+              onValueChange={(value) => { onAppIdChange(String(value)); setGenerated(''); }}
               required
               value={appId || null}
             >
@@ -88,15 +86,6 @@ export function MintTokenView({ apps, appId, onAppIdChange, run }: MintTokenView
                 ))}
               </SelectPopup>
             </Select>
-          </Field>
-          <Field className="sm:col-span-2" name="tokenSecret">
-            <FieldLabel>Token secret</FieldLabel>
-            <Input
-              onChange={(e) => setSecret(e.target.value)}
-              required
-              type="password"
-              value={secret}
-            />
           </Field>
           <Field name="sub">
             <FieldLabel>Subject</FieldLabel>
@@ -133,12 +122,12 @@ export function MintTokenView({ apps, appId, onAppIdChange, run }: MintTokenView
             />
           </Field>
           <div className="sm:col-span-2">
-            <Button type="submit" variant="accent">Mint token</Button>
+            <Button type="submit" variant="accent">Generate token</Button>
           </div>
         </Form>
-        {minted ? (
+        {generated ? (
           <div className="mt-5">
-            <CodeBlock copyable mask size="sm" title="Subscriber token" value={minted} />
+            <CodeBlock copyable mask size="sm" title="Subscriber token" value={generated} />
           </div>
         ) : null}
       </CardPanel>

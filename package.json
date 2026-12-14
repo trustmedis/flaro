@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
+    "dev:stop": "lsof -tiTCP:5173,8787,8788 -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null; pkill -f 'dev/trustmedis/flaro/node_modules' 2>/dev/null; exit 0",
     "build": "pnpm -r build && pnpm --filter @internal/worker db:migrate",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

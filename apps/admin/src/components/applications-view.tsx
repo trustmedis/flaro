@@ -54,6 +54,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/siteplane/components/select';
+import { Switch } from '@/siteplane/components/switch';
 import {
   Table,
   TableBody,
@@ -63,6 +64,7 @@ import {
   TableRow,
 } from '@/siteplane/components/table';
 import { api } from '../api';
+import { notify } from '../notify';
 import type { AdminApp, Credential } from '../api';
 import type { SecretValue } from './secret-dialog';
 
@@ -76,7 +78,6 @@ type AppDetail = { app: AdminApp; credentials: Array<Credential> };
 
 interface ApplicationsViewProps {
   apps: Array<AdminApp>;
-  refresh: () => Promise<void>;
   run: (fn: () => Promise<void>) => void;
   setSecret: (secret: SecretValue) => void;
   setActiveAppId: (id: string) => void;
@@ -147,6 +148,7 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
       );
       setSecret({ title: 'New API key', value: r.apiKey });
       onUpdated(await api<AppDetail>(`/apps/${appId}`));
+      notify.success('Credential created');
     });
   };
 
@@ -158,6 +160,16 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
         { method: 'POST' },
       );
       setSecret({ title: 'Rotated tokenSecret', value: r.tokenSecret });
+      notify.success('Token secret rotated — old tokens stop verifying immediately');
+    });
+  };
+
+  const toggleStatus = (enabled: boolean) => {
+    if (!appId) {return;}
+    run(async () => {
+      await api(`/apps/${appId}/${enabled ? 'enable' : 'disable'}`, { method: 'POST' });
+      onUpdated(await api<AppDetail>(`/apps/${appId}`));
+      notify.success(enabled ? 'Application enabled' : 'Application disabled');
     });
   };
 
@@ -191,7 +203,14 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
                 <DataListItem>
                   <DataListLabel>Status</DataListLabel>
                   <DataListValue>
-                    <Badge variant={statusVariant(detail.app.status)}>{detail.app.status}</Badge>
+                    <span className="flex items-center gap-2">
+                      <Switch
+                        aria-label="Enable application"
+                        checked={detail.app.status === 'active'}
+                        onCheckedChange={toggleStatus}
+                      />
+                      <Badge variant={statusVariant(detail.app.status)}>{detail.app.status}</Badge>
+                    </span>
                   </DataListValue>
                 </DataListItem>
                 <DataListItem>
@@ -263,9 +282,8 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
   );
 }
 
-export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId }: ApplicationsViewProps) {
+export function ApplicationsView({ apps, run, setSecret, setActiveAppId }: ApplicationsViewProps) {
   const [detail, setDetail] = useState<AppDetail | null>(null);
-  const [disableTarget, setDisableTarget] = useState<AdminApp | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<Credential | null>(null);
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -290,24 +308,8 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
       });
       setSecret({ title: `tokenSecret for ${r.id}`, value: r.tokenSecret });
       form.reset();
+      notify.success(`Application ${r.id} created`);
     });
-  }
-
-  function confirmDisable() {
-    if (!disableTarget) {return;}
-    setPending(true);
-    setActionError('');
-    void (async () => {
-      try {
-        await api(`/apps/${disableTarget.id}/disable`, { method: 'POST' });
-        setDisableTarget(null);
-        await refresh();
-      } catch (error) {
-        setActionError(error instanceof Error ? error.message : String(error));
-      } finally {
-        setPending(false);
-      }
-    })();
   }
 
   function confirmRevoke() {
@@ -321,6 +323,7 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
         await api(`/apps/${appId}/credentials/${keyId}/revoke`, { method: 'POST' });
         setDetail(await api<AppDetail>(`/apps/${appId}`));
         setRevokeTarget(null);
+        notify.success(`Credential ${keyId} revoked`);
       } catch (error) {
         setActionError(error instanceof Error ? error.message : String(error));
       } finally {
@@ -413,24 +416,13 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
                     <Badge variant={statusVariant(app.status)}>{app.status}</Badge>
                   </TableCell>
                   <TableCell align="end">
-                    <span className="flex justify-end gap-2">
-                      <Button
-                        onClick={() => manage(app)}
-                        size="xs"
-                        variant="outline"
-                      >
-                        Manage
-                      </Button>
-                      {app.status === 'active' ? (
-                        <Button
-                          onClick={() => { setActionError(''); setDisableTarget(app); }}
-                          size="xs"
-                          variant="outline-destructive"
-                        >
-                          Disable
-                        </Button>
-                      ) : null}
-                    </span>
+                    <Button
+                      onClick={() => manage(app)}
+                      size="xs"
+                      variant="outline"
+                    >
+                      Manage
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -446,23 +438,6 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
         onUpdated={setDetail}
         run={run}
         setSecret={setSecret}
-      />
-
-      <ConfirmDangerDialog
-        confirmLabel="Disable"
-        description={(
-          <>
-            Subscribers and publishers of <span className="font-mono">{disableTarget?.id}</span> will
-            lose access. Credentials stay on record.
-          </>
-        )}
-        error={actionError}
-        errorTitle="Couldn't disable the application"
-        onConfirm={confirmDisable}
-        onOpenChange={(open) => { if (!open && !pending) {setDisableTarget(null);} }}
-        open={disableTarget !== null}
-        pending={pending}
-        title={`Disable ${disableTarget?.name}?`}
       />
 
       <ConfirmDangerDialog

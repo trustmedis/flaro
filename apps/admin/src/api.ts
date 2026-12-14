@@ -59,7 +59,7 @@ export const setTokenGetter = (g: TokenGetter | null) => { tokenGetter = g; };
 
 // The first requests on page load race ahead of Clerk: child effects run
 // before the App effect that registers the getter, and the session token
-// itself takes a moment to mint. Wait briefly so requests never leave
+// itself takes a moment to issue. Wait briefly so requests never leave
 // with an empty bearer.
 async function waitForToken(): Promise<string | null> {
   for (let i = 0; i < 15; i++) {
@@ -83,24 +83,4 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- api<T> trusts the response shape; callers declare T
   return data as T;
-}
-
-// HMAC-SHA256 subscriber token minting (client-side, WebCrypto)
-const b64 = (b: ArrayBuffer | string) =>
-  btoa(typeof b === 'string' ? b : String.fromCharCode(...new Uint8Array(b)))
-    .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-
-export async function mintSubscriberToken(secret: string, claims: {
-  appId: string; sub: string; channels: Array<string>; iss: string; aud: string; ttl: number;
-}): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  const header = b64(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = b64(JSON.stringify({
-    appId: claims.appId, sub: claims.sub, channels: claims.channels,
-    iss: claims.iss, aud: claims.aud, iat: now, exp: now + claims.ttl,
-  }));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${header}.${payload}`));
-  return `${header}.${payload}.${b64(sig)}`;
 }

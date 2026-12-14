@@ -8,3 +8,6 @@ export interface Env {
   ADMIN_CLERK_SUBS?: string;
   CLERK_ISSUER?: string;
 }
+
+export interface AppVariables { actor: string }
+export type AppEnv = { Bindings: Env; Variables: AppVariables };

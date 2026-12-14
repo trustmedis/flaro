@@ -151,13 +151,27 @@ export class ApplicationDO extends DurableObject<Env> {
 
   private appId: string | null = null;
 
+  // tokenSecret is read on every private-channel auth — cache it so the D1
+  // read stays off the subscribe hot path. Rotations call invalidateAppSecret;
+  // the TTL is a fallback for secrets rotated outside the admin API.
+  private secretCache: { value: string | null; fetchedAt: number } | null = null;
+  private static readonly SECRET_CACHE_TTL_MS = 5 * 60_000;
+
   private async appSecretKey(): Promise<string | null> {
     if (!this.appId) {return null;}
+    if (this.secretCache && Date.now() - this.secretCache.fetchedAt < ApplicationDO.SECRET_CACHE_TTL_MS) {
+      return this.secretCache.value;
+    }
     const { drizzle } = await import('drizzle-orm/d1');
     const { applications } = await import('../db/schema');
     const { eq } = await import('drizzle-orm');
     const rows = await drizzle(this.env.DB).select({ s: applications.tokenSecret }).from(applications).where(eq(applications.id, this.appId)).limit(1);
-    return rows[0]?.s ?? null;
+    this.secretCache = { value: rows[0]?.s ?? null, fetchedAt: Date.now() };
+    return this.secretCache.value;
+  }
+
+  invalidateAppSecret(): void {
+    this.secretCache = null;
   }
 
   private removeChannelRef(channel: string, connId: string): void {
@@ -615,6 +629,7 @@ export class ApplicationDO extends DurableObject<Env> {
     this.conns.clear();
     this.channelIndex.clear();
     this.presenceIndex.clear();
+    this.secretCache = null;
     // Drained: closing sockets still appear in getWebSockets() with stale
     // attachments — blocked from resurrecting into the index by ensureIndex.
     this.indexBuilt = true;
