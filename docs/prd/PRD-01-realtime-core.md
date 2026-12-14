@@ -1,13 +1,13 @@
 # PRD 01: Realtime Core
 
-**Product:** Realtime Hub  
+**Product:** Flaro  
 **Version:** 1.0  
 **Priority:** P0  
 **Status:** Proposed
 
 ## 1. Overview
 
-Realtime Hub is an internal publish/subscribe service built entirely on Cloudflare Workers and Durable Objects. It lets backend applications broadcast ephemeral events to connected clients without operating a WebSocket server.
+Flaro is an internal publish/subscribe service built entirely on Cloudflare Workers and Durable Objects. It lets backend applications broadcast ephemeral events to connected clients without operating a WebSocket server.
 
 ## 2. Goals
 

@@ -1,5 +1,5 @@
 // Port of pusher-js spec/javascripts/integration/core/pusher_spec/test_builder.js
-// against the realtime-hub worker's Pusher-compatible endpoints.
+// against the flaro worker's Pusher-compatible endpoints.
 // Upstream: https://github.com/pusher/pusher-js — same `it` names and semantics.
 import { describe, it, expect, vi } from 'vitest';
 import type PusherClient from 'pusher-js';

@@ -36,7 +36,7 @@ app.onError((err, c) => {
 });
 
 app.get('/health', (c) =>
-  c.json({ ok: true, service: 'realtime-hub', protocol: PROTOCOL_VERSION }));
+  c.json({ ok: true, service: 'flaro', protocol: PROTOCOL_VERSION }));
 
 app.get('/v1/connect', async (c) => {
   const token = c.req.query('token');

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Mint a Realtime Hub subscriber token (PRD-02 FR-03).
+// Mint a Flaro subscriber token (PRD-02 FR-03).
 //
 // Format: HS256 compact JWS — base64url(header).base64url(payload).base64url(sig)
 // Claims: appId, sub, channels[], iss, aud, iat, exp (exp - iat <= 300s per PRD).
@@ -9,7 +9,7 @@
 //
 // Usage:
 //   node mint-token.mjs --secret S --app A --sub U --channels c1,c2 [--iss I] [--aud AUD] [--ttl SEC]
-// Env fallbacks: RTH_TOKEN_SECRET, RTH_APP_ID. --aud defaults to "realtime-hub", --ttl to 300.
+// Env fallbacks: RTH_TOKEN_SECRET, RTH_APP_ID. --aud defaults to "flaro", --ttl to 300.
 
 import crypto from 'node:crypto';
 
@@ -33,7 +33,7 @@ const app = args.app || process.env.RTH_APP_ID;
 const sub = args.sub;
 const channels = (args.channels || '').split(',').map(s => s.trim()).filter(Boolean);
 const iss = args.iss || `${app}-backend`;
-const aud = args.aud || 'realtime-hub';
+const aud = args.aud || 'flaro';
 const ttl = Number(args.ttl || 300);
 
 for (const [k, v] of Object.entries({ secret, app, sub })) {

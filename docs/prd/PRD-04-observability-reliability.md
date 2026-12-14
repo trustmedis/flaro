@@ -1,6 +1,6 @@
 # PRD 04: Observability, Reliability & Operations
 
-**Product:** Realtime Hub  
+**Product:** Flaro  
 **Version:** 1.0  
 **Priority:** P1  
 **Status:** Proposed

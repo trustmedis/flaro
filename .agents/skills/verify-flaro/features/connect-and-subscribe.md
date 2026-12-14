@@ -20,9 +20,9 @@ A client opens one authenticated WebSocket to `/v1/connect`, receives `connectio
 Preconditions: baseline from `../SKILL.md` — service up, doctor green, `RTH_*` env exported. Mint a token covering the channels used:
 
 ```bash
-cd .agents/skills/verify-realtime-hub
+cd .agents/skills/verify-flaro
 TOKEN="$(node scripts/mint-token.mjs --secret "$RTH_TOKEN_SECRET" --app "$RTH_APP_ID" \
-  --sub user-1 --channels public:alpha,public:beta --iss "$RTH_APP_ID-backend" --aud realtime-hub --ttl 300)"
+  --sub user-1 --channels public:alpha,public:beta --iss "$RTH_APP_ID-backend" --aud flaro --ttl 300)"
 ```
 
 - **Connect + subscribe public.** Plan steps: `{"op":"subscribe","channel":"public:alpha","expect":"ok"}`. Run `node scripts/ws-drive.mjs --plan plan.json`. Observable: `<< {"type":"connection.ready",...}`, then `<< {"type":"subscription.succeeded",...}`, `RESULT: ok`.

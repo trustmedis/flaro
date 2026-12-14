@@ -1,6 +1,6 @@
 # PRD 02: Authentication & Application Management
 
-**Product:** Realtime Hub  
+**Product:** Flaro  
 **Version:** 1.0  
 **Priority:** P0  
 **Status:** Proposed
@@ -53,7 +53,7 @@ App backend issues a short-lived token containing app identity, subscriber ident
   "sub": "user-123",
   "channels": ["private:patient-123", "public:announcements"],
   "iss": "hospital-app-backend",
-  "aud": "realtime-hub",
+  "aud": "flaro",
   "iat": 1760000000,
   "exp": 1760000300
 }

@@ -1,9 +1,9 @@
 ---
-name: verify-realtime-hub
-description: Drive the Realtime Hub service (Cloudflare Worker + Durable Objects pub/sub) on localhost and prove realtime behavior end to end — WebSocket connect/subscribe, HTTP publish fan-out, subscriber auth, app isolation. Use when changing the worker routes, the application Durable Object, the wire protocol, auth, or the SDKs and the proof needs the real running service rather than unit tests.
+name: verify-flaro
+description: Drive the Flaro service (Cloudflare Worker + Durable Objects pub/sub) on localhost and prove realtime behavior end to end — WebSocket connect/subscribe, HTTP publish fan-out, subscriber auth, app isolation. Use when changing the worker routes, the application Durable Object, the wire protocol, auth, or the SDKs and the proof needs the real running service rather than unit tests.
 ---
 
-# Verify Realtime Hub
+# Verify Flaro
 
 The service is implemented in this repo: `apps/worker` (Hono Worker + `ApplicationDO` Durable Object + D1 control plane) and `packages/{protocol,server,client}` (the `@internal/realtime-*` SDKs). Core flows were proven live on 2026-11-18: connect, subscribe (public + claimed private), publish fan-out, unsubscribe, and auth rejection. Remaining gaps are listed under Known gaps.
 
@@ -73,7 +73,7 @@ Smoke test — proves connect, subscribe, publish, fan-out in one shot:
 
 ```bash
 TOKEN="$(node scripts/mint-token.mjs --secret "$RTH_TOKEN_SECRET" --app "$RTH_APP_ID" \
-  --sub smoke-user --channels public:smoke --iss "$RTH_APP_ID-backend" --aud realtime-hub --ttl 300)"
+  --sub smoke-user --channels public:smoke --iss "$RTH_APP_ID-backend" --aud flaro --ttl 300)"
 
 cat > /tmp/rth-plan.json <<EOF
 {
@@ -88,12 +88,12 @@ cat > /tmp/rth-plan.json <<EOF
   ]
 }
 EOF
-node scripts/ws-drive.mjs --plan /tmp/rth-plan.json | tee .verify-evidence/realtime-hub/last-run/ws.log
+node scripts/ws-drive.mjs --plan /tmp/rth-plan.json | tee .verify-evidence/flaro/last-run/ws.log
 ```
 
 ## Evidence
 
-Write each run's artifacts to `.verify-evidence/realtime-hub/<UTC-timestamp>/` at the repo root (create it; it survives cleanup). Capture:
+Write each run's artifacts to `.verify-evidence/flaro/<UTC-timestamp>/` at the repo root (create it; it survives cleanup). Capture:
 
 - The full `ws-drive.mjs` stdout — every `>>`/`<<` frame plus the `RESULT` line.
 - `curl -i` transcripts for publish/admin calls, including status and body.

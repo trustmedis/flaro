@@ -10,7 +10,7 @@ export const MAX_CHANNEL_NAME_LENGTH = 128;
 export const MAX_SUBSCRIPTIONS_PER_CONNECTION = 100;
 export const MAX_EVENT_PAYLOAD_BYTES = 64 * 1024;
 export const MAX_TOKEN_TTL_SECONDS = 300;
-export const TOKEN_AUDIENCE = 'realtime-hub';
+export const TOKEN_AUDIENCE = 'flaro';
 export const CHANNEL_PREFIXES = ['public:', 'private:', 'presence:'] as const;
 
 const channelName = z

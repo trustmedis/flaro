@@ -2,7 +2,7 @@
 EXTENDS Integers, FiniteSets
 
 (***************************************************************************)
-(* Model of the Realtime Hub application Durable Object's subscription   *)
+(* Model of the Flaro application Durable Object's subscription   *)
 (* bookkeeping, per docs/prd/PRD-01 (FR-02 subscriptions, FR-04 wire      *)
 (* protocol, FR-05 recovery) and docs/prd/PRD-02 (app isolation).         *)
 (*                                                                        *)

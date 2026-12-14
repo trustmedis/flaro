@@ -1,4 +1,4 @@
-# flaro — Realtime Hub
+# flaro
 
 A Cloudflare-native internal publish/subscribe service. Clients subscribe over
 WebSocket; trusted backends publish events over HTTP. One Durable Object per
@@ -90,7 +90,7 @@ pnpm deploy:worker # wrangler deploy → flaro.trustmedis.net
 ```
 
 Smoke tests: `node apps/worker/pusher-smoke.mjs` (needs `APP` + `SECRET` env)
-and the `verify-realtime-hub` agent skill under `.agents/skills/` for end-to-end
+and the `verify-flaro` agent skill under `.agents/skills/` for end-to-end
 WebSocket/publish proofs.
 
 `pnpm --filter @internal/worker test` runs the Pusher-compatibility suite —

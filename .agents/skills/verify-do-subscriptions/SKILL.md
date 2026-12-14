@@ -1,6 +1,6 @@
 ---
 name: verify-do-subscriptions
-description: Model-check the Realtime Hub application Durable Object's subscription bookkeeping with TLA+/TLC — proves subscribed clients keep receiving events across hibernation, unsubscribe stops delivery, and fan-out never reaches unsubscribed or disconnected sockets. Use when changing the DO's subscribe/unsubscribe/publish/hibernate logic or the WebSocket attachment metadata it rebuilds from.
+description: Model-check the Flaro application Durable Object's subscription bookkeeping with TLA+/TLC — proves subscribed clients keep receiving events across hibernation, unsubscribe stops delivery, and fan-out never reaches unsubscribed or disconnected sockets. Use when changing the DO's subscribe/unsubscribe/publish/hibernate logic or the WebSocket attachment metadata it rebuilds from.
 ---
 
 # Verify DO subscription invariants (TLA+/TLC)
@@ -46,7 +46,7 @@ If the code's real steps no longer match the model — a subscribe split into mu
 - 3 connections x 2 channels (`ApplicationDO.cfg` constants). The properties are cardinality-insensitive; widen the constants if a change makes small bounds suspect — the state space grows fast.
 - `Subscribe`/`Unsubscribe`/`Publish` are atomic steps. If the implementation splits a subscribe into multiple awaits (attachment write, then index update, with a yield between), split the model the same way — that interleaving is where races live.
 - `Publish` requires `awake`: a publish to a hibernated DO wakes it and rebuilds before fan-out. If the implementation can fan out without rebuilding, the model is wrong — fix the model.
-- Token auth, rate limits, payload validation, and cross-DO routing are out of scope — those are covered by live drives in `verify-realtime-hub`.
+- Token auth, rate limits, payload validation, and cross-DO routing are out of scope — those are covered by live drives in `verify-flaro`.
 
 ## Coverage record
 

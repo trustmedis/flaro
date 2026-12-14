@@ -49,7 +49,7 @@ export function MintTokenView({ apps, appId, onAppIdChange, run }: MintTokenView
         sub,
         channels,
         iss: iss || `${appId}-backend`,
-        aud: 'realtime-hub',
+        aud: 'flaro',
         ttl: Number(ttl),
       });
       setMinted(token);

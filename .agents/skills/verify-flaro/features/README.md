@@ -1,6 +1,6 @@
-# Realtime Hub verification map
+# Flaro verification map
 
-This directory is the maintained source for verifying the user-facing behavior of Realtime Hub. Read the index before driving the service, then use the matching feature file as the recipe.
+This directory is the maintained source for verifying the user-facing behavior of Flaro. Read the index before driving the service, then use the matching feature file as the recipe.
 
 ## Baseline preconditions
 

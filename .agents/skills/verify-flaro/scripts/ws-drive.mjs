@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ws-drive.mjs — drive one Realtime Hub WebSocket connection through the PRD-01 wire protocol.
+// ws-drive.mjs — drive one Flaro WebSocket connection through the PRD-01 wire protocol.
 //
 // Usage: node ws-drive.mjs --plan <file.json> | --plan-json '<json>'
 //

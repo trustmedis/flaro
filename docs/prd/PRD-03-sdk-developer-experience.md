@@ -1,6 +1,6 @@
 # PRD 03: TypeScript SDK & Developer Experience
 
-**Product:** Realtime Hub  
+**Product:** Flaro  
 **Version:** 1.0  
 **Priority:** P0  
 **Status:** Proposed

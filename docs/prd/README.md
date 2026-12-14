@@ -1,4 +1,4 @@
-# Realtime Hub: Internal Realtime Infrastructure
+# Flaro: Internal Realtime Infrastructure
 
 A Cloudflare-native, internal-only realtime publish/subscribe service.
 
