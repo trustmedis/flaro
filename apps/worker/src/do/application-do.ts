@@ -86,7 +86,16 @@ function minuteSums(entries: Array<TimedCount>, now: number): Array<number> {
 }
 
 export class ApplicationDO extends DurableObject<Env> {
+  // Invariants:
+  // - conns holds exactly the live, attachment-bearing sockets (rebuilt lazily
+  //   from ctx.getWebSockets() after hibernation). fetch() never marks the
+  //   index built without a rebuild, so survivors of hibernation stay indexed.
+  // - channelIndex[ch] contains connId iff conns[connId].subs contains ch;
+  //   empty channel sets are deleted.
+  // - After disconnectAll(), `drained` blocks ensureIndex so closing sockets
+  //   (still listed by getWebSockets with stale attachments) can't resurrect.
   private indexBuilt = false;
+  private drained = false;
   private conns = new Map<string, ConnState>();
   private channelIndex = new Map<string, Set<string>>();
   private presenceIndex = new Map<string, Map<string, PresenceMember>>();
@@ -108,7 +117,7 @@ export class ApplicationDO extends DurableObject<Env> {
   }
 
   private ensureIndex(): void {
-    if (this.indexBuilt) {return;}
+    if (this.indexBuilt || this.drained) {return;}
     this.indexBuilt = true;
     this.conns.clear();
     this.channelIndex.clear();
@@ -151,6 +160,13 @@ export class ApplicationDO extends DurableObject<Env> {
     return rows[0]?.s ?? null;
   }
 
+  private removeChannelRef(channel: string, connId: string): void {
+    const set = this.channelIndex.get(channel);
+    if (!set) {return;}
+    set.delete(connId);
+    if (set.size === 0) {this.channelIndex.delete(channel);}
+  }
+
   private persistAttachment(state: ConnState, allowed: Array<string>, sub: string, appId?: string): void {
     const att: Attachment = {
       v: 1, connId: state.connId, appId: appId ?? this.appId ?? '', subs: [...state.subs], allowed, sub,
@@ -160,6 +176,14 @@ export class ApplicationDO extends DurableObject<Env> {
     if (state.members?.size) {att.members = Object.fromEntries(state.members);}
     const size = new TextEncoder().encode(JSON.stringify(att)).length;
     if (size > MAX_ATTACHMENT_BYTES) {
+      // Drop the conn from every index now; waiting for the close event would
+      // leave a zombie that still receives fan-out in the meantime.
+      for (const ch of state.subs) {
+        this.removeChannelRef(ch, state.connId);
+        this.removePresenceMember(state, ch);
+      }
+      state.subs.clear();
+      if (this.conns.delete(state.connId)) {this.disconnectWindow.push(Date.now());}
       state.ws.close(4009, 'attachment limit');
       return;
     }
@@ -190,7 +214,7 @@ export class ApplicationDO extends DurableObject<Env> {
       };
       this.conns.set(connId, state);
       this.connectWindow.push(Date.now());
-      this.indexBuilt = true;
+      this.drained = false;
       this.appId = appId;
       this.persistAttachment(state, [], '', appId);
       this.send(server, JSON.stringify({ event: 'pusher:connection_established', data: JSON.stringify({ socket_id: connId, activity_timeout: 120 }) }));
@@ -213,7 +237,7 @@ export class ApplicationDO extends DurableObject<Env> {
     };
     this.conns.set(connId, state);
     this.connectWindow.push(Date.now());
-    this.indexBuilt = true;
+    this.drained = false;
     this.appId = parsed.data.appId;
     this.persistAttachment(state, parsed.data.channels, parsed.data.sub, parsed.data.appId);
 
@@ -273,9 +297,9 @@ export class ApplicationDO extends DurableObject<Env> {
     const sig = idx === -1 ? '' : auth.slice(idx + 1);
     if (key !== this.appId) {return false;}
     const base = channelData !== undefined ? `${connId}:${channel}:${channelData}` : `${connId}:${channel}`;
-    const { hmacSha256 } = await import('../auth');
+    const { hmacSha256, timingSafeEqual } = await import('../auth');
     const expected = await hmacSha256(secret, base);
-    return sig.length > 0 && sig.toLowerCase() === expected;
+    return sig.length > 0 && timingSafeEqual(sig.toLowerCase(), expected);
   }
 
   private async handlePusherMessage(state: ConnState, message: string): Promise<void> {
@@ -294,7 +318,7 @@ export class ApplicationDO extends DurableObject<Env> {
         const channel = d.data.channel;
         state.lastOp.set(channel, 'unsub');
         if (state.subs.delete(channel)) {
-          this.channelIndex.get(channel)?.delete(state.connId);
+          this.removeChannelRef(channel, state.connId);
           this.removePresenceMember(state, channel);
           const att = readAttachment(state.ws);
           this.persistAttachment(state, att?.allowed ?? [], att?.sub ?? '');
@@ -430,9 +454,9 @@ export class ApplicationDO extends DurableObject<Env> {
         const secret = await this.appSecretKey();
         const idx = auth.indexOf(':');
         const sig = idx === -1 ? '' : auth.slice(idx + 1);
-        const { hmacSha256 } = await import('../auth');
+        const { hmacSha256, timingSafeEqual } = await import('../auth');
         const expected = secret ? await hmacSha256(secret, `${state.connId}:${channel}`) : '';
-        const ok = secret !== null && sig.length > 0 && sig.toLowerCase() === expected;
+        const ok = secret !== null && sig.length > 0 && timingSafeEqual(sig.toLowerCase(), expected);
         if (!ok) {return fail('auth_failed', 'bad channel auth signature');}
       } else if (!claimed) {
         return fail('forbidden', 'channel not allowed by token');
@@ -460,7 +484,7 @@ export class ApplicationDO extends DurableObject<Env> {
   private handleUnsubscribe(state: ConnState, channel: string, requestId: string): void {
     state.lastOp.set(channel, 'unsub');
     state.subs.delete(channel);
-    this.channelIndex.get(channel)?.delete(state.connId);
+    this.removeChannelRef(channel, state.connId);
     const att = readAttachment(state.ws);
     this.persistAttachment(state, att?.allowed ?? [], att?.sub ?? '');
     this.send(state.ws, JSON.stringify({ type: 'subscription.succeeded', requestId, channel, op: 'unsubscribe' }));
@@ -567,7 +591,7 @@ export class ApplicationDO extends DurableObject<Env> {
 
   private dropConnection(state: ConnState): void {
     for (const ch of state.subs) {
-      this.channelIndex.get(ch)?.delete(state.connId);
+      this.removeChannelRef(ch, state.connId);
       this.removePresenceMember(state, ch);
     }
     state.subs.clear();
@@ -584,7 +608,10 @@ export class ApplicationDO extends DurableObject<Env> {
     this.conns.clear();
     this.channelIndex.clear();
     this.presenceIndex.clear();
-    this.indexBuilt = false;
+    // Drained: closing sockets still appear in getWebSockets() with stale
+    // attachments — blocked from resurrecting into the index by ensureIndex.
+    this.indexBuilt = true;
+    this.drained = true;
     return { closed };
   }
 
@@ -594,10 +621,10 @@ export class ApplicationDO extends DurableObject<Env> {
     const state = this.conns.get(connId);
     if (state) {
       for (const ch of state.subs) {
-        this.channelIndex.get(ch)?.delete(connId);
+        this.removeChannelRef(ch, connId);
         this.removePresenceMember(state, ch);
       }
-      this.conns.delete(connId);
+      if (this.conns.delete(connId)) {this.disconnectWindow.push(Date.now());}
     }
   }
 

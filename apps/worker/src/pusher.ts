@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/d1';
 import { eq } from 'drizzle-orm';
 import { applications } from './db/schema';
-import { AuthError, hmacSha256 } from './auth';
+import { AuthError, hmacSha256, timingSafeEqual } from './auth';
 import type { Env } from './env';
 
 // Pusher REST API signature verification.
@@ -37,5 +37,5 @@ export async function verifyPusherSignature(env: Env, method: string, appId: str
     .map(([k, v]) => `${k}=${v}`)
     .join('&');
   const expected = await hmacSha256(app.tokenSecret, `${method}\n${url.pathname}\n${qs}`);
-  if (expected !== signature.toLowerCase()) {throw new AuthError('invalid_auth', 'signature mismatch', 401);}
+  if (!timingSafeEqual(signature.toLowerCase(), expected)) {throw new AuthError('invalid_auth', 'signature mismatch', 401);}
 }
