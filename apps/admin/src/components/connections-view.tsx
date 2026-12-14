@@ -24,14 +24,6 @@ import { Field, FieldLabel } from '@/siteplane/components/field';
 import { Form } from '@/siteplane/components/form';
 import { Input } from '@/siteplane/components/input';
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-  PaginationStatus,
-} from '@/siteplane/components/pagination';
-import {
   Select,
   SelectItem,
   SelectPopup,
@@ -58,6 +50,7 @@ import type {
   ProbeResult,
 } from '../api';
 import { LiveRefreshHeader } from './live-refresh-header';
+import { TablePagination } from './table-pagination';
 
 const POLL_MS = 3000;
 const PAGE_SIZE = 10;
@@ -620,25 +613,7 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
             </TableBody>
           </Table>
           {filtered.length > PAGE_SIZE ? (
-            <div className="border-border border-t px-4 py-2">
-              <Pagination className="mx-0 w-full justify-between" variant="ghost">
-                <PaginationStatus page={currentPage} total={totalPages} />
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      disabled={currentPage <= 1}
-                      onClick={() => setPage(currentPage - 1)}
-                    />
-                  </PaginationItem>
-                  <PaginationItem>
-                    <PaginationNext
-                      disabled={currentPage >= totalPages}
-                      onClick={() => setPage(currentPage + 1)}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            </div>
+            <TablePagination onPageChange={setPage} page={currentPage} totalPages={totalPages} />
           ) : null}
         </CardPanel>
       </Card>

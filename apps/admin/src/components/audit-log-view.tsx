@@ -16,14 +16,6 @@ import {
   EmptyTitle,
 } from '@/siteplane/components/empty-state';
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-  PaginationStatus,
-} from '@/siteplane/components/pagination';
-import {
   Table,
   TableBody,
   TableCell,
@@ -32,6 +24,7 @@ import {
   TableRow,
 } from '@/siteplane/components/table';
 import type { AuditEntry } from '../api';
+import { TablePagination } from './table-pagination';
 
 const PAGE_SIZE = 10;
 
@@ -116,25 +109,7 @@ export function AuditLogView({ audit }: AuditLogViewProps) {
           </TableBody>
         </Table>
         {audit.length > PAGE_SIZE ? (
-          <div className="border-border border-t px-4 py-2">
-            <Pagination className="mx-0 w-full justify-between" variant="ghost">
-              <PaginationStatus page={currentPage} total={totalPages} />
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    disabled={currentPage <= 1}
-                    onClick={() => setPage(currentPage - 1)}
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setPage(currentPage + 1)}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
+          <TablePagination onPageChange={setPage} page={currentPage} totalPages={totalPages} />
         ) : null}
       </CardPanel>
     </Card>
