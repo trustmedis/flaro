@@ -1,20 +1,15 @@
-import { chartValue, chartXKey, isTimeData } from "./chart-data";
-import { CHART_DEFAULT_LABELS } from "./chart-format";
-import { valueExtent } from "./chart-scales";
-import { stackSeries } from "./chart-stack";
-import type {
-  CartesianChartLabels,
-  ChartDatum,
-  ChartSeries,
-  ChartXValue,
-} from "./chart-types";
+import { chartValue, chartXKey, isTimeData } from './chart-data';
+import { CHART_DEFAULT_LABELS } from './chart-format';
+import { valueExtent } from './chart-scales';
+import { stackSeries } from './chart-stack';
+import type { CartesianChartLabels, ChartDatum, ChartSeries, ChartXValue } from './chart-types';
 
 /**
  * Where a part of an axis stands when new data replaces it: `entering` has come
  * in and shows at once, `leaving` is on its way out and is hidden at once (the
  * kit's content switch, rulebook M8). A part at rest has none.
  */
-export type ChartPresence = "entering" | "leaving";
+export type ChartPresence = 'entering' | 'leaving';
 
 /** One place along the x axis: a category or a date, with the data that belongs to it. */
 export type CartesianRow = {
@@ -64,7 +59,7 @@ export function buildCartesianModel({
   for (const datum of data) {
     const raw = datum[x];
     const key = chartXKey(raw);
-    if (key === "" || (time && !(raw instanceof Date))) continue;
+    if (key === '' || (time && !(raw instanceof Date))) continue;
     const count = seen.get(key) ?? 0;
     seen.set(key, count + 1);
     rows.push({
@@ -73,13 +68,10 @@ export function buildCartesianModel({
       x: raw instanceof Date ? raw : String(raw),
     });
   }
-  if (time)
-    rows.sort((a, b) => (a.x as Date).getTime() - (b.x as Date).getTime());
+  if (time) rows.sort((a, b) => (a.x as Date).getTime() - (b.x as Date).getTime());
 
   const keys = series.map((item) => item.key);
-  const values = keys.map((key) =>
-    rows.map((row) => chartValue(row.datum, key)),
-  );
+  const values = keys.map((key) => rows.map((row) => chartValue(row.datum, key)));
   let tops: (number | null)[][] = values;
   let bases: (number | null)[][] = values.map((own) =>
     own.map((value) => (value === null ? null : 0)),
@@ -133,7 +125,7 @@ export function cartesianSummary({
   emptyLabel: string;
   formatValue: (value: number) => string;
   formatX: (value: ChartXValue) => string;
-  labels?: Pick<CartesianChartLabels, "highest" | "lowest" | "to">;
+  labels?: Pick<CartesianChartLabels, 'highest' | 'lowest' | 'to'>;
   model: CartesianModel;
   series: readonly ChartSeries[];
 }): string {
@@ -143,18 +135,14 @@ export function cartesianSummary({
   const span =
     first === last
       ? formatX(first.x)
-      : [formatX(first.x), labels.to, formatX(last.x)]
-          .filter(Boolean)
-          .join(" ");
+      : [formatX(first.x), labels.to, formatX(last.x)].filter(Boolean).join(' ');
   const ranges = series.flatMap((item, place) => {
-    const numbers = (model.values[place] ?? []).filter(
-      (value): value is number => value !== null,
-    );
+    const numbers = (model.values[place] ?? []).filter((value): value is number => value !== null);
     if (numbers.length === 0) return [];
     const lowest = numbers.reduce((low, value) => Math.min(low, value));
     const highest = numbers.reduce((high, value) => Math.max(high, value));
     const word = (text: string, value: number) =>
-      [text, formatValue(value)].filter(Boolean).join(" ");
+      [text, formatValue(value)].filter(Boolean).join(' ');
     return [
       lowest === highest
         ? `${item.label}: ${formatValue(lowest)}`
@@ -163,18 +151,15 @@ export function cartesianSummary({
   });
   // A full stop ends the summary, so that what is read after it, such as the
   // keyboard hint, is heard as a sentence of its own.
-  return `${[span, ...ranges].join(". ")}.`;
+  return `${[span, ...ranges].join('. ')}.`;
 }
 
 /**
  * Where a keyed row stands in a change, from its tween: a row on its way
  * out is `leaving`, one that has not yet arrived `entering`, one at rest neither.
  */
-export function presenceOf(entry: {
-  leaving: boolean;
-  value: number;
-}): ChartPresence | undefined {
-  return entry.leaving ? "leaving" : entry.value < 1 ? "entering" : undefined;
+export function presenceOf(entry: { leaving: boolean; value: number }): ChartPresence | undefined {
+  return entry.leaving ? 'leaving' : entry.value < 1 ? 'entering' : undefined;
 }
 
 /**
@@ -194,11 +179,6 @@ export function tickPosition(
 export type Generation = { count: number; signature: string };
 
 /** The generation after a render with this signature: the same while it stays, the next once it changes. */
-export function advanceGeneration(
-  state: Generation,
-  signature: string,
-): Generation {
-  return state.signature === signature
-    ? state
-    : { count: state.count + 1, signature };
+export function advanceGeneration(state: Generation, signature: string): Generation {
+  return state.signature === signature ? state : { count: state.count + 1, signature };
 }

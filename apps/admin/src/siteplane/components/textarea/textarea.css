@@ -24,15 +24,15 @@
 
   /* resize="none" keeps the textarea at the height its content and its lines
    * give it, without the grip (design-rework.css draws the vertical one). */
-  .sp-textarea-control[data-resize="none"] .sp-textarea {
+  .sp-textarea-control[data-resize='none'] .sp-textarea {
     resize: none;
   }
 
-  .sp-base-textarea[data-profile="input-group"] {
+  .sp-base-textarea[data-profile='input-group'] {
     display: contents;
   }
 
-  .sp-base-textarea[data-profile="input-group"]::before {
+  .sp-base-textarea[data-profile='input-group']::before {
     display: none;
   }
 
@@ -40,7 +40,7 @@
    * textarea, the same as outside a group. A textarea in an InputGroup grows
    * with its content and has no grip: the
    * group's addons, such as a composer's actions, sit where the grip would. */
-  .sp-base-textarea[data-profile="input-group"] .sp-textarea {
+  .sp-base-textarea[data-profile='input-group'] .sp-textarea {
     border-radius: 0;
     resize: none;
   }
@@ -68,8 +68,8 @@
         right 3px bottom 3px / 4.75px 4.75px no-repeat;
   }
 
-  [data-radius="none"] textarea.sp-textarea::-webkit-resizer,
-  [data-radius="sm"] textarea.sp-textarea::-webkit-resizer {
+  [data-radius='none'] textarea.sp-textarea::-webkit-resizer,
+  [data-radius='sm'] textarea.sp-textarea::-webkit-resizer {
     background:
       linear-gradient(
           135deg,
@@ -87,7 +87,7 @@
         right 3px bottom 3px / 4.75px 4.75px no-repeat;
   }
 
-  [data-radius="lg"] textarea.sp-textarea::-webkit-resizer {
+  [data-radius='lg'] textarea.sp-textarea::-webkit-resizer {
     background:
       linear-gradient(
           135deg,
@@ -105,7 +105,7 @@
         right 5px bottom 5px / 4.75px 4.75px no-repeat;
   }
 
-  [data-radius="xl"] textarea.sp-textarea::-webkit-resizer {
+  [data-radius='xl'] textarea.sp-textarea::-webkit-resizer {
     background:
       linear-gradient(
           135deg,

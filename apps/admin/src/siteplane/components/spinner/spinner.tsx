@@ -1,76 +1,75 @@
-import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr";
-import type React from "react";
-import { useId } from "react";
+import { CircleNotchIcon } from '@phosphor-icons/react/dist/ssr';
+import type React from 'react';
+import { useId } from 'react';
 
 // A Server Component: only its name, the kit's "Loading", is a client leaf
 // (KitText), which reads the provider's messages.
-import { KitText } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { KitText } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 
-import "./spinner.css";
+import './spinner.css';
 
 export type SpinnerVariant =
-  | "default"
-  | "ring"
-  | "dots"
-  | "bars"
-  | "spokes"
-  | "pulse"
-  | "comet"
-  | "dot-ring";
+  | 'default'
+  | 'ring'
+  | 'dots'
+  | 'bars'
+  | 'spokes'
+  | 'pulse'
+  | 'comet'
+  | 'dot-ring';
 
 /**
  * The sizes of a spinner that stands on its own:
  * `sm` 32 px, `md` 48 px, `lg` 56 px and `xl` 64 px. Without one a spinner is
  * 16 px, the size of an icon beside text or inside a Button.
  */
-export type SpinnerSize = "sm" | "md" | "lg" | "xl";
+export type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
 
 /** The variants that draw an svg; the others are a div around their shapes. */
-type SpinnerSvgVariant = "default" | "comet" | "dot-ring";
+type SpinnerSvgVariant = 'default' | 'comet' | 'dot-ring';
 
 /**
  * The attributes and the ref of the element the variant renders: an svg for
  * `default`, `comet` and `dot-ring`, a div for the others.
  */
-export type SpinnerProps<V extends SpinnerVariant = SpinnerVariant> =
-  (V extends SpinnerSvgVariant
-    ? React.ComponentProps<"svg">
-    : React.ComponentProps<"div">) & {
-    /**
-     * A caption under the spinner, centred on it: 14 px on a 20 px line at
-     * `sm` and `md`, 18 px on 28 from `lg`, 16 px below the spinner and 20 px
-     * at `xl`. The caption names the spinner, which then drops its own "Loading"
-     * name, and is hidden from assistive technology, so the name is read once.
-     * The spinner and its caption are one inline unit; a `className` and the
-     * other props still go to the spinner itself.
-     */
-    label?: React.ReactNode;
-    /**
-     * `sm`, `md`, `lg` or `xl`: 32, 48, 56 or 64 px, and the strokes, dots and
-     * bars of every variant grow with it. Unset, the spinner is 16 px.
-     */
-    size?: SpinnerSize;
-    variant?: V;
-  };
+export type SpinnerProps<V extends SpinnerVariant = SpinnerVariant> = (V extends SpinnerSvgVariant
+  ? React.ComponentProps<'svg'>
+  : React.ComponentProps<'div'>) & {
+  /**
+   * A caption under the spinner, centred on it: 14 px on a 20 px line at
+   * `sm` and `md`, 18 px on 28 from `lg`, 16 px below the spinner and 20 px
+   * at `xl`. The caption names the spinner, which then drops its own "Loading"
+   * name, and is hidden from assistive technology, so the name is read once.
+   * The spinner and its caption are one inline unit; a `className` and the
+   * other props still go to the spinner itself.
+   */
+  label?: React.ReactNode;
+  /**
+   * `sm`, `md`, `lg` or `xl`: 32, 48, 56 or 64 px, and the strokes, dots and
+   * bars of every variant grow with it. Unset, the spinner is 16 px.
+   */
+  size?: SpinnerSize;
+  variant?: V;
+};
 
 // A sized spinner is a box of the size, and names the size for the parts that
 // draw inside it (a ring's border, a dot, a bar, a spoke), which take their
 // share of it: the 16 px spinner's 2 px ring, 8 px dots and 2 px spokes are an
 // eighth, a half and an eighth of it.
 const spinnerSizeClassNames: Record<SpinnerSize, string> = {
-  lg: "size-14",
-  md: "size-12",
-  sm: "size-8",
-  xl: "size-16",
+  lg: 'size-14',
+  md: 'size-12',
+  sm: 'size-8',
+  xl: 'size-16',
 };
 
 const spinnerScaleClassNames: Record<SpinnerSize, string> = {
-  lg: "[--sp-spinner-size:--spacing(14)]",
-  md: "[--sp-spinner-size:--spacing(12)]",
-  sm: "[--sp-spinner-size:--spacing(8)]",
-  xl: "[--sp-spinner-size:--spacing(16)]",
+  lg: '[--sp-spinner-size:--spacing(14)]',
+  md: '[--sp-spinner-size:--spacing(12)]',
+  sm: '[--sp-spinner-size:--spacing(8)]',
+  xl: '[--sp-spinner-size:--spacing(16)]',
 };
 
 /**
@@ -87,15 +86,10 @@ const dotRingDots = Array.from({ length: 12 }, (_, index) => ({
 
 /** Whether the caption has anything to show, so no group or gap is left behind. */
 function hasLabel(label: React.ReactNode): boolean {
-  return !(
-    label === undefined ||
-    label === null ||
-    label === false ||
-    label === ""
-  );
+  return !(label === undefined || label === null || label === false || label === '');
 }
 
-export function Spinner<V extends SpinnerVariant = "default">({
+export function Spinner<V extends SpinnerVariant = 'default'>({
   label,
   ...props
 }: SpinnerProps<V>): React.ReactElement {
@@ -103,25 +97,16 @@ export function Spinner<V extends SpinnerVariant = "default">({
   const indicatorProps = props as unknown as SpinnerProps<V>;
   if (!hasLabel(label)) return <SpinnerIndicator {...indicatorProps} />;
   return (
-    <span
-      className="sp-spinner-group"
-      data-size={indicatorProps.size}
-      data-slot="spinner-group"
-    >
+    <span className="sp-spinner-group" data-size={indicatorProps.size} data-slot="spinner-group">
       <SpinnerIndicator aria-labelledby={labelId} {...indicatorProps} />
-      <span
-        aria-hidden="true"
-        className="sp-spinner-label"
-        data-slot="spinner-label"
-        id={labelId}
-      >
+      <span aria-hidden="true" className="sp-spinner-label" data-slot="spinner-label" id={labelId}>
         {label}
       </span>
     </span>
   );
 }
 
-function SpinnerIndicator<V extends SpinnerVariant = "default">(
+function SpinnerIndicator<V extends SpinnerVariant = 'default'>(
   allProps: SpinnerProps<V>,
 ): React.ReactElement {
   const nameId = useId();
@@ -130,9 +115,9 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
   const {
     className,
     size,
-    variant = "default",
+    variant = 'default',
     ...props
-  } = allProps as React.ComponentProps<"div"> & {
+  } = allProps as React.ComponentProps<'div'> & {
     size?: SpinnerSize;
     variant?: SpinnerVariant;
   };
@@ -145,11 +130,11 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
   // a text element in an svg, a span in a div. The label's text is a client
   // leaf, so the spinner stays a Server Component and needs no sibling.
   const named =
-    "aria-label" in props ||
-    "aria-labelledby" in props ||
-    props["aria-hidden"] === true ||
-    props["aria-hidden"] === "true";
-  const nameProps = named ? {} : { "aria-labelledby": nameId };
+    'aria-label' in props ||
+    'aria-labelledby' in props ||
+    props['aria-hidden'] === true ||
+    props['aria-hidden'] === 'true';
+  const nameProps = named ? {} : { 'aria-labelledby': nameId };
   const svgName = named ? null : (
     <text display="none" id={nameId}>
       <KitText group="spinner" name="label" />
@@ -160,16 +145,16 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
       <KitText group="spinner" name="label" />
     </span>
   );
-  if (variant === "default") {
+  if (variant === 'default') {
     return (
       <CircleNotchIcon
         {...nameProps}
         // 16 px like the other variants. Width and height, not a size-*
         // class, so parents that size unsized icons (Button) still apply.
         className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-default sp-spinner-motion",
-          box ?? "h-4 w-4",
+          slotClass('spinner', props),
+          'sp-spinner-default sp-spinner-motion',
+          box ?? 'h-4 w-4',
           className,
         )}
         data-slot="spinner"
@@ -182,16 +167,11 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
     );
   }
 
-  if (variant === "comet") {
+  if (variant === 'comet') {
     return (
       <svg
         {...nameProps}
-        className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-motion",
-          box ?? "size-4",
-          className,
-        )}
+        className={cn(slotClass('spinner', props), 'sp-spinner-motion', box ?? 'size-4', className)}
         data-slot="spinner"
         data-variant="comet"
         fill="none"
@@ -213,16 +193,11 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
     );
   }
 
-  if (variant === "dot-ring") {
+  if (variant === 'dot-ring') {
     return (
       <svg
         {...nameProps}
-        className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-motion",
-          box ?? "size-4",
-          className,
-        )}
+        className={cn(slotClass('spinner', props), 'sp-spinner-motion', box ?? 'size-4', className)}
         data-slot="spinner"
         data-variant="dot-ring"
         fill="currentColor"
@@ -247,21 +222,19 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
 
   const shared = {
     ...nameProps,
-    "data-slot": "spinner",
-    "data-variant": variant,
-    role: "status" as const,
+    'data-slot': 'spinner',
+    'data-variant': variant,
+    role: 'status' as const,
     ...props,
   };
 
-  if (variant === "ring") {
+  if (variant === 'ring') {
     return (
       <div
         className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-motion inline-block rounded-full border-current/25 border-t-current",
-          scale
-            ? `${box} ${scale} border-[calc(var(--sp-spinner-size)/8)]`
-            : "size-4 border-2",
+          slotClass('spinner', props),
+          'sp-spinner-motion inline-block rounded-full border-current/25 border-t-current',
+          scale ? `${box} ${scale} border-[calc(var(--sp-spinner-size)/8)]` : 'size-4 border-2',
           className,
         )}
         {...shared}
@@ -271,13 +244,13 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
     );
   }
 
-  if (variant === "pulse") {
+  if (variant === 'pulse') {
     return (
       <div
         className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-motion relative inline-grid place-items-center",
-          box ?? "size-4",
+          slotClass('spinner', props),
+          'sp-spinner-motion relative inline-grid place-items-center',
+          box ?? 'size-4',
           className,
         )}
         {...shared}
@@ -289,13 +262,13 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
     );
   }
 
-  if (variant === "dots") {
+  if (variant === 'dots') {
     return (
       <div
         className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-motion inline-flex items-center",
-          scale ? `${scale} gap-[calc(var(--sp-spinner-size)/4)]` : "gap-1",
+          slotClass('spinner', props),
+          'sp-spinner-motion inline-flex items-center',
+          scale ? `${scale} gap-[calc(var(--sp-spinner-size)/4)]` : 'gap-1',
           className,
         )}
         {...shared}
@@ -304,8 +277,8 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
         {[0, 1, 2].map((index) => (
           <span
             className={cn(
-              "rounded-full bg-current",
-              box ? "size-[calc(var(--sp-spinner-size)/2)]" : "size-2",
+              'rounded-full bg-current',
+              box ? 'size-[calc(var(--sp-spinner-size)/2)]' : 'size-2',
             )}
             key={index}
           />
@@ -315,15 +288,15 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
     );
   }
 
-  if (variant === "bars") {
+  if (variant === 'bars') {
     return (
       <div
         className={cn(
-          slotClass("spinner", props),
-          "sp-spinner-motion inline-flex items-center",
+          slotClass('spinner', props),
+          'sp-spinner-motion inline-flex items-center',
           scale
             ? `${scale} h-(--sp-spinner-size) gap-[calc(var(--sp-spinner-size)*3/16)]`
-            : "h-4 gap-[3px]",
+            : 'h-4 gap-[3px]',
           className,
         )}
         {...shared}
@@ -331,8 +304,8 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
         {[0, 1, 2, 3].map((index) => (
           <span
             className={cn(
-              "h-full origin-center rounded-full bg-current",
-              box ? "w-[calc(var(--sp-spinner-size)*3/16)]" : "w-[3px]",
+              'h-full origin-center rounded-full bg-current',
+              box ? 'w-[calc(var(--sp-spinner-size)*3/16)]' : 'w-[3px]',
             )}
             key={index}
           />
@@ -345,10 +318,10 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
   return (
     <div
       className={cn(
-        slotClass("spinner", props),
-        "sp-spinner-motion relative inline-block",
+        slotClass('spinner', props),
+        'sp-spinner-motion relative inline-block',
         // A sized root names its size, which each spoke's width reads.
-        scale ? `${box} ${scale}` : "size-4",
+        scale ? `${box} ${scale}` : 'size-4',
         className,
       )}
       {...shared}
@@ -357,8 +330,8 @@ function SpinnerIndicator<V extends SpinnerVariant = "default">(
       {Array.from({ length: 8 }, (_, index) => (
         <span
           className={cn(
-            "absolute top-0 left-1/2 h-[42%] -translate-x-1/2 rounded-full bg-current [transform-origin:50%_119%]",
-            box ? "w-[calc(var(--sp-spinner-size)/8)]" : "w-[2px]",
+            'absolute top-0 left-1/2 h-[42%] -translate-x-1/2 rounded-full bg-current [transform-origin:50%_119%]',
+            box ? 'w-[calc(var(--sp-spinner-size)/8)]' : 'w-[2px]',
           )}
           key={index}
         />

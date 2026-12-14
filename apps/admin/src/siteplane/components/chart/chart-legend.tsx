@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /*
  * The legend of a chart and the focused series. The hover is adapted from bklit
@@ -30,16 +30,12 @@
  * SOFTWARE.
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { MotionItem, MotionList } from "../motion";
-import {
-  chartLegendDimClassName,
-  seriesSteppedBack,
-  useChartDimClassName,
-} from "./chart-dimming";
-import { retainKey } from "./chart-interaction";
+import { cn } from '../../system/utils/cn';
+import { MotionItem, MotionList } from '../motion';
+import { chartLegendDimClassName, seriesSteppedBack, useChartDimClassName } from './chart-dimming';
+import { retainKey } from './chart-interaction';
 
 /** The 8 px dot that names a series, in the legend and in the tooltip. */
 export function ChartSwatch({ color }: { color: string }): React.ReactElement {
@@ -60,11 +56,7 @@ export function ChartSwatch({ color }: { color: string }): React.ReactElement {
  * however many lines follow (rulebook I5). The row it starts aligns its items
  * at their top.
  */
-export function ChartLabelSwatch({
-  color,
-}: {
-  color: string;
-}): React.ReactElement {
+export function ChartLabelSwatch({ color }: { color: string }): React.ReactElement {
   return (
     <span className="flex h-lh shrink-0 items-center">
       <ChartSwatch color={color} />
@@ -119,10 +111,10 @@ export function legendEntryHandlers(
 } {
   return {
     onPointerEnter: (event) => {
-      if (event.pointerType === "mouse") setFocusedKey(key);
+      if (event.pointerType === 'mouse') setFocusedKey(key);
     },
     onPointerLeave: (event) => {
-      if (event.pointerType === "mouse") setFocusedKey(null);
+      if (event.pointerType === 'mouse') setFocusedKey(null);
     },
   };
 }
@@ -138,14 +130,14 @@ export function legendEntryHandlers(
  */
 export function ChartLegend({
   items,
-  layout = "list",
+  layout = 'list',
   focus,
   fade = true,
   className,
 }: {
   items: readonly ChartLegendItem[];
   /** `list` stacks the items in a column; `row` lays them out in a wrapping row, below a plot. */
-  layout?: "list" | "row";
+  layout?: 'list' | 'row';
   /** The chart's focused series: the legend sets it under a mouse and fades the entries that are not it. */
   focus?: ChartSeriesFocus;
   /**
@@ -157,20 +149,19 @@ export function ChartLegend({
   className?: string;
 }): React.ReactElement {
   // A column opens and closes the space between its items; a row sets it with gap.
-  const place =
-    layout === "row" ? ({ layout: "flow" } as const) : ({ gap: 1 } as const);
-  const dimClassName = useChartDimClassName("mark");
+  const place = layout === 'row' ? ({ layout: 'flow' } as const) : ({ gap: 1 } as const);
+  const dimClassName = useChartDimClassName('mark');
   // A div and not the figure's caption: the caption would name the chart's
   // figure after its series, and the chart is named by its label alone.
   return (
     <div
-      className={cn("sp-chart-legend", "min-w-0 max-w-full", className)}
+      className={cn('sp-chart-legend', 'min-w-0 max-w-full', className)}
       data-slot="chart-legend"
     >
       <MotionList
         className={cn(
-          "text-sm text-muted-foreground",
-          layout === "row" && "flex flex-wrap justify-center gap-x-4 gap-y-1",
+          'text-sm text-muted-foreground',
+          layout === 'row' && 'flex flex-wrap justify-center gap-x-4 gap-y-1',
         )}
         {...place}
       >
@@ -178,24 +169,20 @@ export function ChartLegend({
           <MotionItem key={item.key}>
             <div
               className={cn(
-                "flex items-start gap-2",
+                'flex items-start gap-2',
                 focus && fade && dimClassName,
                 focus &&
                   fade &&
                   seriesSteppedBack(focus.focusedKey, item.key) &&
                   chartLegendDimClassName,
               )}
-              data-focused={focus?.focusedKey === item.key ? "" : undefined}
-              {...(focus
-                ? legendEntryHandlers(item.key, focus.setFocusedKey)
-                : undefined)}
+              data-focused={focus?.focusedKey === item.key ? '' : undefined}
+              {...(focus ? legendEntryHandlers(item.key, focus.setFocusedKey) : undefined)}
             >
               <ChartLabelSwatch color={item.color} />
               <span className="min-w-0 wrap-anywhere">
                 {item.label}
-                {item.value !== undefined && (
-                  <span className="sr-only">: {item.value}</span>
-                )}
+                {item.value !== undefined && <span className="sr-only">: {item.value}</span>}
               </span>
             </div>
           </MotionItem>

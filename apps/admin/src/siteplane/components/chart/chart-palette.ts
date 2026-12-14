@@ -1,4 +1,4 @@
-import type { ChartPalette, ChartSeries } from "./chart-types";
+import type { ChartPalette, ChartSeries } from './chart-types';
 
 // How many colours each palette has before it starts over: `--chart-1` to
 // `--chart-8`, and the eight brand shades.
@@ -39,8 +39,7 @@ const brandShares = [
 ] as const;
 
 /** The brand shades of five series, from strong to light, faded into the card (towards a deeper brand in Dark). The Bar List draws its bars in the lightest. */
-export const chartBrandShades: readonly string[] =
-  brandShares[4].map(brandShade);
+export const chartBrandShades: readonly string[] = brandShares[4].map(brandShade);
 
 /**
  * The brand shades of `count` series, from strong to light: the first series is
@@ -52,22 +51,14 @@ export function chartBrandPalette(count: number): string[] {
   if (places <= brandShares.length)
     return places === 0 ? [] : brandShares[places - 1]!.map(brandShade);
   const steps = brandShares[brandShares.length - 1]!.map(brandShade);
-  return Array.from(
-    { length: places },
-    (_, index) => steps[index % steps.length]!,
-  );
+  return Array.from({ length: places }, (_, index) => steps[index % steps.length]!);
 }
 
 /** The colours of the `count` series of `palette`, in the order of their places. */
-export function chartPaletteColors(
-  palette: ChartPalette,
-  count: number,
-): string[] {
-  return palette === "brand"
+export function chartPaletteColors(palette: ChartPalette, count: number): string[] {
+  return palette === 'brand'
     ? chartBrandPalette(count)
-    : Array.from({ length: Math.max(0, Math.floor(count)) }, (_, index) =>
-        chartSeriesColor(index),
-      );
+    : Array.from({ length: Math.max(0, Math.floor(count)) }, (_, index) => chartSeriesColor(index));
 }
 
 // The step that the last share of a ring takes when the steps would close the
@@ -83,25 +74,21 @@ const ringClosingStep = 2;
  * last share takes the third step instead, which differs from both of its
  * neighbours.
  */
-export function chartRingColors(
-  palette: ChartPalette,
-  count: number,
-): string[] {
+export function chartRingColors(palette: ChartPalette, count: number): string[] {
   const colors = chartPaletteColors(palette, count);
   const last = colors.length - 1;
-  if (last > ringClosingStep && colors[last] === colors[0])
-    colors[last] = colors[ringClosingStep]!;
+  if (last > ringClosingStep && colors[last] === colors[0]) colors[last] = colors[ringClosingStep]!;
   return colors;
 }
 
 /** An empty share reads as the unfilled rest of the ring. */
 export const chartEmptyColor =
-  "color-mix(in oklab, var(--sp-rw-fg-quaternary) 26%, var(--sp-rw-bg-secondary))";
+  'color-mix(in oklab, var(--sp-rw-fg-quaternary) 26%, var(--sp-rw-bg-secondary))';
 
 /** The colour of every series: the one it names, otherwise the one the palette has for its place. */
 export function seriesColors(
   series: readonly ChartSeries[],
-  palette: ChartPalette = "brand",
+  palette: ChartPalette = 'brand',
 ): string[] {
   const colors = chartPaletteColors(palette, series.length);
   return series.map((item, index) => item.color ?? colors[index]!);

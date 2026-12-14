@@ -1,1 +1,1 @@
-export * from "./focus-ring.recipe";
+export * from './focus-ring.recipe';

@@ -342,8 +342,7 @@
    * 12 % in Dark, where it almost vanished). */
   --state-selected: color-mix(
     in srgb,
-    var(--sp-rw-control-interaction)
-      calc(var(--sp-rw-interaction-selected) * 100%),
+    var(--sp-rw-control-interaction) calc(var(--sp-rw-interaction-selected) * 100%),
     transparent
   );
   --background: var(--sp-semantic-color-background);
@@ -385,11 +384,7 @@
   /* 70% keeps the 12px count of a SidebarMenuBadge at 4.5:1 on the light
    * sidebar surfaces. Sidebar group labels take the tertiary text of every
    * group label (coherence audit C17, 3 November 2026). */
-  --sidebar-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-800) 70%,
-    var(--sidebar)
-  );
+  --sidebar-foreground: color-mix(in srgb, var(--color-neutral-800) 70%, var(--sidebar));
   --sidebar-primary: var(--color-neutral-800);
   --sidebar-primary-foreground: var(--color-neutral-50);
   --sidebar-accent: rgb(0 0 0 / 4%);
@@ -405,9 +400,9 @@
  * the Light value on a dark surface, which hid a Close button on hover (Lukas,
  * 30 October 2026). */
 .dark,
-[data-theme="dark"],
+[data-theme='dark'],
 .light,
-[data-theme="light"] {
+[data-theme='light'] {
   --background: var(--sp-semantic-color-background);
   --foreground: var(--sp-semantic-color-foreground);
   --card: var(--sp-semantic-color-card);
@@ -427,13 +422,12 @@
 /* Same theme scopes as the generated tokens and design-rework.css: the kit is
  * light until the application sets .dark or data-theme="dark". */
 .dark,
-[data-theme="dark"] {
+[data-theme='dark'] {
   --state-hover: rgb(255 255 255 / 4%);
   --state-pressed: rgb(255 255 255 / 8%);
   --state-selected: color-mix(
     in srgb,
-    var(--sp-rw-control-interaction)
-      calc(var(--sp-rw-interaction-selected) * 100%),
+    var(--sp-rw-control-interaction) calc(var(--sp-rw-interaction-selected) * 100%),
     transparent
   );
   --chart-1: oklch(64% 0.19 265);
@@ -446,16 +440,8 @@
   --chart-8: oklch(66.5% 0.165 136);
   --chart-brand: var(--sp-rw-progress-fill);
   --chart-brand-fade: color-mix(in oklab, var(--chart-brand) 50%, black);
-  --sidebar: color-mix(
-    in srgb,
-    var(--color-neutral-950) 97%,
-    var(--color-white)
-  );
-  --sidebar-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-100) 64%,
-    var(--sidebar)
-  );
+  --sidebar: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+  --sidebar-foreground: color-mix(in srgb, var(--color-neutral-100) 64%, var(--sidebar));
   --sidebar-primary: var(--color-neutral-100);
   --sidebar-primary-foreground: var(--color-neutral-800);
   --sidebar-accent: rgb(255 255 255 / 4%);
@@ -509,10 +495,10 @@
 }
 
 :where(
-  :root[data-motion-reduce="true"],
-  :root[data-motion-reduce="true"] *,
-  [data-sp-motion="reduced"],
-  [data-sp-motion="reduced"] *
+  :root[data-motion-reduce='true'],
+  :root[data-motion-reduce='true'] *,
+  [data-sp-motion='reduced'],
+  [data-sp-motion='reduced'] *
 ) {
   --motion-duration-micro: 1ms !important;
   --motion-duration-fast: 1ms !important;
@@ -546,8 +532,8 @@
 }
 
 .animate-skeleton {
-  animation: skeleton calc(var(--motion-duration-loop) * 2)
-    calc(var(--motion-duration-loop) * -1) infinite var(--motion-ease-linear);
+  animation: skeleton calc(var(--motion-duration-loop) * 2) calc(var(--motion-duration-loop) * -1)
+    infinite var(--motion-ease-linear);
 }
 
 @keyframes skeleton {

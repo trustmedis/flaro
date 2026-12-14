@@ -1,22 +1,20 @@
-import { Children, isValidElement, type ReactNode } from "react";
-import type React from "react";
-import type { SiteplaneControlSize } from "../provider/siteplane-ui-provider";
-import { cn } from "../utils/cn";
-import { wrapTextRuns } from "../utils/text-runs";
-import { CheckboxGlyph } from "./checkbox-glyph";
+import { Children, isValidElement, type ReactNode } from 'react';
+import type React from 'react';
+import type { SiteplaneControlSize } from '../provider/siteplane-ui-provider';
+import { cn } from '../utils/cn';
+import { wrapTextRuns } from '../utils/text-runs';
+import { CheckboxGlyph } from './checkbox-glyph';
 
 // A menu row keeps one line. Its text sits in a label span that can shrink
 // and ends in an ellipsis when the popup is narrower than the label.
-export const menuRowLabelClassName = "min-w-0 truncate";
+export const menuRowLabelClassName = 'min-w-0 truncate';
 
 // Where a description that asks to be stacked stands among a row's parts,
 // after the label it goes under; -1 without one.
 function stackedDescriptionIndex(parts: readonly ReactNode[]): number {
   return parts.findIndex(
     (part, index) =>
-      index > 0 &&
-      isValidElement<{ stacked?: unknown }>(part) &&
-      part.props.stacked === true,
+      index > 0 && isValidElement<{ stacked?: unknown }>(part) && part.props.stacked === true,
   );
 }
 
@@ -29,7 +27,7 @@ function stackedDescriptionIndex(parts: readonly ReactNode[]): number {
 export function menuRowLabel(children: ReactNode): ReactNode[] {
   const parts = wrapTextRuns(children, (text, index) => (
     <span
-      className={cn("sp-menu-row-label", menuRowLabelClassName)}
+      className={cn('sp-menu-row-label', menuRowLabelClassName)}
       data-slot="menu-row-label"
       key={`label-${index}`}
     >
@@ -40,11 +38,7 @@ export function menuRowLabel(children: ReactNode): ReactNode[] {
   if (stacked < 1) return parts;
   return [
     ...parts.slice(0, stacked - 1),
-    <span
-      className="sp-menu-item-stack"
-      data-slot="menu-item-stack"
-      key="stack"
-    >
+    <span className="sp-menu-item-stack" data-slot="menu-item-stack" key="stack">
       {parts[stacked - 1]}
       {parts[stacked]}
     </span>,
@@ -63,10 +57,10 @@ export function menuRowStack(children: ReactNode): ReactNode {
 }
 
 /** Where a row of a list shows that it is chosen. */
-export type ChoiceIndicatorPosition = "start" | "end";
+export type ChoiceIndicatorPosition = 'start' | 'end';
 
 /** The mark of a chosen row: the check, the Checkbox's box, or none. */
-export type ChoiceIndicatorMark = "check" | "checkbox" | "none";
+export type ChoiceIndicatorMark = 'check' | 'checkbox' | 'none';
 
 /**
  * The one default of every list of the kit (rulebook I8, Lukas, 31 October
@@ -80,9 +74,9 @@ export type ChoiceIndicatorMark = "check" | "checkbox" | "none";
  */
 export function choiceIndicatorPosition(
   position: ChoiceIndicatorPosition | undefined,
-  mark: ChoiceIndicatorMark = "check",
+  mark: ChoiceIndicatorMark = 'check',
 ): ChoiceIndicatorPosition {
-  return position ?? (mark === "checkbox" ? "start" : "end");
+  return position ?? (mark === 'checkbox' ? 'start' : 'end');
 }
 
 // The rows keep one size at every control size, like the menu rows (S1): the
@@ -90,7 +84,7 @@ export function choiceIndicatorPosition(
 // The sp-choice-menu-item rule there gives a row the accent fill while
 // it is hovered, focused or highlighted, where no menu-row state rule does.
 export const choiceMenuItemClassName =
-  "sp-choice-menu-item grid in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] w-full cursor-pointer items-center whitespace-nowrap outline-none data-disabled:cursor-not-allowed data-disabled:opacity-(--sp-rw-disabled-opacity-action) [&_svg]:pointer-events-none [&_svg]:shrink-0";
+  'sp-choice-menu-item grid in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] w-full cursor-pointer items-center whitespace-nowrap outline-none data-disabled:cursor-not-allowed data-disabled:opacity-(--sp-rw-disabled-opacity-action) [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
 // A row whose check, radio check or switch ends it: the label, then the
 // indicator. The label keeps the leading slot of the other rows of its menu
@@ -98,15 +92,14 @@ export const choiceMenuItemClassName =
 // avatar or logo passed first takes the slot. A menu whose rows lead with no
 // mark sets --sp-rw-menu-row-lead to 0 (design-rework.css), so its labels
 // start at the row padding. Check, radio and switch rows share this label.
-export const choiceMenuItemEndGridClassName = "grid-cols-[minmax(0,1fr)_auto]";
+export const choiceMenuItemEndGridClassName = 'grid-cols-[minmax(0,1fr)_auto]';
 
 export const choiceMenuItemEndLabelClassName =
-  "col-start-1 flex min-w-0 items-center gap-(--sp-rw-menu-row-gap) ps-[calc(var(--sp-rw-menu-row-lead,1)*(var(--sp-rw-menu-row-icon)+var(--sp-rw-menu-row-gap)))] has-[>:not([data-slot=menu-row-label],[data-slot=menu-item-stack]):first-child]:ps-0";
+  'col-start-1 flex min-w-0 items-center gap-(--sp-rw-menu-row-gap) ps-[calc(var(--sp-rw-menu-row-lead,1)*(var(--sp-rw-menu-row-icon)+var(--sp-rw-menu-row-gap)))] has-[>:not([data-slot=menu-row-label],[data-slot=menu-item-stack]):first-child]:ps-0';
 
 export const choiceMenuItemSwitchGridClassName = choiceMenuItemEndGridClassName;
 
-export const choiceMenuItemSwitchLabelClassName =
-  choiceMenuItemEndLabelClassName;
+export const choiceMenuItemSwitchLabelClassName = choiceMenuItemEndLabelClassName;
 
 /**
  * The props that keep a menu open while one of its switch rows is pressed: a
@@ -119,7 +112,7 @@ export const choiceMenuItemSwitchLabelClassName =
 export function choiceMenuItemSwitchCloseProps(variant: string | undefined): {
   closeOnClick?: false;
 } {
-  return variant === "switch" ? { closeOnClick: false } : {};
+  return variant === 'switch' ? { closeOnClick: false } : {};
 }
 
 /**
@@ -131,9 +124,9 @@ export function choiceMenuItemSwitchCloseProps(variant: string | undefined): {
  * open, since more choices can follow, and switch rows never close
  * (choiceMenuItemSwitchCloseProps).
  */
-export function choiceMenuItemRadioCloseProps(
-  closeOnClick: boolean | undefined,
-): { closeOnClick: boolean } {
+export function choiceMenuItemRadioCloseProps(closeOnClick: boolean | undefined): {
+  closeOnClick: boolean;
+} {
   return { closeOnClick: closeOnClick ?? true };
 }
 
@@ -145,7 +138,7 @@ export function choiceMenuItemRadioCloseProps(
 // so every label in a menu starts at the same x; the label is one line that
 // ends in an ellipsis.
 export const choiceMenuItemStartGridClassName =
-  "grid-cols-[var(--sp-rw-menu-row-icon)_minmax(0,1fr)]";
+  'grid-cols-[var(--sp-rw-menu-row-icon)_minmax(0,1fr)]';
 
 // The label column of such a row lays out what it holds as the label of a row
 // whose check ends it: an avatar, an icon or a status dot after the box keeps
@@ -153,13 +146,10 @@ export const choiceMenuItemStartGridClassName =
 // box, mark and name stand 8 px apart (Lukas, 2 November 2026). Text runs take
 // the label span that ends in an ellipsis.
 export const choiceMenuItemStartLabelClassName =
-  "col-start-2 flex min-w-0 items-center gap-(--sp-rw-menu-row-gap)";
+  'col-start-2 flex min-w-0 items-center gap-(--sp-rw-menu-row-gap)';
 
 /** The columns of a check or radio row of a menu, by its position. */
-export const choiceMenuItemGridClassNames: Record<
-  ChoiceIndicatorPosition,
-  string
-> = {
+export const choiceMenuItemGridClassNames: Record<ChoiceIndicatorPosition, string> = {
   end: choiceMenuItemEndGridClassName,
   start: choiceMenuItemStartGridClassName,
 };
@@ -179,7 +169,7 @@ export const choiceMenuItemGridClassNames: Record<
 export function ChoiceMenuItemCheck({
   className,
   ...props
-}: Omit<React.ComponentProps<"svg">, "children">): React.ReactElement {
+}: Omit<React.ComponentProps<'svg'>, 'children'>): React.ReactElement {
   return (
     <svg
       fill="none"
@@ -193,13 +183,9 @@ export function ChoiceMenuItemCheck({
       xmlns="http://www.w3.org/2000/svg"
       {...props}
       aria-hidden="true"
-      className={cn("sp-check-glyph-motion", className)}
+      className={cn('sp-check-glyph-motion', className)}
     >
-      <path
-        className="sp-check-path-motion"
-        d="M40 144 96 200 224 72"
-        pathLength={24}
-      />
+      <path className="sp-check-path-motion" d="M40 144 96 200 224 72" pathLength={24} />
     </svg>
   );
 }
@@ -232,7 +218,7 @@ export function ChoiceMenuItemContent({
    * the box itself, which shows on every row and fills on a chosen one, as the
    * box of a multiple Select's option does.
    */
-  box?: "sm" | "md" | undefined;
+  box?: 'sm' | 'md' | undefined;
   children?: ReactNode;
   indicator: ChoiceMenuItemIndicator;
   /** The part's own class on its indicator, before its column. */
@@ -241,10 +227,10 @@ export function ChoiceMenuItemContent({
   indicatorSlot?: string | undefined;
   position: ChoiceIndicatorPosition;
 }): React.ReactElement {
-  const end = position === "end";
+  const end = position === 'end';
   const check = (
     <Indicator
-      className={cn(indicatorClassName, end ? "col-start-2" : "col-start-1")}
+      className={cn(indicatorClassName, end ? 'col-start-2' : 'col-start-1')}
       data-size={box}
       data-slot={indicatorSlot}
       keepMounted
@@ -254,17 +240,13 @@ export function ChoiceMenuItemContent({
   );
   return end ? (
     <>
-      <span className={choiceMenuItemEndLabelClassName}>
-        {menuRowLabel(children)}
-      </span>
+      <span className={choiceMenuItemEndLabelClassName}>{menuRowLabel(children)}</span>
       {check}
     </>
   ) : (
     <>
       {check}
-      <span className={choiceMenuItemStartLabelClassName}>
-        {menuRowLabel(children)}
-      </span>
+      <span className={choiceMenuItemStartLabelClassName}>{menuRowLabel(children)}</span>
     </>
   );
 }
@@ -273,8 +255,6 @@ export function ChoiceMenuItemContent({
 // Combobox with checkbox rows takes a size from its field: the
 // sm box beside an sm or md field and the md box beside a larger one. The
 // Checkbox rules size the box and CheckboxGlyph its check (design-rework.css).
-export function choiceMenuItemBoxSize(
-  fieldSize: SiteplaneControlSize,
-): "sm" | "md" {
-  return fieldSize === "sm" || fieldSize === "md" ? "sm" : "md";
+export function choiceMenuItemBoxSize(fieldSize: SiteplaneControlSize): 'sm' | 'md' {
+  return fieldSize === 'sm' || fieldSize === 'md' ? 'sm' : 'md';
 }

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /*
  * The highlighted stretch of a line or an area: while a point is active the
@@ -32,12 +32,12 @@
  * SOFTWARE.
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { followed, useFollowValue } from "../motion";
-import { useFirstSeen, useLastValue } from "./chart-cartesian";
-import { useChartDimClassName } from "./chart-dimming";
-import { cn } from "../../system/utils/cn";
+import { followed, useFollowValue } from '../motion';
+import { useFirstSeen, useLastValue } from './chart-cartesian';
+import { useChartDimClassName } from './chart-dimming';
+import { cn } from '../../system/utils/cn';
 
 /** The band around an active point: from the point before it to the point after it, held to the ends, in px along the axis. Null for no such point. */
 export function highlightBand(
@@ -70,7 +70,7 @@ export function stretchShown({
 
 // What the band glides over: the duration the strokes step back over, so they and
 // the stretch settle together.
-const bandDuration = "--motion-duration-linger";
+const bandDuration = '--motion-duration-linger';
 // The room above and below the plot the band keeps, so that a stroke on the top
 // or the bottom edge of the plot is not cut in half by it.
 const slack = 4;
@@ -114,26 +114,18 @@ export function ChartHighlight({
   // step back over.
   const options = { active, container, duration: bandDuration } as const;
   const x = useFollowValue(useLastValue(band ? band.x : null) ?? 0, options);
-  const width = useFollowValue(
-    useLastValue(band ? band.width : null) ?? 0,
-    options,
-  );
-  const className = useChartDimClassName("series");
+  const width = useFollowValue(useLastValue(band ? band.width : null) ?? 0, options);
+  const className = useChartDimClassName('series');
   const { released, seen } = useFirstSeen(active);
   if (!seen) return null;
   return (
     <g className="sp-chart-highlight-clip" data-slot="chart-highlight-clip">
       <clipPath id={clipId}>
-        <followed.rect
-          height={height + slack * 2}
-          width={width}
-          x={x}
-          y={-slack}
-        />
+        <followed.rect height={height + slack * 2} width={width} x={x} y={-slack} />
       </clipPath>
       {strokes.map((stroke) => (
         <path
-          className={cn("sp-chart-highlight", className)}
+          className={cn('sp-chart-highlight', className)}
           clipPath={`url(#${clipId})`}
           d={stroke.d}
           data-slot="chart-highlight"

@@ -32,10 +32,10 @@
   }
 
   [data-chassis]:is(
-      [data-variant="accent"],
-      [data-variant="destructive"],
-      [data-variant="inverse"],
-      [data-variant="glass"]
+      [data-variant='accent'],
+      [data-variant='destructive'],
+      [data-variant='inverse'],
+      [data-variant='glass']
     )
     .sp-copy-check {
     color: inherit;
@@ -46,14 +46,13 @@
     stroke-dashoffset: 0;
   }
 
-  .sp-copy[data-phase="check"] .sp-copy-check {
+  .sp-copy[data-phase='check'] .sp-copy-check {
     opacity: 1;
     transition: none;
   }
 
-  .sp-copy[data-phase="check"] .sp-copy-check path {
-    animation: sp-check-draw calc(var(--motion-duration-micro) * 2)
-      var(--motion-ease-linear) both;
+  .sp-copy[data-phase='check'] .sp-copy-check path {
+    animation: sp-check-draw calc(var(--motion-duration-micro) * 2) var(--motion-ease-linear) both;
   }
 
   @keyframes sp-check-draw {
@@ -71,27 +70,26 @@
     stroke-dashoffset: 0;
   }
 
-  .sp-copy[data-phase="check"] .sp-copy-draw,
-  .sp-copy[data-phase="check-out"] .sp-copy-draw {
+  .sp-copy[data-phase='check'] .sp-copy-draw,
+  .sp-copy[data-phase='check-out'] .sp-copy-draw {
     opacity: 0;
   }
 
-  .sp-copy[data-phase="check"] .sp-copy-draw [data-draw],
-  .sp-copy[data-phase="check-out"] .sp-copy-draw [data-draw] {
+  .sp-copy[data-phase='check'] .sp-copy-draw [data-draw],
+  .sp-copy[data-phase='check-out'] .sp-copy-draw [data-draw] {
     stroke-dashoffset: 1.1;
   }
 
-  .sp-copy[data-phase="redraw"] .sp-copy-check {
+  .sp-copy[data-phase='redraw'] .sp-copy-check {
     opacity: 0;
     transition: none;
   }
 
-  .sp-copy[data-phase="redraw"] .sp-copy-draw [data-draw] {
-    animation: sp-stroke-draw var(--motion-duration-slow)
-      var(--motion-ease-linear) both;
+  .sp-copy[data-phase='redraw'] .sp-copy-draw [data-draw] {
+    animation: sp-stroke-draw var(--motion-duration-slow) var(--motion-ease-linear) both;
   }
 
-  .sp-copy[data-phase="redraw"] .sp-copy-draw [data-draw="2"] {
+  .sp-copy[data-phase='redraw'] .sp-copy-draw [data-draw='2'] {
     animation-delay: calc(var(--motion-duration-slow) * 0.8);
   }
 
@@ -109,10 +107,10 @@
    * and the check stays whole until the icon returns. The document mode, the
    * provider preset and the system setting each switch it; every selector
    * names the phase, so it ranks above the phase rules it stops. */
-  html[data-motion-reduce="true"]
+  html[data-motion-reduce='true']
     .sp-copy[data-phase]
     :is(.sp-copy-check, .sp-copy-check path, .sp-copy-draw [data-draw]),
-  [data-sp-motion="reduced"]
+  [data-sp-motion='reduced']
     .sp-copy[data-phase]
     :is(.sp-copy-check, .sp-copy-check path, .sp-copy-draw [data-draw]) {
     transition-duration: 1ms;
@@ -120,24 +118,20 @@
     animation-delay: 0ms;
   }
 
-  html[data-motion-reduce="true"]
-    .sp-copy[data-phase="check-out"]
-    .sp-copy-check,
-  [data-sp-motion="reduced"] .sp-copy[data-phase="check-out"] .sp-copy-check {
+  html[data-motion-reduce='true'] .sp-copy[data-phase='check-out'] .sp-copy-check,
+  [data-sp-motion='reduced'] .sp-copy[data-phase='check-out'] .sp-copy-check {
     opacity: 1;
     transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :root
-      .sp-copy[data-phase]
-      :is(.sp-copy-check, .sp-copy-check path, .sp-copy-draw [data-draw]) {
+    :root .sp-copy[data-phase] :is(.sp-copy-check, .sp-copy-check path, .sp-copy-draw [data-draw]) {
       transition-duration: 1ms;
       animation-duration: 1ms;
       animation-delay: 0ms;
     }
 
-    :root .sp-copy[data-phase="check-out"] .sp-copy-check {
+    :root .sp-copy[data-phase='check-out'] .sp-copy-check {
       opacity: 1;
       transition: none;
     }

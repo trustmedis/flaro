@@ -37,7 +37,6 @@ import {
   PaginationPrevious,
   PaginationStatus,
 } from '@/siteplane/components/pagination';
-import { ScrollArea } from '@/siteplane/components/scroll-area';
 import {
   Select,
   SelectItem,
@@ -234,12 +233,21 @@ function ConnectionDataList({ conn }: { conn: LiveConnection }) {
 const dockSection = 'p-4 lg:p-5';
 const dockHeading = 'mb-2 font-medium text-muted-foreground text-xs uppercase tracking-wide';
 
+// Channel names carry the client domain as a prefix ({domain}{type}_…), e.g.
+// c4105ke1501.kfd.co.idpoli_semua_… or 192.168.103.98_pelayanan1_farmasi_… —
+// extract it to scope the app's channel list to this socket's site.
+function domainPrefix(name: string): string | null {
+  const m = /^((?:[\w-]+\.)+(?:co\.id|id|local|dev|com|net|org)|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)/.exec(name);
+  return m?.[1] ?? null;
+}
+
 function AppChannelColumn({ appChannels, conn, onPick }: {
   appChannels: Array<AppChannel>;
   conn: LiveConnection;
   onPick: (channel: string) => void;
 }) {
-  const [filter, setFilter] = useState('');
+  const socketPrefix = conn.channels.map(domainPrefix).find((p) => p !== null) ?? '';
+  const [filter, setFilter] = useState(socketPrefix);
   const q = filter.toLowerCase();
   const sorted = [...appChannels].sort(
     (a, b) => b.subscribers - a.subscribers || a.name.localeCompare(b.name),
@@ -254,12 +262,26 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
           <span className="text-muted-foreground text-xs">—</span>
         ) : (
           conn.channels.map((ch) => (
-            <Badge key={ch} variant="accent">{ch}</Badge>
+            <Badge className="max-w-full truncate" key={ch} title={ch} variant="accent">
+              {ch}
+            </Badge>
           ))
         )}
       </div>
-      <div className={`${dockHeading} mt-3`}>
-        All channels on {conn.appName} ({appChannels.length})
+      <div className={`${dockHeading} mt-3 flex items-baseline justify-between gap-2`}>
+        <span className="min-w-0 truncate">
+          Channels on {conn.appName}
+          {socketPrefix && filter === socketPrefix ? ` matching ${socketPrefix}` : ''} ({shown.length}/{appChannels.length})
+        </span>
+        {filter !== '' ? (
+          <button
+            className="shrink-0 cursor-pointer text-accent text-xs normal-case hover:underline"
+            onClick={() => setFilter('')}
+            type="button"
+          >
+            Show all
+          </button>
+        ) : null}
       </div>
       <Input
         aria-label="Filter channels"
@@ -267,7 +289,7 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
         placeholder="Filter channels…"
         value={filter}
       />
-      <ScrollArea className="max-h-52 rounded-md border">
+      <div className="max-h-52 overflow-y-auto rounded-md border">
         <div className="flex flex-col p-1">
           {shown.length === 0 ? (
             <span className="p-2 text-muted-foreground text-xs">No channels match.</span>
@@ -277,6 +299,7 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
                 className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs hover:bg-accent/10"
                 key={ch.name}
                 onClick={() => onPick(ch.name)}
+                title={ch.name}
                 type="button"
               >
                 <span className="min-w-0 truncate font-mono">{ch.name}</span>
@@ -287,7 +310,7 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
             ))
           )}
         </div>
-      </ScrollArea>
+      </div>
       <span className="text-muted-foreground text-xs">Click a channel to fill the probe.</span>
     </div>
   );

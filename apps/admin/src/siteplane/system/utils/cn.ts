@@ -1,13 +1,11 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
   const merged = twMerge(clsx(inputs));
   // A part's class (`sp-<slot>`, slot-class.ts) can arrive twice: from the
   // part itself and from the host that renders it through `render`.
-  return merged.includes("sp-")
-    ? Array.from(new Set(merged.split(" "))).join(" ")
-    : merged;
+  return merged.includes('sp-') ? Array.from(new Set(merged.split(' '))).join(' ') : merged;
 }
 
 /**
@@ -16,6 +14,6 @@ export function cn(...inputs: ClassValue[]) {
  * merges its own classes with `cn()` and styles states through data
  * attributes, so every kit component takes the string alone.
  */
-export type WithStringClassName<Props> = Omit<Props, "className"> & {
+export type WithStringClassName<Props> = Omit<Props, 'className'> & {
   className?: string | undefined;
 };

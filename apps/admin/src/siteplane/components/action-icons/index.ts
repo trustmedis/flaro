@@ -1,1 +1,1 @@
-export * from "./action-icons";
+export * from './action-icons';

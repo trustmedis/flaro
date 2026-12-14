@@ -8,10 +8,7 @@
  * the hydration (error #418). The class is built from the three code points,
  * so the source shows which characters it holds.
  */
-const unstableSpaces = new RegExp(
-  `[${String.fromCodePoint(0x00a0, 0x2009, 0x202f)}]`,
-  "g",
-);
+const unstableSpaces = new RegExp(`[${String.fromCodePoint(0x00a0, 0x2009, 0x202f)}]`, 'g');
 
 /**
  * Text that `Intl` formatted, with each space that ICU versions disagree on
@@ -23,5 +20,5 @@ const unstableSpaces = new RegExp(
  * charts.
  */
 export function normalizeFormattedText(text: string): string {
-  return text.replace(unstableSpaces, " ");
+  return text.replace(unstableSpaces, ' ');
 }

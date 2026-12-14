@@ -3,7 +3,15 @@
 // Upstream: https://github.com/pusher/pusher-js — same `it` names and semantics.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type PusherClient from 'pusher-js';
-import { newPusher, server, getRandomName, delay, waitsFor, subscribe, memberDataFor } from './helpers';
+import {
+  newPusher,
+  server,
+  getRandomName,
+  delay,
+  waitsFor,
+  subscribe,
+  memberDataFor,
+} from './helpers';
 
 describe('Pusher (integration) with ws, forceTLS=false', () => {
   let pusher1: PusherClient;
@@ -13,8 +21,16 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
     it('should open connections', async () => {
       pusher1 = newPusher();
       pusher2 = newPusher();
-      await waitsFor(() => pusher2.connection.state === 'connected', 'second connection to be established', 20_000);
-      await waitsFor(() => pusher1.connection.state === 'connected', 'first connection to be established', 20_000);
+      await waitsFor(
+        () => pusher2.connection.state === 'connected',
+        'second connection to be established',
+        20_000,
+      );
+      await waitsFor(
+        () => pusher1.connection.state === 'connected',
+        'first connection to be established',
+        20_000,
+      );
     });
   });
 
@@ -41,7 +57,9 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
       let received: any = null;
 
       await waitsFor(() => onSubscribed.mock.calls.length > 0, 'subscription to succeed', 10_000);
-      channel.bind(eventName, (message: any) => { received = message; });
+      channel.bind(eventName, (message: any) => {
+        received = message;
+      });
       await server().trigger(channelName, eventName, data);
 
       await waitsFor(() => received !== null, 'message to get delivered', 10_000);
@@ -58,7 +76,9 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
       let received: any = null;
 
       await waitsFor(() => onSubscribed.mock.calls.length > 0, 'subscription to succeed', 10_000);
-      channel.bind(eventName, (message: any) => { received = message; });
+      channel.bind(eventName, (message: any) => {
+        received = message;
+      });
       pusher1.unsubscribe(channelName);
       await server().trigger(channelName, eventName, {});
       await delay(5000);
@@ -82,7 +102,9 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
       let received: any = null;
 
       const channel = pusher1.subscribe(channelName);
-      channel.bind(eventName, (message: any) => { received = message; });
+      channel.bind(eventName, (message: any) => {
+        received = message;
+      });
 
       pusher1.unsubscribe(channelName);
       await waitsFor(() => !channel.subscriptionPending, 'subscription to succeed', 10_000);
@@ -99,7 +121,9 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
       let received: any = null;
 
       const channel = pusher1.subscribe(channelName);
-      channel.bind(eventName, (message: any) => { received = message; });
+      channel.bind(eventName, (message: any) => {
+        received = message;
+      });
 
       pusher1.unsubscribe(channelName);
       pusher1.subscribe(channelName);
@@ -112,18 +136,26 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
     });
   });
 
-
-
   describe('with a private channel', () => {
     buildSubscriptionStateTests(() => pusher1, 'private-');
-    buildClientEventsTests(() => pusher1, () => pusher2, 'private-');
+    buildClientEventsTests(
+      () => pusher1,
+      () => pusher2,
+      'private-',
+    );
   });
-
 
   describe('with a presence channel', () => {
     buildSubscriptionStateTests(() => pusher1, 'presence-');
-    buildClientEventsTests(() => pusher1, () => pusher2, 'presence-');
-    buildPresenceChannelTests(() => pusher1, () => pusher2);
+    buildClientEventsTests(
+      () => pusher1,
+      () => pusher2,
+      'presence-',
+    );
+    buildPresenceChannelTests(
+      () => pusher1,
+      () => pusher2,
+    );
   });
 
   describe('teardown', () => {
@@ -299,7 +331,11 @@ function buildSubscriptionStateTests(getPusher: () => PusherClient, prefix: stri
   });
 }
 
-function buildClientEventsTests(getPusher1: () => PusherClient, getPusher2: () => PusherClient, prefix: string) {
+function buildClientEventsTests(
+  getPusher1: () => PusherClient,
+  getPusher2: () => PusherClient,
+  prefix: string,
+) {
   it('should receive a client event sent by another connection', async () => {
     const p1 = getPusher1();
     const p2 = getPusher2();
@@ -317,14 +353,19 @@ function buildClientEventsTests(getPusher1: () => PusherClient, getPusher2: () =
 
     await waitsFor(
       () => onSubscribed1.mock.calls.length > 0 && onSubscribed2.mock.calls.length > 0,
-      'both connections to subscribe', 10_000,
+      'both connections to subscribe',
+      10_000,
     );
 
     p1.channel(channelName).bind(eventName, onEvent1);
     p2.channel(channelName).bind(eventName, onEvent2);
     (p1 as any).send_event(eventName, data, channelName);
 
-    await waitsFor(() => onEvent2.mock.calls.length > 0, 'second connection to receive a message', 10_000);
+    await waitsFor(
+      () => onEvent2.mock.calls.length > 0,
+      'second connection to receive a message',
+      10_000,
+    );
 
     p1.unsubscribe(channelName);
     p2.unsubscribe(channelName);
@@ -355,7 +396,9 @@ function buildPresenceChannelTests(getPusher1: () => PusherClient, getPusher2: (
     const channelName = getRandomName('presence-integration_me');
 
     let members: any = null;
-    subscribe(pusher, channelName, (_channel, ms) => { members = ms; });
+    subscribe(pusher, channelName, (_channel, ms) => {
+      members = ms;
+    });
 
     await waitsFor(() => members !== null, 'channel to subscribe', 10_000);
 
@@ -375,7 +418,9 @@ function buildPresenceChannelTests(getPusher1: () => PusherClient, getPusher2: (
 
     let member: any = null;
     subscribe(p1, channelName, (channel) => {
-      channel.bind('pusher:member_added', (m: any) => { member = m; });
+      channel.bind('pusher:member_added', (m: any) => {
+        member = m;
+      });
       subscribe(p2, channelName, () => {});
     });
 
@@ -402,7 +447,9 @@ function buildPresenceChannelTests(getPusher1: () => PusherClient, getPusher2: (
     let member: any = null;
     subscribe(p2, channelName, (channel) => {
       channel.bind('pusher:member_added', () => {
-        channel.bind('pusher:member_removed', (m: any) => { member = m; });
+        channel.bind('pusher:member_removed', (m: any) => {
+          member = m;
+        });
         p1.unsubscribe(channelName);
       });
       subscribe(p1, channelName, () => {});
@@ -435,13 +482,21 @@ function buildPresenceChannelTests(getPusher1: () => PusherClient, getPusher2: (
     const channel1 = subscribe(p1, channelName, onSubscribed1) as any;
     expect(channel1.members.count).toEqual(0);
 
-    await waitsFor(() => onSubscribed1.mock.calls.length > 0, 'first connection to subscribe', 10_000);
+    await waitsFor(
+      () => onSubscribed1.mock.calls.length > 0,
+      'first connection to subscribe',
+      10_000,
+    );
 
     expect(channel1.members.count).toEqual(1);
     channel1.bind('pusher:member_added', onMemberAdded);
     const channel2 = subscribe(p2, channelName, onSubscribed2) as any;
 
-    await waitsFor(() => onSubscribed2.mock.calls.length > 0, 'second connection to subscribe', 10_000);
+    await waitsFor(
+      () => onSubscribed2.mock.calls.length > 0,
+      'second connection to subscribe',
+      10_000,
+    );
 
     expect(channel2.members.count).toEqual(2);
 
@@ -483,7 +538,11 @@ function buildPresenceChannelTests(getPusher1: () => PusherClient, getPusher2: (
 
     const channel1 = subscribe(p1, channelName, onSubscribed1) as any;
 
-    await waitsFor(() => onSubscribed1.mock.calls.length > 0, 'first connection to subscribe', 10_000);
+    await waitsFor(
+      () => onSubscribed1.mock.calls.length > 0,
+      'first connection to subscribe',
+      10_000,
+    );
 
     expect(channel1.members.get(p1.connection.socket_id)).toEqual(member1);
     expect(channel1.members.get(p2.connection.socket_id)).toBe(null);
@@ -492,7 +551,11 @@ function buildPresenceChannelTests(getPusher1: () => PusherClient, getPusher2: (
     channel1.bind('pusher:member_added', onMemberAdded);
     const channel2 = subscribe(p2, channelName, onSubscribed2) as any;
 
-    await waitsFor(() => onSubscribed2.mock.calls.length > 0, 'second connection to subscribe', 10_000);
+    await waitsFor(
+      () => onSubscribed2.mock.calls.length > 0,
+      'second connection to subscribe',
+      10_000,
+    );
 
     expect(channel2.members.get(p1.connection.socket_id)).toEqual(member1);
     expect(channel2.members.get(p2.connection.socket_id)).toEqual(member2);

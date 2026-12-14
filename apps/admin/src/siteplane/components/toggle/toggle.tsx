@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
-import { cva, type VariantProps } from "class-variance-authority";
-import * as React from "react";
+import { Toggle as TogglePrimitive } from '@base-ui/react/toggle';
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
 import {
   siteplaneUIDefaults,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { baseClass, slotClass } from "../../system/utils/slot-class";
-import type { KitToggleProps } from "./toggle-internal";
+} from '../../system/provider/siteplane-ui-provider';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { baseClass, slotClass } from '../../system/utils/slot-class';
+import type { KitToggleProps } from './toggle-internal';
 
 // The kit stylesheet owns the Toggle's cursor, its disabled fade and the text
 // colour of its states, pressed included (design-rework.css), so a cursor,
@@ -20,27 +20,27 @@ export const toggleVariants = cva(
   {
     defaultVariants: {
       size: siteplaneUIDefaults.controlSize,
-      variant: "default",
+      variant: 'default',
     },
     variants: {
       size: {
-        md: "",
-        lg: "",
-        sm: "",
+        md: '',
+        lg: '',
+        sm: '',
         // design-rework.css sets the control scale's xl icon and 16 px label.
-        xl: "",
+        xl: '',
       },
       padding: {
         // 12 px at the sides: the [data-padding="comfortable"] rule in
         // design-rework.css.
-        comfortable: "",
+        comfortable: '',
         default: null,
-        icon: "",
+        icon: '',
       },
       variant: {
-        default: "",
+        default: '',
         // design-rework.css draws the outline edge as an inset rim.
-        outline: "",
+        outline: '',
       },
     },
   },
@@ -48,7 +48,7 @@ export const toggleVariants = cva(
 
 // ToggleGroup renders its toggles with the internal group profile.
 const toggleGroupProfileClassName =
-  "focus-visible:z-10 in-data-[orientation=horizontal]:pointer-coarse:after:min-w-auto in-data-[orientation=vertical]:pointer-coarse:after:min-h-auto";
+  'focus-visible:z-10 in-data-[orientation=horizontal]:pointer-coarse:after:min-w-auto in-data-[orientation=vertical]:pointer-coarse:after:min-h-auto';
 
 export function Toggle(
   toggleProps: WithStringClassName<TogglePrimitive.Props> &
@@ -68,8 +68,8 @@ export function Toggle(
     lift = false,
     onAnimationEnd,
     onPressedChange,
-    padding = "default",
-    profile = "default",
+    padding = 'default',
+    profile = 'default',
     variant,
     size,
     ...props
@@ -82,22 +82,22 @@ export function Toggle(
   return (
     <TogglePrimitive
       className={cn(
-        slotClass("toggle", props),
-        baseClass("toggle", props),
+        slotClass('toggle', props),
+        baseClass('toggle', props),
         toggleVariants({ padding, size: resolvedSize, variant }),
-        profile === "group" && toggleGroupProfileClassName,
-        "sp-toggle-motion",
+        profile === 'group' && toggleGroupProfileClassName,
+        'sp-toggle-motion',
         className,
       )}
       data-foundation="toggle"
-      data-lift={lift ? (lifting ? "on" : "") : undefined}
+      data-lift={lift ? (lifting ? 'on' : '') : undefined}
       data-padding={padding}
       data-profile={profile}
       data-size={resolvedSize}
       data-slot="toggle"
-      data-variant={variant ?? "default"}
+      data-variant={variant ?? 'default'}
       onAnimationEnd={(event) => {
-        if (event.animationName === "sp-toggle-lift") setLifting(false);
+        if (event.animationName === 'sp-toggle-lift') setLifting(false);
         onAnimationEnd?.(event);
       }}
       onPressedChange={(pressed, eventDetails) => {

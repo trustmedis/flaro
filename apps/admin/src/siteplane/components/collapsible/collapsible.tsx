@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
-import type React from "react";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { KitButton } from "../button/button-internal";
+import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
+import type React from 'react';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { KitButton } from '../button/button-internal';
 
 export function Collapsible(
   props: WithStringClassName<CollapsiblePrimitive.Root.Props>,
@@ -13,7 +13,7 @@ export function Collapsible(
     <CollapsiblePrimitive.Root
       data-slot="collapsible"
       {...props}
-      className={cn(slotClass("collapsible", props), props.className)}
+      className={cn(slotClass('collapsible', props), props.className)}
     />
   );
 }
@@ -27,8 +27,8 @@ export function CollapsibleTrigger({
     // the trigger (rulebook K5).
     <CollapsiblePrimitive.Trigger
       className={cn(
-        slotClass("collapsible-trigger", props, render),
-        "sp-collapsible-motion wrap-anywhere",
+        slotClass('collapsible-trigger', props, render),
+        'sp-collapsible-motion wrap-anywhere',
         className,
       )}
       data-profile="collapsible-trigger"
@@ -55,8 +55,8 @@ export function CollapsiblePanel({
   return (
     <CollapsiblePrimitive.Panel
       className={cn(
-        slotClass("collapsible-panel", props),
-        "sp-collapsible-motion h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0",
+        slotClass('collapsible-panel', props),
+        'sp-collapsible-motion h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0',
         className,
       )}
       data-slot="collapsible-panel"

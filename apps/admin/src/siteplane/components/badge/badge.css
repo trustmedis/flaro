@@ -7,7 +7,7 @@
    * like any other badge. A registered angle turns one conic gradient that
    * paints the 1 px ring on the edge and the blurred halo around it. */
   @property --sp-badge-light-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
   }
@@ -25,23 +25,17 @@
   /* Each part shows only outside its content box, so the fill stays clean. */
   .sp-badge-light-halo,
   .sp-badge-light-ring {
-    --sp-badge-light-brand: oklch(
-      from var(--sp-rw-bg-accent) calc(l + 0.05) c h
-    );
+    --sp-badge-light-brand: oklch(from var(--sp-rw-bg-accent) calc(l + 0.05) c h);
     position: absolute;
     background: conic-gradient(
       from var(--sp-badge-light-angle),
       transparent 0deg,
       oklch(from var(--sp-badge-light-brand) l c h / 0.85) 50deg,
-      oklch(
-          from var(--sp-badge-light-brand) calc(l + 0.2) calc(c * 0.55) h / 0.6
-        )
-        85deg,
+      oklch(from var(--sp-badge-light-brand) calc(l + 0.2) calc(c * 0.55) h / 0.6) 85deg,
       transparent 130deg,
       transparent 180deg,
       oklch(from var(--sp-rw-bg-highlight) l c h / 0.85) 230deg,
-      oklch(from var(--sp-rw-bg-highlight) calc(l + 0.1) calc(c * 0.55) h / 0.6)
-        265deg,
+      oklch(from var(--sp-rw-bg-highlight) calc(l + 0.1) calc(c * 0.55) h / 0.6) 265deg,
       transparent 310deg
     );
     -webkit-mask:
@@ -53,8 +47,8 @@
       linear-gradient(#000 0 0);
     mask-composite: exclude;
     pointer-events: none;
-    animation: sp-badge-light-turn var(--motion-duration-badge-light)
-      var(--motion-ease-linear) infinite;
+    animation: sp-badge-light-turn var(--motion-duration-badge-light) var(--motion-ease-linear)
+      infinite;
   }
 
   /* The halo. Insets start at the badge's padding box, one border width inside
@@ -68,11 +62,7 @@
     z-index: -1;
     border: 26px solid transparent;
     border-radius: calc(
-      var(
-          --sp-rw-radius-badge,
-          var(--sp-badge-radius, var(--sp-rw-radius-sm))
-        ) +
-        28px
+      var(--sp-rw-radius-badge, var(--sp-badge-radius, var(--sp-rw-radius-sm))) + 28px
     );
     padding: 2px;
     background-clip: padding-box;
@@ -107,10 +97,10 @@
 
   /* Reduced motion keeps the lights still and the hover instant (M5): the
    * document mode, the provider preset and the system setting. */
-  html[data-motion-reduce="true"] .sp-badge-light-halo,
-  html[data-motion-reduce="true"] .sp-badge-light-ring,
-  [data-sp-motion="reduced"] .sp-badge-light-halo,
-  [data-sp-motion="reduced"] .sp-badge-light-ring {
+  html[data-motion-reduce='true'] .sp-badge-light-halo,
+  html[data-motion-reduce='true'] .sp-badge-light-ring,
+  [data-sp-motion='reduced'] .sp-badge-light-halo,
+  [data-sp-motion='reduced'] .sp-badge-light-ring {
     animation: none;
     transition-duration: 1ms;
   }

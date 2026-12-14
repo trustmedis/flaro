@@ -1,7 +1,7 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { cn } from "../utils/cn";
-import { slotClass } from "../utils/slot-class";
+import { cn } from '../utils/cn';
+import { slotClass } from '../utils/slot-class';
 
 /**
  * The caret of every select of the kit: the Select trigger's and the Native
@@ -13,9 +13,7 @@ import { slotClass } from "../utils/slot-class";
  * trailing icon of the field and sizes it, 16 px at every size (I3), and it
  * turns with every trigger chevron ("Trigger chevrons").
  */
-export function SelectCaretIcon(
-  props: React.ComponentProps<"svg">,
-): React.ReactElement {
+export function SelectCaretIcon(props: React.ComponentProps<'svg'>): React.ReactElement {
   return (
     <svg
       aria-hidden="true"
@@ -26,7 +24,7 @@ export function SelectCaretIcon(
       width="24"
       xmlns="http://www.w3.org/2000/svg"
       {...props}
-      className={cn(slotClass("select-caret", props), props.className)}
+      className={cn(slotClass('select-caret', props), props.className)}
     >
       <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z" />
     </svg>

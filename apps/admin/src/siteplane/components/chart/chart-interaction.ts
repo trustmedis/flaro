@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { bisectCenter } from "d3-array";
-import * as React from "react";
+import { bisectCenter } from 'd3-array';
+import * as React from 'react';
 
 /**
  * The key `step` places from `current` (1 forward, -1 back). A chart starts at
@@ -24,33 +24,24 @@ export function stepKey(
 }
 
 /** The first or the last key. */
-export function edgeKey(
-  keys: readonly string[],
-  edge: "start" | "end",
-): string | null {
-  return (edge === "start" ? keys[0] : keys[keys.length - 1]) ?? null;
+export function edgeKey(keys: readonly string[], edge: 'start' | 'end'): string | null {
+  return (edge === 'start' ? keys[0] : keys[keys.length - 1]) ?? null;
 }
 
 /** `current` while it is still in `keys`, otherwise null: the tooltip closes. */
-export function retainKey(
-  keys: readonly string[],
-  current: string | null,
-): string | null {
+export function retainKey(keys: readonly string[], current: string | null): string | null {
   return current !== null && keys.includes(current) ? current : null;
 }
 
 /** The index of the position nearest to `value`, for positions in ascending order. -1 for none. */
-export function nearestIndex(
-  positions: readonly number[],
-  value: number,
-): number {
+export function nearestIndex(positions: readonly number[], value: number): number {
   if (positions.length === 0 || Number.isNaN(value)) return -1;
   return bisectCenter(positions, value);
 }
 
 function isKeyboardFocus(element: HTMLElement): boolean {
   try {
-    return element.matches(":focus-visible");
+    return element.matches(':focus-visible');
   } catch {
     return true;
   }
@@ -64,7 +55,7 @@ export type ChartInteractionOptions = {
   /** Whether the arrow keys cycle through the ends (a ring) or stop there (an axis). */
   wrap?: boolean;
   /** `x` steps with ArrowLeft and ArrowRight, `y` with ArrowUp and ArrowDown. */
-  axis?: "x" | "y";
+  axis?: 'x' | 'y';
 };
 
 export type ChartInteraction = {
@@ -105,7 +96,7 @@ export function useChartInteraction({
   keys,
   itemAt,
   wrap = false,
-  axis = "x",
+  axis = 'x',
 }: ChartInteractionOptions): ChartInteraction {
   // The active item is named by its key, not its place, so the tooltip stays on
   // the same item when the data around it changes.
@@ -132,8 +123,8 @@ export function useChartInteraction({
     setAnnounce(false);
   }
 
-  const back = axis === "x" ? "ArrowLeft" : "ArrowUp";
-  const forward = axis === "x" ? "ArrowRight" : "ArrowDown";
+  const back = axis === 'x' ? 'ArrowLeft' : 'ArrowUp';
+  const forward = axis === 'x' ? 'ArrowRight' : 'ArrowDown';
   return {
     activeKey,
     announce,
@@ -145,25 +136,25 @@ export function useChartInteraction({
         // Keyboard focus starts at the first item. A press selects the item it
         // hits instead, so focus must not overwrite it.
         if (isKeyboardFocus(event.currentTarget)) {
-          setActiveKey(edgeKey(keys, "start"));
+          setActiveKey(edgeKey(keys, 'start'));
           setAnnounce(true);
         }
       },
       onBlur: clear,
       onPointerMove: (event) => {
-        if (event.pointerType !== "mouse" || pinned) return;
+        if (event.pointerType !== 'mouse' || pinned) return;
         setActiveKey(own(itemAt(event.clientX, event.clientY)));
         setAnnounce(false);
       },
       onPointerLeave: (event) => {
-        if (event.pointerType === "mouse" && !pinned) {
+        if (event.pointerType === 'mouse' && !pinned) {
           setActiveKey(null);
           setAnnounce(false);
         }
       },
       onPointerDown: (event) => {
         // A tap or pen press pins the item it hits.
-        if (event.pointerType === "mouse") return;
+        if (event.pointerType === 'mouse') return;
         const key = own(itemAt(event.clientX, event.clientY));
         setActiveKey(key);
         setPinned(key !== null);
@@ -176,12 +167,12 @@ export function useChartInteraction({
           setActiveKey((old) => stepKey(keys, old, step, wrap));
           setAnnounce(true);
         }
-        if (event.key === "Home" || event.key === "End") {
+        if (event.key === 'Home' || event.key === 'End') {
           event.preventDefault();
-          setActiveKey(edgeKey(keys, event.key === "Home" ? "start" : "end"));
+          setActiveKey(edgeKey(keys, event.key === 'Home' ? 'start' : 'end'));
           setAnnounce(true);
         }
-        if (event.key === "Escape") clear();
+        if (event.key === 'Escape') clear();
       },
     },
   };

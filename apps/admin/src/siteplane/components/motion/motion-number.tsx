@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import {
   animate,
   motion,
   useMotionValue,
   useTransform,
   type AnimationPlaybackControls,
-} from "motion/react";
-import * as React from "react";
+} from 'motion/react';
+import * as React from 'react';
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { useFormatLocale } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { useFormatLocale } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 import {
   defaultNumberLocales,
   digitGlyphs,
@@ -28,18 +28,15 @@ import {
   wheelRange,
   wheelTarget,
   type NumberCell,
-} from "./motion-number-cells";
+} from './motion-number-cells';
 import {
   glyphPresence,
   measureTiming,
   useClipWhileAnimating,
   useLeavingEntries,
-} from "./motion-presence";
+} from './motion-presence';
 
-export interface MotionNumberProps extends Omit<
-  useRender.ComponentProps<"span">,
-  "children"
-> {
+export interface MotionNumberProps extends Omit<useRender.ComponentProps<'span'>, 'children'> {
   /**
    * The value to show. A number is formatted with `locales` and `format`; a
    * string is shown as it is, and its digits roll like the digits of a number.
@@ -73,7 +70,7 @@ function useNumberModel(
   // with the same content is the same number, so the model keeps the objects
   // it was made with until their content changes.
   const localesId = localeKey(locales);
-  const formatId = format ? JSON.stringify(format) : "";
+  const formatId = format ? JSON.stringify(format) : '';
   const [content, setContent] = React.useState({
     format,
     formatId,
@@ -84,14 +81,14 @@ function useNumberModel(
     setContent({ format, formatId, locales, localesId });
   return React.useMemo(() => {
     const tokens =
-      typeof value === "number"
+      typeof value === 'number'
         ? numberTokens(value, content.locales, content.format)
         : stringTokens(value, content.locales);
     return {
       cells: numberCells(tokens),
       glyphs: digitGlyphs(content.locales),
-      scalar: typeof value === "number" ? value : tokensValue(tokens),
-      text: tokens.map((token) => token.text).join(""),
+      scalar: typeof value === 'number' ? value : tokensValue(tokens),
+      text: tokens.map((token) => token.text).join(''),
     };
   }, [content, value]);
 }
@@ -99,7 +96,7 @@ function useNumberModel(
 // A digit rolls through a window one line tall. Its glyphs fade at the edges
 // while it rolls, and only then: at rest the digit is plain text.
 const wheelWindowClassName =
-  "absolute inset-0 overflow-y-clip [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]";
+  'absolute inset-0 overflow-y-clip [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]';
 
 type Roll = {
   base: number;
@@ -145,15 +142,11 @@ function Wheel({
   // The rows move up as the position rises: row `base` is at the top at 0%.
   const base = roll?.base ?? 0;
   const count = roll?.count ?? 1;
-  const y = useTransform(
-    position,
-    (value) => `${(-(value - base) / count) * 100}%`,
-  );
+  const y = useTransform(position, (value) => `${(-(value - base) / count) * 100}%`);
   const width = useTransform(position, (value) =>
     roll
       ? roll.widthFrom +
-        ((roll.widthTo - roll.widthFrom) * (value - roll.from)) /
-          (roll.to - roll.from)
+        ((roll.widthTo - roll.widthFrom) * (value - roll.from)) / (roll.to - roll.from)
       : 0,
   );
 
@@ -187,8 +180,7 @@ function Wheel({
   // measured when the place mounts, when its digit or glyphs change and when a
   // roll ends, not after every render of the number around it.
   React.useLayoutEffect(() => {
-    if (!roll)
-      restWidth.current = sizer.current?.getBoundingClientRect().width ?? 0;
+    if (!roll) restWidth.current = sizer.current?.getBoundingClientRect().width ?? 0;
   }, [digit, glyphs, roll]);
 
   // The roll: the position follows its target over the value duration.
@@ -196,11 +188,7 @@ function Wheel({
     if (!roll) return;
     const target = roll.to;
     running.current = animate(position, target, {
-      ...measureTiming(
-        windowRef.current,
-        "--motion-duration-value",
-        "--motion-ease-standard",
-      ),
+      ...measureTiming(windowRef.current, '--motion-duration-value', '--motion-ease-standard'),
       // The wheel stays where it stopped until the plain digit takes over: the
       // last row shown is the digit.
       onComplete: () => {
@@ -212,18 +200,15 @@ function Wheel({
   }, [position, roll]);
 
   return (
-    <motion.span
-      className="relative inline-block"
-      {...(roll ? { style: { width } } : {})}
-    >
+    <motion.span className="relative inline-block" {...(roll ? { style: { width } } : {})}>
       {/* The digit gives the place its baseline while it rolls. */}
-      <span className={roll ? "invisible" : undefined} ref={sizer}>
+      <span className={roll ? 'invisible' : undefined} ref={sizer}>
         {glyphs[digit]}
       </span>
       {roll ? (
         <span
           aria-hidden="true"
-          className={cn("sp-motion-number-wheel", wheelWindowClassName)}
+          className={cn('sp-motion-number-wheel', wheelWindowClassName)}
           data-slot="motion-number-wheel"
           ref={windowRef}
         >
@@ -263,7 +248,7 @@ function Glyph({
   reduced: boolean;
   trend: 1 | -1;
 }): React.ReactElement {
-  const { ref: clipRef } = useClipWhileAnimating<HTMLSpanElement>("width");
+  const { ref: clipRef } = useClipWhileAnimating<HTMLSpanElement>('width');
   // The places of the first render are at rest; later ones animate in.
   const [entering] = React.useState(() => mounted.current);
   const presence = glyphPresence({
@@ -274,8 +259,8 @@ function Glyph({
     resolve: (custom) =>
       measureTiming(
         (custom as typeof clipRef).current,
-        "--motion-duration-value",
-        "--motion-ease-standard",
+        '--motion-duration-value',
+        '--motion-ease-standard',
       ),
   });
 
@@ -283,27 +268,18 @@ function Glyph({
     <motion.span
       {...presence}
       className={cn(
-        cell.kind === "digit"
-          ? "sp-motion-number-digit"
-          : "sp-motion-number-char",
-        "relative inline-block whitespace-pre",
+        cell.kind === 'digit' ? 'sp-motion-number-digit' : 'sp-motion-number-char',
+        'relative inline-block whitespace-pre',
       )}
-      data-slot={
-        cell.kind === "digit" ? "motion-number-digit" : "motion-number-char"
-      }
+      data-slot={cell.kind === 'digit' ? 'motion-number-digit' : 'motion-number-char'}
       custom={clipRef}
       onAnimationComplete={(definition) => {
-        if (leaving && definition === "collapsed") onGone(cell.key);
+        if (leaving && definition === 'collapsed') onGone(cell.key);
       }}
       ref={clipRef}
     >
-      {cell.kind === "digit" ? (
-        <Wheel
-          digit={cell.value}
-          glyphs={glyphs}
-          reduced={reduced}
-          trend={trend}
-        />
+      {cell.kind === 'digit' ? (
+        <Wheel digit={cell.value} glyphs={glyphs} reduced={reduced} trend={trend} />
       ) : (
         cell.text
       )}
@@ -329,10 +305,7 @@ export function MotionNumber({
   ...props
 }: MotionNumberProps): React.ReactElement {
   // Its own locales, else the provider's locale, else en-US.
-  const locales = useFormatLocale<Intl.LocalesArgument>(
-    localesProp,
-    defaultNumberLocales,
-  );
+  const locales = useFormatLocale<Intl.LocalesArgument>(localesProp, defaultNumberLocales);
   const reduced = useReducedMotionPreference();
   const model = useNumberModel(value, locales, format);
   // Places that mount after the first render animate in.
@@ -378,21 +351,21 @@ export function MotionNumber({
       </>
     ),
     className: cn(
-      slotClass("motion-number", props, render),
-      "relative inline-block whitespace-nowrap tabular-nums",
+      slotClass('motion-number', props, render),
+      'relative inline-block whitespace-nowrap tabular-nums',
       className,
     ),
-    "data-slot": "motion-number",
+    'data-slot': 'motion-number',
     // The places of a number are boxes of their own, which a right-to-left
     // parent would put in reverse order. A number reads from left to right in
     // every writing direction, and the number as a whole sits where the layout
     // puts it. (`dir` isolates it from the text around it, too.)
-    dir: "ltr",
+    dir: 'ltr',
   };
 
   return useRender({
-    defaultTagName: "span",
-    props: mergeProps<"span">(defaultProps, props),
+    defaultTagName: 'span',
+    props: mergeProps<'span'>(defaultProps, props),
     render,
   });
 }

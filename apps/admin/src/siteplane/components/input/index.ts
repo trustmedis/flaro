@@ -1,2 +1,2 @@
-export { Input, InputPrimitive } from "./input";
-export type { InputProps } from "./input";
+export { Input, InputPrimitive } from './input';
+export type { InputProps } from './input';

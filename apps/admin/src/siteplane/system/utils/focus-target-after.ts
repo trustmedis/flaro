@@ -1,14 +1,14 @@
 const tabbableSelector = [
-  "a[href]",
-  "area[href]",
-  "button:not([disabled])",
+  'a[href]',
+  'area[href]',
+  'button:not([disabled])',
   "input:not([disabled]):not([type='hidden'])",
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  "iframe",
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'iframe',
   "[contenteditable]:not([contenteditable='false'])",
-  "[tabindex]",
-].join(",");
+  '[tabindex]',
+].join(',');
 
 function isTabbable(element: HTMLElement): boolean {
   if (element.tabIndex < 0) return false;
@@ -27,13 +27,11 @@ export function focusTargetAfter(root: HTMLElement): HTMLElement | null {
     root.ownerDocument.querySelectorAll<HTMLElement>(tabbableSelector),
   ).filter((element) => !root.contains(element) && isTabbable(element));
   const following = candidates.find(
-    (element) =>
-      root.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+    (element) => root.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
   );
   if (following) return following;
   const preceding = candidates.filter(
-    (element) =>
-      root.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING,
+    (element) => root.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING,
   );
   return preceding.at(-1) ?? null;
 }

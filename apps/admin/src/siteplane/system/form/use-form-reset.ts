@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 export function useFormReset<T extends HTMLElement>(
   formId: string | undefined,
@@ -15,7 +15,7 @@ export function useFormReset<T extends HTMLElement>(
   useEffect(() => {
     const associatedForm = formId
       ? document.getElementById(formId)
-      : elementRef.current?.closest("form");
+      : elementRef.current?.closest('form');
 
     if (!(associatedForm instanceof HTMLFormElement)) return;
 
@@ -23,8 +23,8 @@ export function useFormReset<T extends HTMLElement>(
       queueMicrotask(() => {
         if (!event.defaultPrevented) resetRef.current();
       });
-    associatedForm.addEventListener("reset", handleReset);
-    return () => associatedForm.removeEventListener("reset", handleReset);
+    associatedForm.addEventListener('reset', handleReset);
+    return () => associatedForm.removeEventListener('reset', handleReset);
   }, [formId]);
 
   return elementRef;

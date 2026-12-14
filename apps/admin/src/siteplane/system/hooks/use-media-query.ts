@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   type RefObject,
@@ -6,7 +6,7 @@ import {
   useLayoutEffect,
   useState,
   useSyncExternalStore,
-} from "react";
+} from 'react';
 
 // The kit's media utilities (sm:, md:, lg:, ...) use Tailwind's default
 // breakpoints, so the JS table names the same widths in the same unit, rem: a
@@ -16,9 +16,9 @@ import {
 // parted at a larger font, and between them neither the sheet nor the desktop
 // navigation showed (app finding 33, 10 November 2026).
 const BREAKPOINTS = {
-  "2xl": 96,
-  "3xl": 100,
-  "4xl": 125,
+  '2xl': 96,
+  '3xl': 100,
+  '4xl': 125,
   lg: 64,
   md: 48,
   sm: 40,
@@ -27,12 +27,11 @@ const BREAKPOINTS = {
 
 type Breakpoint = keyof typeof BREAKPOINTS;
 
-type BreakpointQuery =
-  Breakpoint | `max-${Breakpoint}` | `${Breakpoint}:max-${Breakpoint}`;
+type BreakpointQuery = Breakpoint | `max-${Breakpoint}` | `${Breakpoint}:max-${Breakpoint}`;
 
 /** A breakpoint's width in rem, as Tailwind writes it; a number is px. */
 function queryWidth(value: Breakpoint | number): string {
-  return typeof value === "number" ? `${value}px` : `${BREAKPOINTS[value]}rem`;
+  return typeof value === 'number' ? `${value}px` : `${BREAKPOINTS[value]}rem`;
 }
 
 // The range syntax of Tailwind's own queries, so a width between two whole
@@ -47,30 +46,26 @@ function resolveMax(value: Breakpoint | number): string {
 
 /** The root element's font size in px, which a container query's rem is. */
 function rootFontSize(): number {
-  const size = Number.parseFloat(
-    getComputedStyle(document.documentElement).fontSize,
-  );
+  const size = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   return Number.isFinite(size) && size > 0 ? size : 16;
 }
 
-function parseQuery(
-  query: BreakpointQuery | MediaQueryInput | (string & {}),
-): string {
-  if (typeof query !== "string") {
+function parseQuery(query: BreakpointQuery | MediaQueryInput | (string & {})): string {
+  if (typeof query !== 'string') {
     const parts: string[] = [];
     if (query.min != null) parts.push(resolveMin(query.min));
     if (query.max != null) parts.push(resolveMax(query.max));
-    if (query.pointer === "coarse") parts.push("(pointer: coarse)");
-    if (query.pointer === "fine") parts.push("(pointer: fine)");
-    if (parts.length === 0) return "(width >= 0px)";
-    return parts.join(" and ");
+    if (query.pointer === 'coarse') parts.push('(pointer: coarse)');
+    if (query.pointer === 'fine') parts.push('(pointer: fine)');
+    if (parts.length === 0) return '(width >= 0px)';
+    return parts.join(' and ');
   }
 
-  if (query.startsWith("(")) return query;
+  if (query.startsWith('(')) return query;
 
   const parts: string[] = [];
-  for (const segment of query.split(":")) {
-    if (segment.startsWith("max-")) {
+  for (const segment of query.split(':')) {
+    if (segment.startsWith('max-')) {
       const bp = segment.slice(4);
       if (bp in BREAKPOINTS) parts.push(resolveMax(bp as Breakpoint));
     } else if (segment in BREAKPOINTS) {
@@ -78,7 +73,7 @@ function parseQuery(
     }
   }
 
-  return parts.length > 0 ? parts.join(" and ") : query;
+  return parts.length > 0 ? parts.join(' and ') : query;
 }
 
 function getServerSnapshot(): boolean {
@@ -89,26 +84,24 @@ export type MediaQueryInput = {
   min?: Breakpoint | number;
   max?: Breakpoint | number;
   /** Touch-like input (finger). Use "fine" for mouse/trackpad. */
-  pointer?: "coarse" | "fine";
+  pointer?: 'coarse' | 'fine';
 };
 
-export function useMediaQuery(
-  query: BreakpointQuery | MediaQueryInput | (string & {}),
-): boolean {
+export function useMediaQuery(query: BreakpointQuery | MediaQueryInput | (string & {})): boolean {
   const mediaQuery = parseQuery(query);
 
   const subscribe = useCallback(
     (callback: () => void) => {
-      if (typeof window === "undefined") return () => {};
+      if (typeof window === 'undefined') return () => {};
       const mql = window.matchMedia(mediaQuery);
-      mql.addEventListener("change", callback);
-      return () => mql.removeEventListener("change", callback);
+      mql.addEventListener('change', callback);
+      return () => mql.removeEventListener('change', callback);
     },
     [mediaQuery],
   );
 
   const getSnapshot = useCallback(() => {
-    if (typeof window === "undefined") return false;
+    if (typeof window === 'undefined') return false;
     return window.matchMedia(mediaQuery).matches;
   }, [mediaQuery]);
 
@@ -116,7 +109,7 @@ export function useMediaQuery(
 }
 
 export function useIsMobile(): boolean {
-  return useMediaQuery("max-md");
+  return useMediaQuery('max-md');
 }
 
 /**
@@ -139,21 +132,20 @@ export function useContainerQuery(
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const max = query.startsWith("max-");
+    const max = query.startsWith('max-');
     const rem = BREAKPOINTS[(max ? query.slice(4) : query) as Breakpoint];
     const measure = (width: number) => {
       const px = rem * rootFontSize();
       setMatches(max ? width < px : width >= px);
     };
     measure(element.getBoundingClientRect().width);
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === 'undefined') return;
     // A change of width is applied in the next frame, outside the observer's
     // callback, so a component that swaps its content never loops it.
     let frame = 0;
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
-      const width =
-        entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      const width = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => measure(width));
     });

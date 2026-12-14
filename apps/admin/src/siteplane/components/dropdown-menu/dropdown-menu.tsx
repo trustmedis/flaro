@@ -22,4 +22,4 @@ export {
   MenuSubTrigger as DropdownMenuSubTrigger,
   MenuTrigger as DropdownMenuTrigger,
   MenuTriggerIcon as DropdownMenuTriggerIcon,
-} from "../menu";
+} from '../menu';

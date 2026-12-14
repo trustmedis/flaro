@@ -1,9 +1,9 @@
-import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
-import type React from "react";
+import { Separator as SeparatorPrimitive } from '@base-ui/react/separator';
+import type React from 'react';
 
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { baseClass, slotClass } from "../../system/utils/slot-class";
-import type { KitSeparatorProps } from "./separator-internal";
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { baseClass, slotClass } from '../../system/utils/slot-class';
+import type { KitSeparatorProps } from './separator-internal';
 
 export function Separator(
   separatorProps: WithStringClassName<SeparatorPrimitive.Props>,
@@ -12,9 +12,9 @@ export function Separator(
   // (separator-internal.ts), the same function.
   const {
     className,
-    orientation = "horizontal",
-    profile = "default",
-    role = "separator",
+    orientation = 'horizontal',
+    profile = 'default',
+    role = 'separator',
     ...props
   } = separatorProps as KitSeparatorProps;
   // The line's colour, thickness and length come from design-rework.css, where
@@ -22,11 +22,11 @@ export function Separator(
   return (
     <SeparatorPrimitive
       className={cn(
-        slotClass("separator", props),
-        baseClass("separator", props),
-        "shrink-0",
-        profile === "toggle-group" &&
-          "pointer-events-none relative before:absolute before:inset-0 dark:before:bg-input/32 dark:has-[+[data-foundation=toggle]:hover]:before:bg-input/64 dark:has-[+[data-foundation=toggle][data-pressed]]:before:bg-input dark:[[data-foundation=toggle]:hover+&]:before:bg-input/64 dark:[[data-foundation=toggle][data-pressed]+&]:before:bg-input",
+        slotClass('separator', props),
+        baseClass('separator', props),
+        'shrink-0',
+        profile === 'toggle-group' &&
+          'pointer-events-none relative before:absolute before:inset-0 dark:before:bg-input/32 dark:has-[+[data-foundation=toggle]:hover]:before:bg-input/64 dark:has-[+[data-foundation=toggle][data-pressed]]:before:bg-input dark:[[data-foundation=toggle]:hover+&]:before:bg-input/64 dark:[[data-foundation=toggle][data-pressed]+&]:before:bg-input',
         className,
       )}
       data-foundation="separator"
@@ -36,9 +36,9 @@ export function Separator(
       {...props}
       role={role}
       aria-orientation={
-        role === "presentation" || role === "none"
+        role === 'presentation' || role === 'none'
           ? undefined
-          : (props["aria-orientation"] ?? orientation)
+          : (props['aria-orientation'] ?? orientation)
       }
     />
   );

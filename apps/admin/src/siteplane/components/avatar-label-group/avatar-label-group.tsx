@@ -1,22 +1,19 @@
-"use client";
+'use client';
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import * as React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { AvatarScope } from "../avatar";
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { AvatarScope } from '../avatar';
 
-import "./avatar-label-group.css";
+import './avatar-label-group.css';
 
 /** `sm`, `md` or `lg`: a 32, 40 or 48 px avatar with the text that goes with it. */
-export type AvatarLabelGroupSize = "sm" | "md" | "lg";
+export type AvatarLabelGroupSize = 'sm' | 'md' | 'lg';
 
-export interface AvatarLabelGroupProps extends Omit<
-  useRender.ComponentProps<"figure">,
-  "title"
-> {
+export interface AvatarLabelGroupProps extends Omit<useRender.ComponentProps<'figure'>, 'title'> {
   /**
    * The size: `sm` is a 32 px avatar beside a 14 px
    * title and a 12 px subtitle, `md` a 40 px avatar with 14 px text and `lg` a
@@ -53,7 +50,7 @@ export function AvatarLabelGroup({
   children,
   className,
   render,
-  size = "sm",
+  size = 'sm',
   subtitle,
   title,
   ...props
@@ -62,11 +59,9 @@ export function AvatarLabelGroup({
   // Only a figure holds a figcaption, and an element that takes phrasing
   // content alone, such as a button, holds no paragraph: any other root holds
   // its caption and lines as spans.
-  const figure =
-    render === undefined ||
-    (React.isValidElement(render) && render.type === "figure");
-  const Caption = figure ? "figcaption" : "span";
-  const Line = figure ? "p" : "span";
+  const figure = render === undefined || (React.isValidElement(render) && render.type === 'figure');
+  const Caption = figure ? 'figcaption' : 'span';
+  const Line = figure ? 'p' : 'span';
   const defaultProps = {
     children: (
       <>
@@ -74,15 +69,9 @@ export function AvatarLabelGroup({
           {children}
         </AvatarScope>
         {hasText ? (
-          <Caption
-            className="sp-avatar-label-group-caption"
-            data-slot="avatar-label-group-caption"
-          >
+          <Caption className="sp-avatar-label-group-caption" data-slot="avatar-label-group-caption">
             {isEmpty(title) ? null : (
-              <Line
-                className="sp-avatar-label-group-title"
-                data-slot="avatar-label-group-title"
-              >
+              <Line className="sp-avatar-label-group-title" data-slot="avatar-label-group-title">
                 {title}
               </Line>
             )}
@@ -91,7 +80,7 @@ export function AvatarLabelGroup({
                 className="sp-avatar-label-group-subtitle"
                 data-slot="avatar-label-group-subtitle"
                 // A truncated subtitle carries its full text (rulebook K5).
-                title={typeof subtitle === "string" ? subtitle : undefined}
+                title={typeof subtitle === 'string' ? subtitle : undefined}
               >
                 {subtitle}
               </Line>
@@ -100,19 +89,19 @@ export function AvatarLabelGroup({
         ) : null}
       </>
     ),
-    className: cn(slotClass("avatar-label-group", props, render), className),
-    "data-size": size,
-    "data-slot": "avatar-label-group",
+    className: cn(slotClass('avatar-label-group', props, render), className),
+    'data-size': size,
+    'data-slot': 'avatar-label-group',
   };
 
   return useRender({
-    defaultTagName: "figure",
-    props: mergeProps<"figure">(defaultProps, props),
+    defaultTagName: 'figure',
+    props: mergeProps<'figure'>(defaultProps, props),
     render,
   });
 }
 
 /** Whether a line has nothing to show, so its element and its gap stay out. */
 function isEmpty(node: React.ReactNode): boolean {
-  return node === undefined || node === null || node === false || node === "";
+  return node === undefined || node === null || node === false || node === '';
 }

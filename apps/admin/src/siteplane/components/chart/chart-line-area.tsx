@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /*
  * The renderer behind the Line Chart and the Area Chart. Two ideas are adapted
@@ -31,14 +31,11 @@
  * SOFTWARE.
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import {
-  useFormatLocale,
-  useSiteplaneMessages,
-} from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { useTweenedValues } from "../motion";
+import { useFormatLocale, useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { useTweenedValues } from '../motion';
 import {
   ChartActiveDot,
   ChartCategoryAxis,
@@ -52,7 +49,7 @@ import {
   useGlidingLabels,
   useGlidingTicks,
   useLastValue,
-} from "./chart-cartesian";
+} from './chart-cartesian';
 import {
   areaGradientStops,
   curvePath,
@@ -61,23 +58,23 @@ import {
   morphSampleCount,
   sampleCurve,
   type ChartPoint,
-} from "./chart-curve";
+} from './chart-curve';
 import {
   CHART_DEFAULT_LOCALE,
   chartLabels,
   chartNumberFormatter,
   chartTickLabels,
   chartXFormatter,
-} from "./chart-format";
-import { nearestIndex, useChartInteraction } from "./chart-interaction";
-import { ChartLegend, useChartSeriesFocus } from "./chart-legend";
+} from './chart-format';
+import { nearestIndex, useChartInteraction } from './chart-interaction';
+import { ChartLegend, useChartSeriesFocus } from './chart-legend';
 import {
   buildCartesianModel,
   cartesianSummary,
   type CartesianModel,
   type CartesianRow,
-} from "./chart-model";
-import { seriesColors } from "./chart-palette";
+} from './chart-model';
+import { seriesColors } from './chart-palette';
 import {
   calendarLabels,
   estimateLabelWidth,
@@ -87,27 +84,23 @@ import {
   valueScale,
   valueScaleAt,
   valueTicks,
-} from "./chart-scales";
-import { ChartAxisPill, useCoveredLabels } from "./chart-axis-pill";
-import {
-  chartDimOpacity,
-  seriesSteppedBack,
-  useChartDimClassName,
-} from "./chart-dimming";
-import { ChartHighlight, highlightBand } from "./chart-highlight";
+} from './chart-scales';
+import { ChartAxisPill, useCoveredLabels } from './chart-axis-pill';
+import { chartDimOpacity, seriesSteppedBack, useChartDimClassName } from './chart-dimming';
+import { ChartHighlight, highlightBand } from './chart-highlight';
 import {
   ChartPlotPlaceholder,
   ChartTooltip,
   ChartTooltipContent,
   chartTooltipText,
-} from "./chart-tooltip";
+} from './chart-tooltip';
 import type {
   CartesianChartLabels,
   CartesianChartProps,
   ChartCurve,
   ChartXValue,
-} from "./chart-types";
-import type { ScaleTime } from "d3-scale";
+} from './chart-types';
+import type { ScaleTime } from 'd3-scale';
 
 /** The runs of rows that have a number, so that a gap in the data breaks a line instead of bridging it. */
 export function runsOf(values: readonly (number | null)[]): number[][] {
@@ -135,16 +128,9 @@ export type MorphCurve = {
  * glide: a series with a gap, a point on its own or no points shows at once. A
  * stacked area glides along its top and along its base.
  */
-export function morphCurves(
-  model: CartesianModel,
-  stacked: boolean,
-): MorphCurve[] | null {
+export function morphCurves(model: CartesianModel, stacked: boolean): MorphCurve[] | null {
   const runs = model.tops.map(runsOf);
-  if (
-    model.empty ||
-    !runs.every((own) => own.length === 1 && own[0]!.length > 1)
-  )
-    return null;
+  if (model.empty || !runs.every((own) => own.length === 1 && own[0]!.length > 1)) return null;
   return runs.flatMap((own, place): MorphCurve[] => {
     const top = { heights: model.tops[place]!, place, run: own[0]! };
     return stacked ? [top, { ...top, heights: model.bases[place]! }] : [top];
@@ -241,13 +227,13 @@ const areaOutlineWidth = 1;
 const noValues: readonly number[] = [];
 
 export type LineAreaChartProps = CartesianChartProps & {
-  mode: "line" | "area";
+  mode: 'line' | 'area';
   curve?: ChartCurve;
   /** Draws a dot at every point of a line. A point on its own always has one. */
   dots?: boolean;
   /** Stacks the areas on each other. */
   stacked?: boolean;
-  fill?: "gradient" | "solid";
+  fill?: 'gradient' | 'solid';
 };
 
 // Where a series' marks go as points: a run of rows at the given heights.
@@ -258,14 +244,9 @@ type Drawn = { base: ChartPoint[] | null; top: ChartPoint[] };
 export { areaGradientStops };
 
 // The path of an area: along the top, back along the base.
-function areaPath(
-  { base, top }: Drawn,
-  curve: ChartCurve,
-  floor: number,
-): string {
+function areaPath({ base, top }: Drawn, curve: ChartCurve, floor: number): string {
   const along = curvePath(top, curve);
-  if (base)
-    return `${along} ${curvePath([...base].reverse(), curve).replace(/^M/, "L")} Z`;
+  if (base) return `${along} ${curvePath([...base].reverse(), curve).replace(/^M/, 'L')} Z`;
   const round = (value: number) => Math.round(value * 100) / 100;
   const first = top[0]!;
   const last = top[top.length - 1]!;
@@ -288,13 +269,13 @@ export function LineAreaChart({
   x,
   series,
   label,
-  "aria-describedby": describedBy,
+  'aria-describedby': describedBy,
   height: givenHeight,
   minHeight,
   formatValue,
   formatX,
   locale: localeProp,
-  palette = "brand",
+  palette = 'brand',
   legend = series.length > 1,
   xAxis = true,
   yAxis = true,
@@ -303,7 +284,7 @@ export function LineAreaChart({
   className,
   ...plot
 }: LineAreaChartProps): React.ReactElement {
-  const messages = useSiteplaneMessages("chart");
+  const messages = useSiteplaneMessages('chart');
   const emptyLabel = emptyLabelProp ?? messages.noData;
   // The chart's own locale, else the provider's, else en-US.
   const locale = useFormatLocale(localeProp, CHART_DEFAULT_LOCALE);
@@ -312,7 +293,7 @@ export function LineAreaChart({
   // the box it fills.
   const box = useChartBox(root, { height: givenHeight, minHeight });
   const { height, width } = box;
-  const area = mode === "area";
+  const area = mode === 'area';
   const stack = area && stacked;
   const colors = seriesColors(series, palette);
   const showLegend = legend && series.length > 0;
@@ -325,7 +306,7 @@ export function LineAreaChart({
     () => buildCartesianModel({ data, series, stacked: stack, x }),
     [data, series, stack, x],
   );
-  const formatHeading = formatX ?? chartXFormatter(locale, "long");
+  const formatHeading = formatX ?? chartXFormatter(locale, 'long');
   const formatNumber = formatValue ?? chartNumberFormatter(locale);
   const description = cartesianSummary({
     emptyLabel,
@@ -341,13 +322,13 @@ export function LineAreaChart({
     // chart for assistive technology, named by the label alone.
     <figure
       className={cn(
-        area ? "sp-area-chart" : "sp-line-chart",
-        "flex w-full flex-col",
+        area ? 'sp-area-chart' : 'sp-line-chart',
+        'flex w-full flex-col',
         box.className,
         className,
       )}
       data-height={box.dataHeight}
-      data-slot={area ? "area-chart" : "line-chart"}
+      data-slot={area ? 'area-chart' : 'line-chart'}
       ref={root}
       style={box.style}
     >
@@ -413,7 +394,7 @@ export function LineAreaChart({
 }
 
 // The focus stop that holds the plot, and the box of the plot before it is drawn.
-const plotClassName = "relative block w-full rounded-lg";
+const plotClassName = 'relative block w-full rounded-lg';
 
 /**
  * The plot of a line chart or an area chart at its measured width: the scales,
@@ -427,12 +408,12 @@ function LineAreaPlot({
   // The monotone curve by default, as d3's curveMonotoneX draws it: it never
   // swings past the data, so a spike cannot pull a line below 0 or through
   // the labels of the axis.
-  curve = "monotone",
+  curve = 'monotone',
   describedBy,
   description,
   dots = false,
   emptyLabel,
-  fill = "gradient",
+  fill = 'gradient',
   focusedKey,
   formatHeading,
   formatNumber,
@@ -452,10 +433,7 @@ function LineAreaPlot({
   words,
   xAxis,
   yAxis,
-}: Pick<
-  LineAreaChartProps,
-  "curve" | "dots" | "fill" | "grid" | "rollingNumbers"
-> & {
+}: Pick<LineAreaChartProps, 'curve' | 'dots' | 'fill' | 'grid' | 'rollingNumbers'> & {
   area: boolean;
   colors: readonly string[];
   describedBy: string | undefined;
@@ -471,7 +449,7 @@ function LineAreaPlot({
   locale: string;
   model: CartesianModel;
   root: React.RefObject<HTMLElement | null>;
-  series: LineAreaChartProps["series"];
+  series: LineAreaChartProps['series'];
   showLegend: boolean;
   stack: boolean;
   width: number;
@@ -536,15 +514,13 @@ function LineAreaPlot({
   const count = useSampleCount(layout.plotWidth);
   const curves = morphCurves(model, stack);
   const [low, high] = wanted.domain() as [number, number];
-  const target = curves
-    ? morphTarget(curves, positions, [low, high], curve, count)
-    : noValues;
+  const target = curves ? morphTarget(curves, positions, [low, high], curve, count) : noValues;
   const tweened = useTweenedValues(target, { container: root });
   const moving = curves !== null && tweened !== target;
-  const valueAxis = valueScaleAt(
-    moving ? [tweened[0]!, tweened[1]!] : [low, high],
-    [layout.plotHeight, 0],
-  );
+  const valueAxis = valueScaleAt(moving ? [tweened[0]!, tweened[1]!] : [low, high], [
+    layout.plotHeight,
+    0,
+  ]);
   // A value as a height in the plot, in hundredths of a pixel.
   const yScale = (value: number) => hundredths(valueAxis(value));
 
@@ -563,20 +539,14 @@ function LineAreaPlot({
         const slot = curves.findIndex((item) => item.place === place);
         // The top of the series is its first curve, and its base the next.
         const part = (offset: number) =>
-          tweened.slice(
-            2 + (slot + offset) * count,
-            2 + (slot + offset + 1) * count,
-          );
+          tweened.slice(2 + (slot + offset) * count, 2 + (slot + offset + 1) * count);
         return {
           base: stack ? along(part(1)) : null,
           top: along(part(0)),
         };
       }
       const at = (heights: readonly (number | null)[]) =>
-        run.map((index): ChartPoint => [
-          positions[index]!,
-          yScale(heights[index]!),
-        ]);
+        run.map((index): ChartPoint => [positions[index]!, yScale(heights[index]!)]);
       return {
         base: stack ? at(model.bases[place]!) : null,
         top: at(model.tops[place]!),
@@ -609,16 +579,14 @@ function LineAreaPlot({
   // labels stay by their value and glide with the axis, the grid lines with
   // them; the ones that go are hidden where they stood, and the axis leaves out
   // any that would touch another while it moves (`ChartValueAxis`).
-  const formatText = formatX ?? chartXFormatter(locale, "short");
+  const formatText = formatX ?? chartXFormatter(locale, 'short');
   const xLabels = useGlidingLabels({
     container: root,
     labels:
-      xAxis && !model.empty
-        ? axisLabels({ format: formatText, positions, rows, timeAxis })
-        : [],
+      xAxis && !model.empty ? axisLabels({ format: formatText, positions, rows, timeAxis }) : [],
     signature: timeAxis
       ? `${rows[0]?.id}|${rows[rows.length - 1]?.id}`
-      : rows.map((row) => row.id).join("|"),
+      : rows.map((row) => row.id).join('|'),
   });
   const yTicks = useGlidingTicks({
     container: root,
@@ -638,10 +606,8 @@ function LineAreaPlot({
   const rowAt = (clientX: number): string | null => {
     const box = svg.current?.getBoundingClientRect();
     if (!box || !box.width || model.empty) return null;
-    const along =
-      ((clientX - box.x) * layout.width) / box.width - layout.margin.left;
-    if (along < -pointerSlack || along > layout.plotWidth + pointerSlack)
-      return null;
+    const along = ((clientX - box.x) * layout.width) / box.width - layout.margin.left;
+    if (along < -pointerSlack || along > layout.plotWidth + pointerSlack) return null;
     const index = nearestIndex(positions, along);
     return index < 0 ? null : rows[index]!.id;
   };
@@ -664,7 +630,7 @@ function LineAreaPlot({
     xAxis && !model.empty && active
       ? { position: positions[activeIndex]!, text: formatText(active.x) }
       : null;
-  const covered = useCoveredLabels(xLabels, spot, "bottom");
+  const covered = useCoveredLabels(xLabels, spot, 'bottom');
 
   // While a point is active the strokes step back, an area with its fill, and the
   // stretch around the point is drawn again at full strength on top of them. A
@@ -672,16 +638,15 @@ function LineAreaPlot({
   // legend; either rule is enough, and the stretch of a series that the legend
   // holds back stays at that level.
   const dimmed = active !== undefined && !model.empty;
-  const steppedBack = (key: string) =>
-    dimmed || seriesSteppedBack(focusedKey, key);
+  const steppedBack = (key: string) => dimmed || seriesSteppedBack(focusedKey, key);
   // A dot steps back with its line: outside the highlighted stretch, one point
   // either side of the active one, and wholly while the legend holds its series
   // back, so that no dot stays in full colour on a line that has stepped back.
   const dotSteppedBack = (mark: (typeof marks)[number]) =>
     seriesSteppedBack(focusedKey, series[mark.place]!.key) ||
     (dimmed && Math.abs(mark.row - activeIndex) > 1);
-  const dimKind = area ? "area" : "line";
-  const dimClassName = useChartDimClassName("series");
+  const dimKind = area ? 'area' : 'line';
+  const dimClassName = useChartDimClassName('series');
   const strokeWidth = area ? areaOutlineWidth : lineWidth;
   // The dots ride the curves of their series from point to point.
   const traces = drawn.map((own) =>
@@ -694,7 +659,7 @@ function LineAreaPlot({
     own
       .filter((part) => part.top.length > 1)
       .map((part) => curvePath(part.top, curve))
-      .join(" "),
+      .join(' '),
   );
 
   // The card sits beside the crosshair of the row, at the top of the plot.
@@ -725,11 +690,7 @@ function LineAreaPlot({
       })
     : [];
   const content = active && (
-    <ChartTooltipContent
-      heading={heading}
-      rolling={rollingNumbers}
-      rows={tooltipRows}
-    />
+    <ChartTooltipContent heading={heading} rolling={rollingNumbers} rows={tooltipRows} />
   );
 
   return (
@@ -759,7 +720,7 @@ function LineAreaPlot({
       >
         {/* No SVG titles: the browser would show its own tooltip next to the
               chart's. The label names the chart; the tooltip carries the values. */}
-        {area && fill === "gradient" && (
+        {area && fill === 'gradient' && (
           <defs>
             {series.map((item, place) => (
               <linearGradient
@@ -795,9 +756,7 @@ function LineAreaPlot({
               presences={yTicks.map((tick) => tick.presence)}
             />
           )}
-          {yAxis && !model.empty && (
-            <ChartValueAxis layout={layout} side="left" ticks={yTicks} />
-          )}
+          {yAxis && !model.empty && <ChartValueAxis layout={layout} side="left" ticks={yTicks} />}
           {xAxis && !model.empty && (
             <ChartCategoryAxis
               fading={covered.fading}
@@ -812,17 +771,11 @@ function LineAreaPlot({
               const parts = drawn[place]!.filter((part) => part.top.length > 1);
               return parts.length > 0 ? (
                 <path
-                  d={parts
-                    .map((part) => areaPath(part, curve, yScale(0)))
-                    .join(" ")}
+                  d={parts.map((part) => areaPath(part, curve, yScale(0))).join(' ')}
                   data-slot="chart-area"
-                  className={cn("sp-chart-area", dimClassName)}
-                  fill={
-                    fill === "gradient"
-                      ? `url(#${gradient}-${place})`
-                      : colors[place]
-                  }
-                  fillOpacity={fill === "solid" ? 0.18 : undefined}
+                  className={cn('sp-chart-area', dimClassName)}
+                  fill={fill === 'gradient' ? `url(#${gradient}-${place})` : colors[place]}
+                  fillOpacity={fill === 'solid' ? 0.18 : undefined}
                   key={item.key}
                   opacity={chartDimOpacity(dimKind, steppedBack(item.key))}
                 />
@@ -833,7 +786,7 @@ function LineAreaPlot({
               <path
                 d={lineDs[place]}
                 data-slot="chart-line"
-                className={cn("sp-chart-line", dimClassName)}
+                className={cn('sp-chart-line', dimClassName)}
                 fill="none"
                 key={item.key}
                 opacity={chartDimOpacity(dimKind, steppedBack(item.key))}
@@ -868,13 +821,13 @@ function LineAreaPlot({
             <g
               className={
                 moving
-                  ? "opacity-0"
-                  : "transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-state)"
+                  ? 'opacity-0'
+                  : 'transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-state)'
               }
             >
               {marks.map((mark) => (
                 <circle
-                  className={cn("sp-chart-dot", dimClassName)}
+                  className={cn('sp-chart-dot', dimClassName)}
                   cx={mark.cx}
                   cy={mark.cy}
                   data-slot="chart-dot"

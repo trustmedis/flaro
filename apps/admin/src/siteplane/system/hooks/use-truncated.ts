@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Whether an element shows only part of its content: the content is wider or
@@ -9,8 +9,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
  */
 export function isTruncated(element: Element): boolean {
   return (
-    element.scrollHeight > element.clientHeight + 1 ||
-    element.scrollWidth > element.clientWidth + 1
+    element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1
   );
 }
 
@@ -30,17 +29,13 @@ const listeners = new WeakMap<Element, TruncationListener>();
  * and whenever its size changes, until the returned function stops it. Where
  * the browser has no ResizeObserver it tells nothing.
  */
-export function observeTruncation(
-  element: Element,
-  listener: TruncationListener,
-): () => void {
+export function observeTruncation(element: Element, listener: TruncationListener): () => void {
   if (observer === undefined)
     observer =
-      typeof ResizeObserver === "undefined"
+      typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver((entries) => {
-            for (const { target } of entries)
-              listeners.get(target)?.(isTruncated(target), target);
+            for (const { target } of entries) listeners.get(target)?.(isTruncated(target), target);
           });
   if (!observer) return () => {};
   listeners.set(element, listener);

@@ -1,21 +1,18 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 
 // The frame's 4 px gap spaces its panels, and a hidden part leaves none. The
 // header and the footer take it from their own padding, so the space around
 // them stays 16 px on both sides.
-export function Frame({
-  className,
-  ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+export function Frame({ className, ...props }: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("frame", props),
-        "relative flex flex-col gap-1 rounded-2xl bg-muted/72 p-1",
+        slotClass('frame', props),
+        'relative flex flex-col gap-1 rounded-2xl bg-muted/72 p-1',
         className,
       )}
       data-slot="frame"
@@ -27,13 +24,13 @@ export function Frame({
 export function FramePanel({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("frame-panel", props),
+        slotClass('frame-panel', props),
         surfaceClassNames.raised,
-        "rounded-xl p-5",
+        'rounded-xl p-5',
         className,
       )}
       data-slot="frame-panel"
@@ -47,14 +44,10 @@ export function FramePanel({
 export function FrameHeader({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
-      className={cn(
-        slotClass("frame-header", props),
-        "flex flex-col px-5 pt-4 pb-3",
-        className,
-      )}
+      className={cn(slotClass('frame-header', props), 'flex flex-col px-5 pt-4 pb-3', className)}
       data-slot="frame-header"
       {...props}
     />
@@ -64,12 +57,12 @@ export function FrameHeader({
 export function FrameTitle({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("frame-title", props),
-        "font-(--sp-rw-font-weight-strong) text-sm",
+        slotClass('frame-title', props),
+        'font-(--sp-rw-font-weight-strong) text-sm',
         className,
       )}
       data-slot="frame-title"
@@ -81,12 +74,12 @@ export function FrameTitle({
 export function FrameDescription({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("frame-description", props),
-        "text-muted-foreground text-sm",
+        slotClass('frame-description', props),
+        'text-muted-foreground text-sm',
         className,
       )}
       data-slot="frame-description"
@@ -101,12 +94,12 @@ export function FrameDescription({
 export function FrameFooter({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("frame-footer", props),
-        "flex items-center px-5 pt-3 pb-4",
+        slotClass('frame-footer', props),
+        'flex items-center px-5 pt-3 pb-4',
         className,
       )}
       data-slot="frame-footer"

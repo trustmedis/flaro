@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva, type VariantProps } from 'class-variance-authority';
 import {
   Fragment,
   memo,
@@ -8,37 +8,37 @@ import {
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
-} from "react";
+} from 'react';
 
-import type { CodeBlockLabels } from "../../system/locale/messages";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { RevealIcon } from "../action-icons";
-import { Button } from "../button";
-import { CopyButton } from "../copy-button";
-import { useCodeHighlight, type HighlightedLine } from "./code-highlight-slot";
+import type { CodeBlockLabels } from '../../system/locale/messages';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { RevealIcon } from '../action-icons';
+import { Button } from '../button';
+import { CopyButton } from '../copy-button';
+import { useCodeHighlight, type HighlightedLine } from './code-highlight-slot';
 
-import "./code.css";
+import './code.css';
 
 // Inline code wraps a long command or an unbroken value between any two
 // characters with the text around it, so it never widens its line (rulebook
 // K5).
 const codeInlineClassName =
-  "rounded-(--code-inline-radius) bg-muted px-1.5 py-0.5 font-mono [font-size:var(--code-inline-font-size)] text-foreground wrap-anywhere";
+  'rounded-(--code-inline-radius) bg-muted px-1.5 py-0.5 font-mono [font-size:var(--code-inline-font-size)] text-foreground wrap-anywhere';
 const codeBlockBaseClassName =
-  "relative w-full overflow-x-auto rounded-lg bg-muted/50 font-mono text-foreground leading-relaxed";
+  'relative w-full overflow-x-auto rounded-lg bg-muted/50 font-mono text-foreground leading-relaxed';
 // The md size names its line height with its font size: a bare text-xs
 // replaced the block's leading-relaxed, so sm had taller lines than md.
 const codeBlockSizeClassNames = {
-  md: "px-3.5 py-3 text-xs/relaxed",
-  sm: "px-3 py-2 [font-size:var(--code-block-sm-font-size)]",
+  md: 'px-3.5 py-3 text-xs/relaxed',
+  sm: 'px-3 py-2 [font-size:var(--code-block-sm-font-size)]',
 } as const;
 
-export function Code({ className, ...props }: ComponentProps<"code">) {
+export function Code({ className, ...props }: ComponentProps<'code'>) {
   return (
     <code
-      className={cn(slotClass("code", props), codeInlineClassName, className)}
+      className={cn(slotClass('code', props), codeInlineClassName, className)}
       data-slot="code"
       {...props}
     />
@@ -46,18 +46,18 @@ export function Code({ className, ...props }: ComponentProps<"code">) {
 }
 
 const codeBlockVariants = cva(codeBlockBaseClassName, {
-  defaultVariants: { size: "md" },
+  defaultVariants: { size: 'md' },
   variants: { size: codeBlockSizeClassNames },
 });
 
 export type { CodeBlockLabels };
 
 /** What a line of a block shows: a change, or a line the text calls out. */
-export type CodeLineState = "added" | "removed" | "highlighted";
+export type CodeLineState = 'added' | 'removed' | 'highlighted';
 
 export interface CodeBlockProps
   extends
-    Omit<ComponentProps<"pre">, "children" | "title">,
+    Omit<ComponentProps<'pre'>, 'children' | 'title'>,
     VariantProps<typeof codeBlockVariants> {
   value: string;
   copyable?: boolean;
@@ -100,44 +100,41 @@ export interface CodeBlockProps
 // A block that gives its code a header or numbers its lines hands the inset
 // from its edges to the header and the lines, so a line's fill reaches both
 // edges (the size scale of codeBlockSizeClassNames, split up).
-const codeBlockInsetClassNames = { md: "px-3.5", sm: "px-3" } as const;
+const codeBlockInsetClassNames = { md: 'px-3.5', sm: 'px-3' } as const;
 const codeBlockHeaderClassNames = {
-  md: "ps-3.5 pe-2",
-  sm: "ps-3 pe-1",
+  md: 'ps-3.5 pe-2',
+  sm: 'ps-3 pe-1',
 } as const;
 const codeBlockTitledClassNames = {
-  md: "flex flex-col gap-2 pt-2",
-  sm: "flex flex-col gap-1.5 pt-1",
+  md: 'flex flex-col gap-2 pt-2',
+  sm: 'flex flex-col gap-1.5 pt-1',
 } as const;
-const codeBlockMarkClassNames = { md: "start-1", sm: "start-0.5" } as const;
+const codeBlockMarkClassNames = { md: 'start-1', sm: 'start-0.5' } as const;
 
 /**
  * The lines of a value, as a block shows them: carriage returns are one line
  * break, and a line break at the very end only ends the last line.
  */
 function splitCodeLines(value: string): string[] {
-  return value.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+  return value.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
 }
 
 /** The tokens of one line: runs in the text colour are bare text, the rest are spans. */
 function CodeTokens({ line }: { line: HighlightedLine }): ReactNode {
   return line.map((token, index) =>
-    token.light === undefined &&
-    !token.bold &&
-    !token.italic &&
-    !token.underline ? (
+    token.light === undefined && !token.bold && !token.italic && !token.underline ? (
       token.content
     ) : (
       <span
         className="sp-code-token"
-        data-bold={token.bold ? "" : undefined}
-        data-italic={token.italic ? "" : undefined}
-        data-underline={token.underline ? "" : undefined}
+        data-bold={token.bold ? '' : undefined}
+        data-italic={token.italic ? '' : undefined}
+        data-underline={token.underline ? '' : undefined}
         key={index}
         style={
           {
-            "--sp-code-token-dark": token.dark,
-            "--sp-code-token-light": token.light,
+            '--sp-code-token-dark': token.dark,
+            '--sp-code-token-light': token.light,
           } as CSSProperties
         }
       >
@@ -170,42 +167,33 @@ const CodeLine = memo(function CodeLine({
 }: CodeLineProps) {
   return (
     <span
-      className={cn(slotClass("code-block-line"), insetClassName)}
+      className={cn(slotClass('code-block-line'), insetClassName)}
       data-line={number}
       data-line-state={state}
-      data-numbered={numbered ? "" : undefined}
+      data-numbered={numbered ? '' : undefined}
       data-slot="code-block-line"
     >
-      {state === "added" || state === "removed" ? (
+      {state === 'added' || state === 'removed' ? (
         <span
-          className={cn(slotClass("code-block-line-mark"), markClassName)}
+          className={cn(slotClass('code-block-line-mark'), markClassName)}
           data-slot="code-block-line-mark"
         >
-          {state === "added" ? "+" : "\u2212"}
+          {state === 'added' ? '+' : '\u2212'}
         </span>
       ) : null}
       {numbered ? (
         <span
           aria-hidden="true"
-          className={slotClass("code-block-line-number")}
+          className={slotClass('code-block-line-number')}
           data-slot="code-block-line-number"
         >
           {number}
         </span>
       ) : null}
-      <span
-        className={slotClass("code-block-line-content")}
-        data-slot="code-block-line-content"
-      >
+      <span className={slotClass('code-block-line-content')} data-slot="code-block-line-content">
         {/* An empty line holds a line break, so it keeps its height and a
             selection keeps the blank line. */}
-        {tokens && tokens.length > 0 ? (
-          <CodeTokens line={tokens} />
-        ) : text === "" ? (
-          "\n"
-        ) : (
-          text
-        )}
+        {tokens && tokens.length > 0 ? <CodeTokens line={tokens} /> : text === '' ? '\n' : text}
       </span>
     </span>
   );
@@ -226,7 +214,7 @@ export function CodeBlock({
   streaming = false,
   ...props
 }: CodeBlockProps) {
-  const messages = useSiteplaneMessages("code");
+  const messages = useSiteplaneMessages('code');
   const text = { ...messages, ...labels };
   // The person's reveal, which a change of `mask` takes back: a block that is
   // masked after it loaded is hidden again, not left in clear text.
@@ -243,29 +231,24 @@ export function CodeBlock({
   // the end edge; the code text stops just before them. They stand 4 px apart,
   // as field actions side by side do in an InputGroup addon (sp-field-actions,
   // design-rework.css).
-  const isSmall = size === "sm";
-  const sizeKey = isSmall ? "sm" : "md";
+  const isSmall = size === 'sm';
+  const sizeKey = isSmall ? 'sm' : 'md';
   const actionClassName = cn(
-    "sp-field-actions absolute flex",
-    isSmall ? "end-1" : "end-2",
-    mask ? "top-1/2 -translate-y-1/2" : isSmall ? "top-1" : "top-2",
+    'sp-field-actions absolute flex',
+    isSmall ? 'end-1' : 'end-2',
+    mask ? 'top-1/2 -translate-y-1/2' : isSmall ? 'top-1' : 'top-2',
   );
 
   // The structure comes from the props that ask for it. A block without them
   // is the original markup: the value as one text node in the code element.
-  const hasTitle =
-    title !== undefined && title !== null && title !== false && title !== "";
-  const hasLineStates =
-    lineStates !== undefined && Object.keys(lineStates).length > 0;
+  const hasTitle = title !== undefined && title !== null && title !== false && title !== '';
+  const hasLineStates = lineStates !== undefined && Object.keys(lineStates).length > 0;
   // A masked value is bullets, whatever else is asked.
   const perLine = !masked && (lineNumbers || hasLineStates);
   const structured = hasTitle || perLine;
-  const lines =
-    !masked && (perLine || language !== undefined)
-      ? splitCodeLines(value)
-      : undefined;
+  const lines = !masked && (perLine || language !== undefined) ? splitCodeLines(value) : undefined;
   const highlighted = useCodeHighlight(
-    lines ? lines.join("\n") : "",
+    lines ? lines.join('\n') : '',
     masked ? undefined : language,
   );
   const firstLine = Number.isFinite(startLine) ? Math.trunc(startLine) : 1;
@@ -281,7 +264,7 @@ export function CodeBlock({
       <>
         {/* The bullets only show that a value is hidden; a screen reader
             hears one short text instead of dozens of "bullet". */}
-        <span aria-hidden="true">{"•".repeat(Math.min(value.length, 44))}</span>
+        <span aria-hidden="true">{'•'.repeat(Math.min(value.length, 44))}</span>
         <span className="sr-only">{text.hidden}</span>
       </>
     );
@@ -290,7 +273,7 @@ export function CodeBlock({
       <CodeLine
         insetClassName={cn(
           insetClassName,
-          hasActions && !hasTitle && (copyable && mask ? "pe-18" : "pe-11"),
+          hasActions && !hasTitle && (copyable && mask ? 'pe-18' : 'pe-11'),
         )}
         key={index}
         markClassName={codeBlockMarkClassNames[sizeKey]}
@@ -304,7 +287,7 @@ export function CodeBlock({
   } else if (highlighted) {
     content = highlighted.map((line, index) => (
       <Fragment key={index}>
-        {index > 0 ? "\n" : null}
+        {index > 0 ? '\n' : null}
         <CodeTokens line={line} />
       </Fragment>
     ));
@@ -352,17 +335,13 @@ export function CodeBlock({
   const code = (
     <code
       className={cn(
-        "block whitespace-pre-wrap wrap-anywhere",
+        'block whitespace-pre-wrap wrap-anywhere',
         structured && !perLine && insetClassName,
       )}
-      dir={
-        language !== undefined || hasTitle || lineNumbers || hasLineStates
-          ? "ltr"
-          : undefined
-      }
+      dir={language !== undefined || hasTitle || lineNumbers || hasLineStates ? 'ltr' : undefined}
       style={
         perLine && lineNumbers
-          ? ({ "--sp-code-gutter": `${gutter}ch` } as CSSProperties)
+          ? ({ '--sp-code-gutter': `${gutter}ch` } as CSSProperties)
           : undefined
       }
     >
@@ -375,10 +354,10 @@ export function CodeBlock({
   return (
     <pre
       className={cn(
-        slotClass("code-block", props),
+        slotClass('code-block', props),
         codeBlockVariants({ size }),
-        hasActions && !structured && (copyable && mask ? "pe-18" : "pe-11"),
-        structured && "px-0",
+        hasActions && !structured && (copyable && mask ? 'pe-18' : 'pe-11'),
+        structured && 'px-0',
         hasTitle && codeBlockTitledClassNames[sizeKey],
         className,
       )}
@@ -389,24 +368,18 @@ export function CodeBlock({
       {hasTitle ? (
         <>
           <span
-            className={cn(
-              slotClass("code-block-header"),
-              codeBlockHeaderClassNames[sizeKey],
-            )}
+            className={cn(slotClass('code-block-header'), codeBlockHeaderClassNames[sizeKey])}
             data-slot="code-block-header"
           >
             <span
-              className={slotClass("code-block-title")}
+              className={slotClass('code-block-title')}
               data-slot="code-block-title"
-              title={typeof title === "string" ? title : undefined}
+              title={typeof title === 'string' ? title : undefined}
             >
               {title}
             </span>
             {hasActions ? (
-              <span
-                className={slotClass("code-block-actions")}
-                data-slot="code-block-actions"
-              >
+              <span className={slotClass('code-block-actions')} data-slot="code-block-actions">
                 {buttons}
               </span>
             ) : null}
@@ -416,9 +389,7 @@ export function CodeBlock({
       ) : (
         code
       )}
-      {hasActions && !hasTitle ? (
-        <span className={actionClassName}>{buttons}</span>
-      ) : null}
+      {hasActions && !hasTitle ? <span className={actionClassName}>{buttons}</span> : null}
     </pre>
   );
 }

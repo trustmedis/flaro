@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { AvatarLabelGroup } from "../avatar-label-group";
-import { Button } from "../button";
-import { KitButton } from "../button/button-internal";
-import { Card } from "../card";
-import { Menu, MenuPopup, MenuTrigger } from "../menu";
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { AvatarLabelGroup } from '../avatar-label-group';
+import { Button } from '../button';
+import { KitButton } from '../button/button-internal';
+import { Card } from '../card';
+import { Menu, MenuPopup, MenuTrigger } from '../menu';
 import {
   SidebarContext,
   SidebarMenu,
@@ -19,13 +19,13 @@ import {
   SidebarMenuButtonTitle,
   SidebarMenuChevron,
   SidebarMenuItem,
-} from "../sidebar";
+} from '../sidebar';
 import {
   type AccountMenuAccount,
   AccountMenuAvatar,
   AccountMenuCaret,
   AccountMenuContent,
-} from "./account-menu-content";
+} from './account-menu-content';
 
 /**
  * An account the trigger shows and the menu lists: its `id`, its `name`, the
@@ -47,10 +47,7 @@ export type AccountCardAction = {
   onClick?: (() => void) | undefined;
 };
 
-export interface AccountCardProps extends Omit<
-  React.ComponentProps<"div">,
-  "children"
-> {
+export interface AccountCardProps extends Omit<React.ComponentProps<'div'>, 'children'> {
   /**
    * The accounts. The one whose `id` is `accountId` fills the trigger, and
    * with more than one the menu lists them all to switch between.
@@ -93,7 +90,7 @@ export interface AccountCardProps extends Omit<
    * opens the menu beside it, with the account's avatar, name and email at
    * its top.
    */
-  trigger?: "row" | "card" | "avatar" | undefined;
+  trigger?: 'row' | 'card' | 'avatar' | undefined;
 }
 
 /**
@@ -119,11 +116,11 @@ export function AccountCard({
   onSignOut,
   ref,
   signOutLabel,
-  trigger = "row",
+  trigger = 'row',
   ...props
 }: AccountCardProps): React.ReactElement | null {
   // The texts of the menu's rows are the account menu's own (AccountMenuContent).
-  const messages = useSiteplaneMessages("accountCard");
+  const messages = useSiteplaneMessages('accountCard');
   const label = labelProp ?? messages.label;
   // In a Sidebar the menu follows its place: beside a docked sidebar, above
   // the trigger in a sheet. Outside one it opens beside the trigger.
@@ -134,13 +131,12 @@ export function AccountCard({
   const setCard = React.useCallback(
     (element: HTMLDivElement | null) => {
       card.current = element;
-      if (typeof ref === "function") ref(element);
+      if (typeof ref === 'function') ref(element);
       else if (ref) ref.current = element;
     },
     [ref],
   );
-  const current =
-    accounts.find((account) => account.id === accountId) ?? accounts[0];
+  const current = accounts.find((account) => account.id === accountId) ?? accounts[0];
   if (!current) return null;
   const mobile = sidebar?.isMobile ?? false;
   // Every trigger opens the menu with the account's avatar, name and email
@@ -152,10 +148,10 @@ export function AccountCard({
   const popup = (
     <MenuPopup
       align="end"
-      anchor={trigger === "card" ? card : undefined}
-      side={mobile ? "top" : "inline-end"}
+      anchor={trigger === 'card' ? card : undefined}
+      side={mobile ? 'top' : 'inline-end'}
       sideOffset={8}
-      width={trigger === "row" ? "at-least-trigger" : "auto"}
+      width={trigger === 'row' ? 'at-least-trigger' : 'auto'}
     >
       {/* The kit's account menu, which HeaderAccountMenu shares. */}
       <AccountMenuContent
@@ -173,7 +169,7 @@ export function AccountCard({
     </MenuPopup>
   );
 
-  if (trigger === "avatar") {
+  if (trigger === 'avatar') {
     return (
       <Menu>
         <MenuTrigger
@@ -185,19 +181,14 @@ export function AccountCard({
               circle of the avatar profile at the control size. The avatar
               names its size, so the profile keeps it, with a presence dot
               or without (button.css). */}
-          <AccountMenuAvatar
-            account={current}
-            bordered
-            size="sm"
-            status={current.status}
-          />
+          <AccountMenuAvatar account={current} bordered size="sm" status={current.status} />
         </MenuTrigger>
         {popup}
       </Menu>
     );
   }
 
-  if (trigger === "row") {
+  if (trigger === 'row') {
     // The sidebar's own two-line row: its 48 px row, a 32 px avatar, the
     // name over the email in the two-line row's text and the switcher caret
     // (rulebook M9), with the navigation row's fills and no card (Lukas,
@@ -205,8 +196,7 @@ export function AccountCard({
     // icon rail it is the rail's 36 px square with the 20 px of a row icon,
     // as every two-line row (B10). Outside a Sidebar it is the same row, the
     // Button's navigation row, which needs no Sidebar around it.
-    const collapsed =
-      sidebar !== null && sidebar.state === "collapsed" && !sidebar.isMobile;
+    const collapsed = sidebar !== null && sidebar.state === 'collapsed' && !sidebar.isMobile;
     const menu = (
       <Menu>
         <MenuTrigger
@@ -214,7 +204,7 @@ export function AccountCard({
           data-slot="account-card-trigger"
           render={
             sidebar ? (
-              <SidebarMenuButton size={collapsed ? "sm" : "xl"} type="button" />
+              <SidebarMenuButton size={collapsed ? 'sm' : 'xl'} type="button" />
             ) : (
               <KitButton
                 align="start"
@@ -230,15 +220,13 @@ export function AccountCard({
           <AccountMenuAvatar
             account={current}
             aria-hidden="true"
-            size={collapsed ? "2xs" : "sm"}
+            size={collapsed ? '2xs' : 'sm'}
             status={current.status}
           />
           <SidebarMenuButtonText>
             <SidebarMenuButtonTitle>{current.name}</SidebarMenuButtonTitle>
             {current.email ? (
-              <SidebarMenuButtonDescription>
-                {current.email}
-              </SidebarMenuButtonDescription>
+              <SidebarMenuButtonDescription>{current.email}</SidebarMenuButtonDescription>
             ) : null}
           </SidebarMenuButtonText>
           <SidebarMenuChevron variant="switcher" />
@@ -248,7 +236,7 @@ export function AccountCard({
     );
     return (
       <div
-        className={cn(slotClass("account-card", props), className)}
+        className={cn(slotClass('account-card', props), className)}
         data-slot="account-card"
         ref={ref}
         {...props}
@@ -270,7 +258,7 @@ export function AccountCard({
     // opens the menu, the chevron centred). The card is its root, `card`;
     // the class of the row's root, account-card, stays off it (P6).
     <Card
-      className={cn("flex-row items-center gap-3 p-3 pe-9", className)}
+      className={cn('flex-row items-center gap-3 p-3 pe-9', className)}
       ref={setCard}
       {...props}
     >

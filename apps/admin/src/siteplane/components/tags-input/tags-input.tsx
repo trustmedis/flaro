@@ -1,29 +1,29 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import type { FormControlVariant } from "../../system/styles/surface";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { useFieldControlBridge } from "../field/field-control-bridge";
-import { Input, unnamedInputRender } from "../input/input";
-import { KitInput } from "../input/input-internal";
-import { FieldStatus } from "../input-group/field-status";
-import { Tag, TagGroup } from "../tag-group";
+} from '../../system/provider/siteplane-ui-provider';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import type { FormControlVariant } from '../../system/styles/surface';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { useFieldControlBridge } from '../field/field-control-bridge';
+import { Input, unnamedInputRender } from '../input/input';
+import { KitInput } from '../input/input-internal';
+import { FieldStatus } from '../input-group/field-status';
+import { Tag, TagGroup } from '../tag-group';
 import {
   acceptedTag,
   addTags,
   splitAtDelimiter,
   tagEntries,
   type TagRules,
-} from "./tags-input-entries";
+} from './tags-input-entries';
 
-import "./tags-input.css";
+import './tags-input.css';
 
 /*
  * The tags of a field are the Tag sizes of its chips (the chip rule,
@@ -31,22 +31,22 @@ import "./tags-input.css";
  * xl field.
  */
 const tagSizes = {
-  lg: "md",
-  md: "md",
-  sm: "sm",
-  xl: "xl",
+  lg: 'md',
+  md: 'md',
+  sm: 'sm',
+  xl: 'xl',
 } as const satisfies Record<SiteplaneControlSize, SiteplaneControlSize>;
 
 export type TagsInputProps = Omit<
-  React.ComponentProps<"div">,
-  | "aria-describedby"
-  | "aria-invalid"
-  | "aria-label"
-  | "aria-labelledby"
-  | "children"
-  | "defaultValue"
-  | "id"
-  | "onChange"
+  React.ComponentProps<'div'>,
+  | 'aria-describedby'
+  | 'aria-invalid'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'children'
+  | 'defaultValue'
+  | 'id'
+  | 'onChange'
 > &
   TagRules & {
     /** The tags, controlled. */
@@ -103,11 +103,11 @@ export type TagsInputProps = Omit<
     removeLabel?: ((tag: string) => string) | undefined;
     /** The id of the text input, which a label's `htmlFor` names. */
     id?: string | undefined;
-    "aria-describedby"?: string | undefined;
-    "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+    'aria-describedby'?: string | undefined;
+    'aria-invalid'?: React.AriaAttributes['aria-invalid'];
     /** The name of the text input, and of the tags without a Field label. */
-    "aria-label"?: string | undefined;
-    "aria-labelledby"?: string | undefined;
+    'aria-label'?: string | undefined;
+    'aria-labelledby'?: string | undefined;
   };
 
 /**
@@ -128,13 +128,13 @@ export type TagsInputProps = Omit<
  */
 export function TagsInput({
   allowDuplicates,
-  "aria-describedby": ariaDescribedBy,
-  "aria-invalid": ariaInvalid,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   className,
   defaultValue,
-  delimiter = ",",
+  delimiter = ',',
   disabled,
   form,
   id,
@@ -150,24 +150,22 @@ export function TagsInput({
   tooltip,
   validate,
   value,
-  variant = "default",
+  variant = 'default',
   ...props
 }: TagsInputProps): React.ReactElement {
-  const messages = useSiteplaneMessages("tagsInput");
+  const messages = useSiteplaneMessages('tagsInput');
   const resolvedSize = useResolvedControlSize<SiteplaneControlSize>(size);
   // The Field's name, label and disabled state reach the tags as they reach
   // the text.
   const field = useFieldControlBridge({
-    "aria-labelledby": ariaLabelledBy,
+    'aria-labelledby': ariaLabelledBy,
     disabled,
     name,
   });
-  const [ownTags, setOwnTags] = React.useState<readonly string[]>(
-    () => defaultValue ?? [],
-  );
+  const [ownTags, setOwnTags] = React.useState<readonly string[]>(() => defaultValue ?? []);
   const tags = value ?? ownTags;
   const entries = React.useMemo(() => tagEntries(tags), [tags]);
-  const [draft, setDraft] = React.useState("");
+  const [draft, setDraft] = React.useState('');
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const tagsRef = React.useRef<HTMLDivElement | null>(null);
   const focusTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -181,9 +179,7 @@ export function TagsInput({
 
   /** The tags that are in the collection, without one that fades out. */
   function tagRows(): HTMLElement[] {
-    return [
-      ...(tagsRef.current?.querySelectorAll<HTMLElement>('[role="row"]') ?? []),
-    ];
+    return [...(tagsRef.current?.querySelectorAll<HTMLElement>('[role="row"]') ?? [])];
   }
 
   function remove(key: string) {
@@ -202,10 +198,10 @@ export function TagsInput({
     <div
       {...props}
       className={cn(
-        slotClass("tags-input", props),
+        slotClass('tags-input', props),
         // The field of its size: its height, padding and text (the field
         // scale), and the size of its tags; a Field reads it for its hint.
-        "sp-field-scale",
+        'sp-field-scale',
         className,
       )}
       data-disabled={field.disabled || undefined}
@@ -218,8 +214,7 @@ export function TagsInput({
       onMouseDown={(event) => {
         onMouseDown?.(event);
         if (event.defaultPrevented || field.disabled) return;
-        if ((event.target as Element).closest('input, button, [role="row"]'))
-          return;
+        if ((event.target as Element).closest('input, button, [role="row"]')) return;
         event.preventDefault();
         inputRef.current?.focus();
       }}
@@ -231,7 +226,7 @@ export function TagsInput({
         // ArrowRight on the last tag returns to the text. It runs before the
         // tag group, which would move on to the first tag.
         onKeyDownCapture={(event) => {
-          if (event.key !== "ArrowRight") return;
+          if (event.key !== 'ArrowRight') return;
           const last = tagRows().at(-1);
           if (!last?.contains(event.target as Node)) return;
           event.preventDefault();
@@ -242,9 +237,7 @@ export function TagsInput({
         {/* The tags flow in the field's row with the text after them (the
             group adds no box of its own). */}
         <TagGroup
-          aria-label={
-            field.labelledBy ? undefined : (ariaLabel ?? messages.label)
-          }
+          aria-label={field.labelledBy ? undefined : (ariaLabel ?? messages.label)}
           aria-labelledby={field.labelledBy}
           className="contents"
           ref={tagsRef}
@@ -282,27 +275,22 @@ export function TagsInput({
             if (added.length > 0) commit(next);
             // A text the field does not take stays in it, without the
             // delimiter, as it does on Enter.
-            setDraft(
-              added.length === 0 && parts.length === 1 ? parts[0] + rest : rest,
-            );
+            setDraft(added.length === 0 && parts.length === 1 ? parts[0] + rest : rest);
           }}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return;
             const input = event.currentTarget;
-            const atStart =
-              input.selectionStart === 0 && input.selectionEnd === 0;
-            if (event.key === "Enter") {
+            const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
+            if (event.key === 'Enter') {
               // Enter adds the text and never sends the form.
               event.preventDefault();
               const tag = acceptedTag(tags, draft, rules);
               if (tag === null) return;
               commit([...tags, tag]);
-              setDraft("");
+              setDraft('');
               return;
             }
-            const toTags =
-              (event.key === "Backspace" && draft === "") ||
-              event.key === "ArrowLeft";
+            const toTags = (event.key === 'Backspace' && draft === '') || event.key === 'ArrowLeft';
             if (!toTags || !atStart) return;
             const last = tagRows().at(-1);
             if (!last) return;

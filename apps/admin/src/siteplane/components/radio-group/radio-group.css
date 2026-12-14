@@ -24,8 +24,7 @@
     transform: scale(1);
   }
 
-  .sp-radio-motion
-    .sp-radio-indicator:is([data-starting-style], [data-ending-style]) {
+  .sp-radio-motion .sp-radio-indicator:is([data-starting-style], [data-ending-style]) {
     background-color: transparent;
     opacity: 0;
     transform: scale(var(--motion-check-pop-scale));
@@ -49,8 +48,7 @@
     transform: scale(1);
   }
 
-  .sp-radio-motion
-    .sp-radio-indicator:is([data-starting-style], [data-ending-style])::before {
+  .sp-radio-motion .sp-radio-indicator:is([data-starting-style], [data-ending-style])::before {
     transform: scale(0);
   }
 
@@ -59,10 +57,10 @@
     transition-duration: var(--motion-duration-linger);
   }
 
-  html[data-motion-reduce="true"] .sp-radio-motion .sp-radio-indicator,
-  html[data-motion-reduce="true"] .sp-radio-motion .sp-radio-indicator::before,
-  [data-sp-motion="reduced"] .sp-radio-motion .sp-radio-indicator,
-  [data-sp-motion="reduced"] .sp-radio-motion .sp-radio-indicator::before {
+  html[data-motion-reduce='true'] .sp-radio-motion .sp-radio-indicator,
+  html[data-motion-reduce='true'] .sp-radio-motion .sp-radio-indicator::before,
+  [data-sp-motion='reduced'] .sp-radio-motion .sp-radio-indicator,
+  [data-sp-motion='reduced'] .sp-radio-motion .sp-radio-indicator::before {
     animation: none;
     transform: none;
     transition-delay: 0ms;

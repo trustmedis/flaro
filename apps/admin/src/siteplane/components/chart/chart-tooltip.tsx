@@ -1,29 +1,24 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { getMotionTransitionFromCss } from "../../system/motion/css-transition";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { focusRingRecipe } from "../../system/recipes/focus-ring.recipe";
-import { cn } from "../../system/utils/cn";
-import {
-  FOLLOW_TRAIL_DURATION,
-  MotionNumber,
-  useFollowFrames,
-  useFollowPoint,
-} from "../motion";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../tooltip";
-import { useLastValue } from "./chart-cartesian";
-import type { ChartInteraction } from "./chart-interaction";
-import { ChartLabelSwatch } from "./chart-legend";
+import { getMotionTransitionFromCss } from '../../system/motion/css-transition';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { focusRingRecipe } from '../../system/recipes/focus-ring.recipe';
+import { cn } from '../../system/utils/cn';
+import { FOLLOW_TRAIL_DURATION, MotionNumber, useFollowFrames, useFollowPoint } from '../motion';
+import { Tooltip, TooltipPopup, TooltipTrigger } from '../tooltip';
+import { useLastValue } from './chart-cartesian';
+import type { ChartInteraction } from './chart-interaction';
+import { ChartLabelSwatch } from './chart-legend';
 import {
   dipsAtFlip,
   placeChartTooltip,
   type ChartBounds,
   type ChartCardSize,
   type ChartTooltipAlign,
-} from "./chart-tooltip-place";
+} from './chart-tooltip-place';
 
 export type ChartTooltipProps = {
   interaction: ChartInteraction;
@@ -38,7 +33,7 @@ export type ChartTooltipProps = {
   /** `start` puts the top of the card at the point (a crosshair that runs from the top of the plot down), `center` its middle. */
   align?: ChartTooltipAlign;
   /** What the card stays inside: the chart, or the window, for a ring that has no room beside it. */
-  boundary?: "chart" | "viewport";
+  boundary?: 'chart' | 'viewport';
   /** What the card shows for the active item. Nothing closes it. */
   content: React.ReactNode;
   /**
@@ -73,7 +68,7 @@ export type ChartTooltipProps = {
 
 // The ids of what describes the plot, in the order a screen reader reads them.
 function describedByIds(ids: readonly (string | false | undefined)[]) {
-  return ids.filter(Boolean).join(" ") || undefined;
+  return ids.filter(Boolean).join(' ') || undefined;
 }
 
 // The polite live region that reads what the card shows. It is present from
@@ -109,24 +104,21 @@ export function ChartPlotPlaceholder({
   roleDescription: roleDescriptionProp,
 }: Pick<
   ChartTooltipProps,
-  "className" | "description" | "describedBy" | "label" | "roleDescription"
+  'className' | 'description' | 'describedBy' | 'label' | 'roleDescription'
 > & {
   /** The height of the plot in px: the height of its SVG once it is drawn. */
   height: number;
 }): React.ReactElement {
-  const messages = useSiteplaneMessages("chart");
+  const messages = useSiteplaneMessages('chart');
   const roleDescription = roleDescriptionProp ?? messages.roleDescription;
   const descriptionId = React.useId();
   return (
     <>
       <div
-        aria-describedby={describedByIds([
-          description && descriptionId,
-          describedBy,
-        ])}
+        aria-describedby={describedByIds([description && descriptionId, describedBy])}
         aria-label={label}
         aria-roledescription={roleDescription || undefined}
-        className={cn("sp-chart-placeholder", className)}
+        className={cn('sp-chart-placeholder', className)}
         data-slot="chart-placeholder"
         role="group"
       >
@@ -153,14 +145,13 @@ const guessedCard: ChartCardSize = { height: 80, width: 180 };
 // transition to take it most of the way out of sight and no longer, so that it
 // is back in plain sight within about 200 ms. A time, and not a
 // count of frames, so that it looks the same on every display.
-const dipDuration = "--motion-duration-moderate";
+const dipDuration = '--motion-duration-moderate';
 const dipShare = 1 / 3;
 // The room a card keeps from the edge of the window.
 const viewportPadding = 8;
 
-function boundsOf(box: DOMRect, boundary: "chart" | "viewport"): ChartBounds {
-  if (boundary === "chart")
-    return { bottom: box.height, left: 0, right: box.width, top: 0 };
+function boundsOf(box: DOMRect, boundary: 'chart' | 'viewport'): ChartBounds {
+  if (boundary === 'chart') return { bottom: box.height, left: 0, right: box.width, top: 0 };
   return {
     bottom: window.innerHeight - box.y - viewportPadding,
     left: viewportPadding - box.x,
@@ -186,8 +177,8 @@ export function ChartTooltip({
   interaction,
   label,
   anchorFor,
-  align = "start",
-  boundary = "chart",
+  align = 'start',
+  boundary = 'chart',
   content,
   announcement,
   description,
@@ -198,7 +189,7 @@ export function ChartTooltip({
   className,
   style,
 }: ChartTooltipProps): React.ReactElement {
-  const messages = useSiteplaneMessages("chart");
+  const messages = useSiteplaneMessages('chart');
   const roleDescription = roleDescriptionProp ?? messages.roleDescription;
   const keyboardHint = keyboardHintProp ?? messages.keyboardHint;
   const tooltipId = React.useId();
@@ -209,8 +200,7 @@ export function ChartTooltip({
   // The render reads the trigger's box, so it holds the trigger as state as
   // well: a trigger that mounts renders the tooltip again. The effects and the
   // card read the ref.
-  const [triggerElement, setTriggerElement] =
-    React.useState<HTMLElement | null>(null);
+  const [triggerElement, setTriggerElement] = React.useState<HTMLElement | null>(null);
   // The trigger is a div; the Trigger part types its ref for a button.
   const setTrigger = React.useCallback((node: HTMLElement | null) => {
     trigger.current = node;
@@ -220,7 +210,7 @@ export function ChartTooltip({
   const open = activeKey !== null && Boolean(content);
   // The hint belongs to the focus stop: a chart with no items is none, and
   // nothing moves between items there.
-  const hint = triggerProps.tabIndex === 0 && keyboardHint ? keyboardHint : "";
+  const hint = triggerProps.tabIndex === 0 && keyboardHint ? keyboardHint : '';
 
   // The size of the card as it is measured while it is there: it flips by its
   // width and is centred by its height. Until the first measure it is a guess,
@@ -229,9 +219,7 @@ export function ChartTooltip({
   const onMeasure = React.useCallback(
     (next: ChartCardSize) =>
       setSize((old) =>
-        old &&
-        Math.abs(next.width - old.width) < 1 &&
-        Math.abs(next.height - old.height) < 1
+        old && Math.abs(next.width - old.width) < 1 && Math.abs(next.height - old.height) < 1
           ? old
           : next,
       ),
@@ -279,12 +267,9 @@ export function ChartTooltip({
     const { duration } = getMotionTransitionFromCss(
       trigger.current ?? document.documentElement,
       dipDuration,
-      "--motion-ease-standard",
+      '--motion-ease-standard',
     );
-    timer.current = window.setTimeout(
-      () => setDipping(false),
-      duration * dipShare * 1000,
-    );
+    timer.current = window.setTimeout(() => setDipping(false), duration * dipShare * 1000);
   }, [flipped, open, reduced, size]);
   React.useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -318,11 +303,7 @@ export function ChartTooltip({
         {/* Inside the focus stop it describes, so that the parts around the
             chart keep their place whether or not it is one. */}
         {hint ? (
-          <span
-            className="sp-chart-hint sr-only"
-            data-slot="chart-hint"
-            id={hintId}
-          >
+          <span className="sp-chart-hint sr-only" data-slot="chart-hint" id={hintId}>
             {hint}
           </span>
         ) : null}
@@ -336,9 +317,7 @@ export function ChartTooltip({
           {description}
         </span>
       ) : null}
-      <ChartAnnouncer>
-        {open && announce && announcement ? announcement : ""}
-      </ChartAnnouncer>
+      <ChartAnnouncer>{open && announce && announcement ? announcement : ''}</ChartAnnouncer>
       <ChartTooltipCard
         content={content}
         dipping={dipping}
@@ -398,10 +377,9 @@ function ChartTooltipCard({
   // changes while the browser delivers its observations.
   React.useLayoutEffect(() => {
     if (!popup) return;
-    const measure = () =>
-      onMeasure({ height: popup.offsetHeight, width: popup.offsetWidth });
+    const measure = () => onMeasure({ height: popup.offsetHeight, width: popup.offsetWidth });
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === 'undefined') return;
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
@@ -464,7 +442,7 @@ function ChartTooltipCard({
       role="tooltip"
       side="right"
       sideOffset={0}
-      {...(dipping ? { "data-dipping": "" } : {})}
+      {...(dipping ? { 'data-dipping': '' } : {})}
     >
       {content}
     </TooltipPopup>
@@ -472,7 +450,7 @@ function ChartTooltipCard({
 }
 
 // The value keeps its place at the end of its row, in the label weight.
-const tooltipValueClassName = "ms-auto ps-4 font-(--sp-rw-font-weight-label)";
+const tooltipValueClassName = 'ms-auto ps-4 font-(--sp-rw-font-weight-label)';
 
 export type ChartTooltipRow = {
   key: string;
@@ -487,11 +465,9 @@ export type ChartTooltipRow = {
  */
 export function chartTooltipText(
   heading: string | undefined,
-  rows: readonly Pick<ChartTooltipRow, "label" | "value">[],
+  rows: readonly Pick<ChartTooltipRow, 'label' | 'value'>[],
 ): string {
-  return [heading, ...rows.map((row) => `${row.label}: ${row.value}`)]
-    .filter(Boolean)
-    .join(". ");
+  return [heading, ...rows.map((row) => `${row.label}: ${row.value}`)].filter(Boolean).join('. ');
 }
 
 /**
@@ -513,13 +489,8 @@ export function ChartTooltipContent({
   rows: readonly ChartTooltipRow[];
 }): React.ReactElement {
   return (
-    <div
-      className="sp-chart-tooltip-content grid gap-1"
-      data-slot="chart-tooltip-content"
-    >
-      {heading ? (
-        <div className="font-(--sp-rw-font-weight-label)">{heading}</div>
-      ) : null}
+    <div className="sp-chart-tooltip-content grid gap-1" data-slot="chart-tooltip-content">
+      {heading ? <div className="font-(--sp-rw-font-weight-label)">{heading}</div> : null}
       {rows.map((row) => (
         <div className="flex items-start gap-2" key={row.key}>
           <ChartLabelSwatch color={row.color} />
@@ -529,9 +500,9 @@ export function ChartTooltipContent({
           ) : (
             <span
               className={cn(
-                "sp-chart-tooltip-value",
+                'sp-chart-tooltip-value',
                 tooltipValueClassName,
-                "whitespace-nowrap tabular-nums",
+                'whitespace-nowrap tabular-nums',
               )}
               data-slot="chart-tooltip-value"
             >

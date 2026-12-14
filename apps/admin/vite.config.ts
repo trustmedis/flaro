@@ -16,7 +16,9 @@ export default defineConfig({
         // Page navigations anywhere under /admin/ get the SPA; API clients
         // (fetch sends Accept: */*, not text/html) keep going to the worker.
         bypass: (req) =>
-          req.method === 'GET' && /^\/admin(\/|$)/.test(req.url ?? '') && req.headers.accept?.includes('text/html')
+          req.method === 'GET' &&
+          /^\/admin(\/|$)/.test(req.url ?? '') &&
+          req.headers.accept?.includes('text/html')
             ? '/index.html'
             : undefined,
       },

@@ -1,9 +1,9 @@
-import { normalizeFormattedText } from "../../system/locale/formatted-text";
-import { englishMessages } from "../../system/locale/messages";
-import type { CartesianChartLabels, ChartXValue } from "./chart-types";
+import { normalizeFormattedText } from '../../system/locale/formatted-text';
+import { englishMessages } from '../../system/locale/messages';
+import type { CartesianChartLabels, ChartXValue } from './chart-types';
 
 /** Charts format numbers and dates in this locale unless they are given another or a SiteplaneLocaleProvider sets one, so the server and the client agree. */
-export const CHART_DEFAULT_LOCALE = "en-US";
+export const CHART_DEFAULT_LOCALE = 'en-US';
 
 /**
  * The English words that charts give screen readers (the `chart` messages of
@@ -30,7 +30,7 @@ export function chartLabels(
   const words = { ...CHART_DEFAULT_LABELS };
   for (const key of Object.keys(words) as (keyof CartesianChartLabels)[]) {
     const given = labels?.[key];
-    words[key] = typeof given === "string" ? given : base[key];
+    words[key] = typeof given === 'string' ? given : base[key];
   }
   return words;
 }
@@ -53,10 +53,7 @@ function cached<T extends Intl.NumberFormat | Intl.DateTimeFormat>(
 export function chartNumberFormatter(
   locale: string = CHART_DEFAULT_LOCALE,
 ): (value: number) => string {
-  const format = cached(
-    `number|${locale}`,
-    () => new Intl.NumberFormat(locale),
-  );
+  const format = cached(`number|${locale}`, () => new Intl.NumberFormat(locale));
   return (value) => normalizeFormattedText(format.format(value));
 }
 
@@ -76,7 +73,7 @@ export function chartFigureFormatter(
         ...options,
         maximumFractionDigits: 1,
         minimumFractionDigits: 0,
-        notation: "compact" as const,
+        notation: 'compact' as const,
       }
     : options;
   const format = cached(
@@ -97,7 +94,7 @@ export function chartTickFormatter(
     () =>
       new Intl.NumberFormat(locale, {
         maximumFractionDigits: 1,
-        notation: "compact",
+        notation: 'compact',
       }),
   );
   return (value) => normalizeFormattedText(format.format(value));
@@ -109,9 +106,7 @@ const compactUnits = [1e12, 1e9, 1e6, 1e3];
 function fitsCompact(value: number): boolean {
   const unit = compactUnits.find((candidate) => Math.abs(value) >= candidate);
   const tenths = (value / (unit ?? 1)) * 10;
-  return (
-    Math.abs(tenths - Math.round(tenths)) < 1e-9 * Math.max(1, Math.abs(tenths))
-  );
+  return Math.abs(tenths - Math.round(tenths)) < 1e-9 * Math.max(1, Math.abs(tenths));
 }
 
 /**
@@ -139,22 +134,22 @@ export function chartTickLabels(
  */
 export function chartXFormatter(
   locale: string = CHART_DEFAULT_LOCALE,
-  length: "short" | "long" = "short",
+  length: 'short' | 'long' = 'short',
 ): (value: ChartXValue) => string {
   const format = cached(
     `date|${length}|${locale}`,
     () =>
       new Intl.DateTimeFormat(locale, {
-        day: "numeric",
-        month: "short",
-        timeZone: "UTC",
-        ...(length === "long" ? { year: "numeric" } : {}),
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+        ...(length === 'long' ? { year: 'numeric' } : {}),
       }),
   );
   return (value) =>
     value instanceof Date
       ? Number.isNaN(value.getTime())
-        ? ""
+        ? ''
         : normalizeFormattedText(format.format(value))
       : value;
 }

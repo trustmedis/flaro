@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
 /*
  * Kit-internal. Not public API: the sidebar index does not export this module,
@@ -28,5 +28,4 @@ export const SidebarTierContext: React.Context<SidebarTier | null> =
  * The pages of SidebarSecondary in the sheet: there its parts render as the
  * sub rows of the current item.
  */
-export const SidebarSubTierContext: React.Context<boolean> =
-  React.createContext(false);
+export const SidebarSubTierContext: React.Context<boolean> = React.createContext(false);

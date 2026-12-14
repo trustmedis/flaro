@@ -1,12 +1,12 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { cn } from "../utils/cn";
-import { slotClass } from "../utils/slot-class";
+import { cn } from '../utils/cn';
+import { slotClass } from '../utils/slot-class';
 
 /** The direction in which the three dots of an OverflowGlyph run. */
-export type OverflowGlyphOrientation = "horizontal" | "vertical";
+export type OverflowGlyphOrientation = 'horizontal' | 'vertical';
 
-export type OverflowGlyphProps = React.ComponentProps<"svg"> & {
+export type OverflowGlyphProps = React.ComponentProps<'svg'> & {
   /** `horizontal` (the default) or `vertical`. */
   orientation?: OverflowGlyphOrientation | undefined;
 };
@@ -19,9 +19,9 @@ export type OverflowGlyphProps = React.ComponentProps<"svg"> & {
  */
 const dots: Record<OverflowGlyphOrientation, string> = {
   horizontal:
-    "M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z",
+    'M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z',
   vertical:
-    "M112,60a16,16,0,1,1,16,16A16,16,0,0,1,112,60Zm16,52a16,16,0,1,0,16,16A16,16,0,0,0,128,112Zm0,68a16,16,0,1,0,16,16A16,16,0,0,0,128,180Z",
+    'M112,60a16,16,0,1,1,16,16A16,16,0,0,1,112,60Zm16,52a16,16,0,1,0,16,16A16,16,0,0,0,128,112Zm0,68a16,16,0,1,0,16,16A16,16,0,0,0,128,180Z',
 };
 
 /**
@@ -36,7 +36,7 @@ const dots: Record<OverflowGlyphOrientation, string> = {
  */
 export function OverflowGlyph({
   className,
-  orientation = "horizontal",
+  orientation = 'horizontal',
   ...props
 }: OverflowGlyphProps): React.ReactElement {
   return (
@@ -50,7 +50,7 @@ export function OverflowGlyph({
       width="1em"
       xmlns="http://www.w3.org/2000/svg"
       {...props}
-      className={cn(slotClass("overflow-glyph", props), className)}
+      className={cn(slotClass('overflow-glyph', props), className)}
     >
       <path d={dots[orientation]} />
     </svg>

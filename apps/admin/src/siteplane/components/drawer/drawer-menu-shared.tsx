@@ -7,4 +7,4 @@ export {
   menuShortcutClassName,
   menuSubTriggerClassName,
   type MenuPopupWidth,
-} from "../menu/menu-shared";
+} from '../menu/menu-shared';

@@ -1,7 +1,7 @@
-import * as React from "react";
+import * as React from 'react';
 
 /** The size of the Empty around a part, for the parts that step with it in React. */
-export type EmptySize = "sm" | "md" | "lg";
+export type EmptySize = 'sm' | 'md' | 'lg';
 
 /**
  * The size of the Empty around a part, for the parts that step with it in
@@ -10,4 +10,4 @@ export type EmptySize = "sm" | "md" | "lg";
  * own module so the decorations read it without the Empty's public exports
  * naming it.
  */
-export const EmptySizeContext = React.createContext<EmptySize>("lg");
+export const EmptySizeContext = React.createContext<EmptySize>('lg');

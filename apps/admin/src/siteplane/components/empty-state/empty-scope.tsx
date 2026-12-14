@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
 import {
   SiteplaneControlSizeScope,
   useRelativeControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { FeaturedIconSizeScope } from "../featured-icon";
-import { type EmptySize, EmptySizeContext } from "./empty-size-context";
+} from '../../system/provider/siteplane-ui-provider';
+import { FeaturedIconSizeScope } from '../featured-icon';
+import { type EmptySize, EmptySizeContext } from './empty-size-context';
 
 /*
  * The client leaves of Empty, which leave Empty and its parts Server
@@ -27,26 +27,18 @@ export function EmptyScope({
 }): React.ReactElement {
   // The actions step with the size: md controls at lg and md, sm at sm, from
   // the provider's control size on.
-  const controlSize = useRelativeControlSize(size === "sm" ? "sm" : "md");
+  const controlSize = useRelativeControlSize(size === 'sm' ? 'sm' : 'md');
   return (
     <SiteplaneControlSizeScope controlSize={controlSize}>
-      <EmptySizeContext.Provider value={size}>
-        {children}
-      </EmptySizeContext.Provider>
+      <EmptySizeContext.Provider value={size}>{children}</EmptySizeContext.Provider>
     </SiteplaneControlSizeScope>
   );
 }
 
 /** Gives a featured icon in the media of an Empty the step of the Empty: xl in an lg Empty, lg in md and sm. */
-export function EmptyMediaScope({
-  children,
-}: {
-  children?: React.ReactNode;
-}): React.ReactElement {
+export function EmptyMediaScope({ children }: { children?: React.ReactNode }): React.ReactElement {
   const size = React.useContext(EmptySizeContext);
   return (
-    <FeaturedIconSizeScope size={size === "lg" ? "xl" : "lg"}>
-      {children}
-    </FeaturedIconSizeScope>
+    <FeaturedIconSizeScope size={size === 'lg' ? 'xl' : 'lg'}>{children}</FeaturedIconSizeScope>
   );
 }

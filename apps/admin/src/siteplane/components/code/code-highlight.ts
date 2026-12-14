@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type {
   GrammarState,
   HighlighterCore,
   LanguageInput,
   ThemedTokenWithVariants,
-} from "shiki/core";
+} from 'shiki/core';
 
 import {
   registerCodeHighlighter,
   type HighlightedLine,
   type HighlightedToken,
-} from "./code-highlight-slot";
+} from './code-highlight-slot';
 
 export type { HighlightedLine, HighlightedToken };
 
@@ -38,48 +38,46 @@ export type { HighlightedLine, HighlightedToken };
 
 /** The languages CodeBlock highlights. Any other `language` shows plain text. */
 export const highlightLanguages = [
-  "bash",
-  "css",
-  "diff",
-  "html",
-  "javascript",
-  "json",
-  "jsx",
-  "markdown",
-  "python",
-  "sql",
-  "tsx",
-  "typescript",
-  "yaml",
+  'bash',
+  'css',
+  'diff',
+  'html',
+  'javascript',
+  'json',
+  'jsx',
+  'markdown',
+  'python',
+  'sql',
+  'tsx',
+  'typescript',
+  'yaml',
 ] as const;
 
 export type HighlightLanguage = (typeof highlightLanguages)[number];
 
 const languageAliases: Readonly<Record<string, HighlightLanguage>> = {
-  cjs: "javascript",
-  cts: "typescript",
-  js: "javascript",
-  javascriptreact: "jsx",
-  md: "markdown",
-  mjs: "javascript",
-  mts: "typescript",
-  py: "python",
-  sh: "bash",
-  shell: "bash",
-  shellscript: "bash",
-  ts: "typescript",
-  typescriptreact: "tsx",
-  yml: "yaml",
-  zsh: "bash",
+  cjs: 'javascript',
+  cts: 'typescript',
+  js: 'javascript',
+  javascriptreact: 'jsx',
+  md: 'markdown',
+  mjs: 'javascript',
+  mts: 'typescript',
+  py: 'python',
+  sh: 'bash',
+  shell: 'bash',
+  shellscript: 'bash',
+  ts: 'typescript',
+  typescriptreact: 'tsx',
+  yml: 'yaml',
+  zsh: 'bash',
 };
 
 /**
  * The language CodeBlock highlights for a fence or `language` name, or
  * `undefined` when it has none: the name or its alias, in any case.
  */
-export function resolveHighlightLanguage(
-  language: string,
-): HighlightLanguage | undefined {
+export function resolveHighlightLanguage(language: string): HighlightLanguage | undefined {
   const name = language.trim().toLowerCase();
   return (
     highlightLanguages.find((candidate) => candidate === name) ??
@@ -91,11 +89,11 @@ export function resolveHighlightLanguage(
 // which the kit repeats because a component cannot import from an app: the
 // light comment colour reaches 4.5:1 only as #59636e.
 const themes = {
-  dark: "github-dark-default",
-  light: "github-light-default",
+  dark: 'github-dark-default',
+  light: 'github-light-default',
 } as const;
 const colorReplacements = {
-  "github-light-default": { "#6e7781": "#59636e" },
+  'github-light-default': { '#6e7781': '#59636e' },
 };
 
 // Lines longer than this are not tokenized, so a minified or machine-written
@@ -103,19 +101,19 @@ const colorReplacements = {
 const tokenizeMaxLineLength = 2000;
 
 const languageLoaders: Record<HighlightLanguage, () => LanguageInput> = {
-  bash: () => import("shiki/langs/shellscript.mjs"),
-  css: () => import("shiki/langs/css.mjs"),
-  diff: () => import("shiki/langs/diff.mjs"),
-  html: () => import("shiki/langs/html.mjs"),
-  javascript: () => import("shiki/langs/javascript.mjs"),
-  json: () => import("shiki/langs/json.mjs"),
-  jsx: () => import("shiki/langs/jsx.mjs"),
-  markdown: () => import("shiki/langs/markdown.mjs"),
-  python: () => import("shiki/langs/python.mjs"),
-  sql: () => import("shiki/langs/sql.mjs"),
-  tsx: () => import("shiki/langs/tsx.mjs"),
-  typescript: () => import("shiki/langs/typescript.mjs"),
-  yaml: () => import("shiki/langs/yaml.mjs"),
+  bash: () => import('shiki/langs/shellscript.mjs'),
+  css: () => import('shiki/langs/css.mjs'),
+  diff: () => import('shiki/langs/diff.mjs'),
+  html: () => import('shiki/langs/html.mjs'),
+  javascript: () => import('shiki/langs/javascript.mjs'),
+  json: () => import('shiki/langs/json.mjs'),
+  jsx: () => import('shiki/langs/jsx.mjs'),
+  markdown: () => import('shiki/langs/markdown.mjs'),
+  python: () => import('shiki/langs/python.mjs'),
+  sql: () => import('shiki/langs/sql.mjs'),
+  tsx: () => import('shiki/langs/tsx.mjs'),
+  typescript: () => import('shiki/langs/typescript.mjs'),
+  yaml: () => import('shiki/langs/yaml.mjs'),
 };
 
 type Loaded = {
@@ -139,15 +137,15 @@ function subscribe(listener: () => void): () => void {
 
 async function createHighlighter(): Promise<Loaded> {
   const [core, engine] = await Promise.all([
-    import("shiki/core"),
-    import("shiki/engine/javascript"),
+    import('shiki/core'),
+    import('shiki/engine/javascript'),
   ]);
   const highlighter = await core.createHighlighterCore({
     engine: engine.createJavaScriptRegexEngine({ forgiving: true }),
     langs: [],
     themes: [
-      import("shiki/themes/github-light-default.mjs"),
-      import("shiki/themes/github-dark-default.mjs"),
+      import('shiki/themes/github-light-default.mjs'),
+      import('shiki/themes/github-dark-default.mjs'),
     ],
   });
   loadedHighlighter = {
@@ -165,9 +163,7 @@ async function createHighlighter(): Promise<Loaded> {
  * network, a blocked chunk) rejects and is forgotten, so the next call tries
  * again; the blocks that asked keep their plain text.
  */
-export function loadHighlightLanguage(
-  language: HighlightLanguage,
-): Promise<void> {
+export function loadHighlightLanguage(language: HighlightLanguage): Promise<void> {
   const known = pendingLanguages.get(language);
   if (known) return known;
   const load = (async () => {
@@ -197,7 +193,7 @@ const underlineFlag = 4;
 
 function toLine(
   tokens: readonly ThemedTokenWithVariants[],
-  foreground: Loaded["foreground"],
+  foreground: Loaded['foreground'],
 ): HighlightedLine {
   const line: HighlightedToken[] = [];
   for (const token of tokens) {
@@ -218,12 +214,8 @@ function toLine(
             light: lightColor ?? foreground.light,
           }),
       ...(fontStyle > 0 && fontStyle & boldFlag ? { bold: true as const } : {}),
-      ...(fontStyle > 0 && fontStyle & italicFlag
-        ? { italic: true as const }
-        : {}),
-      ...(fontStyle > 0 && fontStyle & underlineFlag
-        ? { underline: true as const }
-        : {}),
+      ...(fontStyle > 0 && fontStyle & italicFlag ? { italic: true as const } : {}),
+      ...(fontStyle > 0 && fontStyle & underlineFlag ? { underline: true as const } : {}),
     };
     // Neighbours with one look are one run, which keeps the markup small.
     const last = line[line.length - 1];
@@ -300,8 +292,8 @@ export function tokenizeLines(
   let progress: Progress =
     previous && code.startsWith(previous.text)
       ? previous
-      : { lines: [], state: undefined, text: "" };
-  const end = code.lastIndexOf("\n") + 1;
+      : { lines: [], state: undefined, text: '' };
+  const end = code.lastIndexOf('\n') + 1;
   if (end > progress.text.length) {
     const chunk = tokenizeChunk(
       loaded,
@@ -316,12 +308,7 @@ export function tokenizeLines(
     };
     remembered.set(language, progress);
   }
-  const tail = tokenizeChunk(
-    loaded,
-    language,
-    code.slice(end),
-    progress.state,
-  ).lines;
+  const tail = tokenizeChunk(loaded, language, code.slice(end), progress.state).lines;
   return [...progress.lines, tail[0] ?? []];
 }
 
@@ -338,7 +325,7 @@ export async function highlightCode(
   if (!resolved) return null;
   try {
     await loadHighlightLanguage(resolved);
-    return tokenizeLines(resolved, code.replace(/\r\n?/g, "\n"));
+    return tokenizeLines(resolved, code.replace(/\r\n?/g, '\n'));
   } catch {
     return null;
   }
@@ -356,10 +343,7 @@ const notReady = () => false;
  *
  * `code` has no carriage returns. The line count equals that of `code`.
  */
-export function useHighlightedCode(
-  code: string,
-  language?: string,
-): HighlightedLine[] | null {
+export function useHighlightedCode(code: string, language?: string): HighlightedLine[] | null {
   const resolved = language ? resolveHighlightLanguage(language) : undefined;
   const ready = useSyncExternalStore(
     subscribe,

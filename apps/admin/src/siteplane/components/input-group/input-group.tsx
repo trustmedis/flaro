@@ -1,29 +1,29 @@
-"use client";
+'use client';
 
-import { LabelableProvider } from "@base-ui/react/internals/labelable-provider";
-import { cva, type VariantProps } from "class-variance-authority";
-import * as React from "react";
+import { LabelableProvider } from '@base-ui/react/internals/labelable-provider';
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
 import {
   type SiteplaneControlSize,
   SiteplaneControlSizeScope,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
+} from '../../system/provider/siteplane-ui-provider';
 import {
   surfaceClassNames,
   type FormControlTextSize,
   type FormControlVariant,
-} from "../../system/styles/surface";
-import { cn } from "../../system/utils/cn";
-import { baseClass, slotClass } from "../../system/utils/slot-class";
-import { useFieldLabelPlacement } from "../field";
-import type { InputProps } from "../input";
-import { KitInput } from "../input/input-internal";
-import { type TextareaProps } from "../textarea";
-import { KitTextarea } from "../textarea/textarea-internal";
-import { FieldHelp, FieldStatus, hasFieldHelp } from "./field-status";
+} from '../../system/styles/surface';
+import { cn } from '../../system/utils/cn';
+import { baseClass, slotClass } from '../../system/utils/slot-class';
+import { useFieldLabelPlacement } from '../field';
+import type { InputProps } from '../input';
+import { KitInput } from '../input/input-internal';
+import { type TextareaProps } from '../textarea';
+import { KitTextarea } from '../textarea/textarea-internal';
+import { FieldHelp, FieldStatus, hasFieldHelp } from './field-status';
 
-import "./input-group.css";
+import './input-group.css';
 
 const inputGroupInteractiveSelector =
   "button, a, input, select, textarea, [contenteditable='true'], [role='button'], [role='combobox'], [role='listbox'], [role='spinbutton'], [data-slot='select-trigger']";
@@ -37,14 +37,14 @@ const inputGroupAddonVariants = cva(
   "flex h-auto select-none justify-center not-has-[button]:**:[svg:not([class*='opacity-'])]:opacity-80",
   {
     defaultVariants: {
-      align: "inline-start",
+      align: 'inline-start',
     },
     variants: {
       align: {
-        "block-end": "w-full justify-start",
-        "block-start": "w-full justify-start",
-        "inline-end": "",
-        "inline-start": "",
+        'block-end': 'w-full justify-start',
+        'block-start': 'w-full justify-start',
+        'inline-end': '',
+        'inline-start': '',
       },
     },
   },
@@ -57,11 +57,9 @@ const InputGroupInsetStartContext = React.createContext(false);
 const InputGroupInsetEndContext = React.createContext(false);
 
 /** The control size of the InputGroup, which the controls in it take. */
-const InputGroupSizeContext = React.createContext<
-  SiteplaneControlSize | undefined
->(undefined);
+const InputGroupSizeContext = React.createContext<SiteplaneControlSize | undefined>(undefined);
 
-const controlSizes: ReadonlySet<unknown> = new Set(["sm", "md", "lg", "xl"]);
+const controlSizes: ReadonlySet<unknown> = new Set(['sm', 'md', 'lg', 'xl']);
 
 /**
  * The size an InputGroupInput or InputGroupTextarea among the group's
@@ -69,16 +67,9 @@ const controlSizes: ReadonlySet<unknown> = new Set(["sm", "md", "lg", "xl"]);
  * own. Read from the children while rendering, so the server markup is
  * already right.
  */
-function controlSizeOf(
-  children: React.ReactNode,
-): SiteplaneControlSize | undefined {
+function controlSizeOf(children: React.ReactNode): SiteplaneControlSize | undefined {
   for (const child of React.Children.toArray(children)) {
-    if (
-      !React.isValidElement<{ children?: React.ReactNode; size?: unknown }>(
-        child,
-      )
-    )
-      continue;
+    if (!React.isValidElement<{ children?: React.ReactNode; size?: unknown }>(child)) continue;
     if (child.type === React.Fragment) {
       const size = controlSizeOf(child.props.children);
       if (size) return size;
@@ -109,11 +100,9 @@ function withFieldStatus(
     (child) =>
       React.isValidElement<{ align?: unknown }>(child) &&
       (child.type === InputGroupTooltip ||
-        (child.type === InputGroupAddon && child.props.align === "inline-end")),
+        (child.type === InputGroupAddon && child.props.align === 'inline-end')),
   );
-  return end < 0
-    ? [...items, status]
-    : [...items.slice(0, end), status, ...items.slice(end)];
+  return end < 0 ? [...items, status] : [...items.slice(0, end), status, ...items.slice(end)];
 }
 
 /**
@@ -124,17 +113,10 @@ function withFieldStatus(
  */
 function opensWithAddon(children: React.ReactNode): boolean {
   return React.Children.toArray(children).some((child) => {
-    if (
-      !React.isValidElement<{ align?: unknown; children?: React.ReactNode }>(
-        child,
-      )
-    )
-      return false;
-    if (child.type === React.Fragment)
-      return opensWithAddon(child.props.children);
+    if (!React.isValidElement<{ align?: unknown; children?: React.ReactNode }>(child)) return false;
+    if (child.type === React.Fragment) return opensWithAddon(child.props.children);
     return (
-      child.type === InputGroupAddon &&
-      (child.props.align ?? "inline-start") === "inline-start"
+      child.type === InputGroupAddon && (child.props.align ?? 'inline-start') === 'inline-start'
     );
   });
 }
@@ -162,9 +144,9 @@ export function InputGroup({
   size,
   textSize,
   tooltip,
-  variant = "default",
+  variant = 'default',
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   /**
    * Keeps the end of the input or textarea clear for an action placed over
    * it, such as a square Button 8 px inside the top-end corner of a textarea.
@@ -195,7 +177,7 @@ export function InputGroup({
   const controlSize = useResolvedControlSize<SiteplaneControlSize>(undefined);
   const resolvedSize = useResolvedControlSize(size ?? controlSizeOf(children));
   // A floating field shows its error in a bubble at the same end instead.
-  const floating = useFieldLabelPlacement() === "floating";
+  const floating = useFieldLabelPlacement() === 'floating';
   const alert = showInvalidIcon && !insetEnd && !floating;
   const status =
     alert || hasFieldHelp(tooltip) ? (
@@ -204,13 +186,13 @@ export function InputGroup({
   return (
     <div
       className={cn(
-        slotClass("input-group", props),
-        baseClass("input-group", props),
-        "sp-field-scale",
-        variant === "soft"
+        slotClass('input-group', props),
+        baseClass('input-group', props),
+        'sp-field-scale',
+        variant === 'soft'
           ? surfaceClassNames.formControlCompositeSoft
           : surfaceClassNames.formControlComposite,
-        "has-[textarea]:h-auto has-data-[align=block-end]:flex-col has-data-[align=block-start]:flex-col",
+        'has-[textarea]:h-auto has-data-[align=block-end]:flex-col has-data-[align=block-start]:flex-col',
         className,
       )}
       data-foundation="input-group"
@@ -236,18 +218,13 @@ export function InputGroup({
           ),
         );
         const control =
-          controls.find(
-            (candidate) =>
-              event.clientX <= candidate.getBoundingClientRect().right,
-          ) ?? controls.at(-1);
+          controls.find((candidate) => event.clientX <= candidate.getBoundingClientRect().right) ??
+          controls.at(-1);
         if (!control) return;
 
         event.preventDefault();
         control.focus();
-        if (
-          control instanceof HTMLInputElement &&
-          control.closest(".sp-input-segment")
-        ) {
+        if (control instanceof HTMLInputElement && control.closest('.sp-input-segment')) {
           control.select();
         }
       }}
@@ -287,31 +264,28 @@ export function InputGroup({
 export function InputGroupAddon({
   children,
   className,
-  align = "inline-start",
+  align = 'inline-start',
   divider,
-  padding = "default",
+  padding = 'default',
   ...props
-}: React.ComponentProps<"div"> &
+}: React.ComponentProps<'div'> &
   VariantProps<typeof inputGroupAddonVariants> & {
     divider?: boolean | undefined;
-    padding?: "default" | "compact" | "none";
+    padding?: 'default' | 'compact' | 'none';
   }): React.ReactElement {
   const groupSize = React.useContext(InputGroupSizeContext);
-  const inline = align === "inline-start" || align === "inline-end";
+  const inline = align === 'inline-start' || align === 'inline-end';
   // Only a segment stands apart from the value.
-  const showDivider = divider ?? (inline && padding === "none");
+  const showDivider = divider ?? (inline && padding === 'none');
   // A bare addon is a segment: its Select or Button is a control of its own,
   // named by its own label. It takes its own labelable scope, so the Field's
   // label, description and control id stay with the group's input; without it
   // the Select took the input's id and, through the Field's label, its name.
-  const segment =
-    padding === "none" ? (
-      <LabelableProvider>{children}</LabelableProvider>
-    ) : null;
+  const segment = padding === 'none' ? <LabelableProvider>{children}</LabelableProvider> : null;
   return (
     <div
       className={cn(
-        slotClass("input-group-addon", props),
+        slotClass('input-group-addon', props),
         inputGroupAddonVariants({ align }),
         className,
       )}
@@ -329,9 +303,7 @@ export function InputGroupAddon({
       ) : groupSize === undefined ? (
         segment
       ) : (
-        <SiteplaneControlSizeScope controlSize={groupSize}>
-          {segment}
-        </SiteplaneControlSizeScope>
+        <SiteplaneControlSizeScope controlSize={groupSize}>{segment}</SiteplaneControlSizeScope>
       )}
     </div>
   );
@@ -340,7 +312,7 @@ export function InputGroupAddon({
 export function InputGroupText({
   className,
   ...props
-}: React.ComponentProps<"span">): React.ReactElement {
+}: React.ComponentProps<'span'>): React.ReactElement {
   // The text sits on a 1em line, and the kit font draws descenders below it,
   // so a long text is clipped at the sides only. design-rework.css sizes its
   // icons beside a field control, 16 px, at their place (rulebook I3).
@@ -351,7 +323,7 @@ export function InputGroupText({
         // separator), and its class with it; sp-input-group-text marks the
         // text in every host.
         slotClass(undefined, props),
-        "sp-input-group-text flex items-center gap-2 overflow-x-clip whitespace-nowrap text-muted-foreground leading-none [&_svg]:pointer-events-none",
+        'sp-input-group-text flex items-center gap-2 overflow-x-clip whitespace-nowrap text-muted-foreground leading-none [&_svg]:pointer-events-none',
         className,
       )}
       {...props}
@@ -369,17 +341,17 @@ export function InputGroupText({
  * so the help text is passed in every state.
  */
 export function InputGroupTooltip({
-  "aria-label": ariaLabel,
+  'aria-label': ariaLabel,
   children,
   ...props
 }: Omit<
-  React.ComponentProps<"div">,
-  "aria-label" | "children" | "align" | "divider" | "padding"
+  React.ComponentProps<'div'>,
+  'aria-label' | 'children' | 'align' | 'divider' | 'padding'
 > & {
   /** The help text that the tooltip shows. */
   children: React.ReactNode;
   /** The name of the help button. */
-  "aria-label"?: string | undefined;
+  'aria-label'?: string | undefined;
 }): React.ReactElement {
   return (
     <InputGroupAddon align="inline-end" {...props}>
@@ -397,10 +369,7 @@ export function InputGroupInput({
   insetStart,
   size,
   ...props
-}: Omit<
-  InputProps,
-  "profile" | "showInvalidIcon" | "tooltip" | "unstyled"
->): React.ReactElement {
+}: Omit<InputProps, 'profile' | 'showInvalidIcon' | 'tooltip' | 'unstyled'>): React.ReactElement {
   // An addon before the input takes its start edge.
   const addonBefore = React.useContext(InputGroupInsetStartContext);
   const groupSize = React.useContext(InputGroupSizeContext);
@@ -424,11 +393,11 @@ export function InputGroupSegment({
   insetStart = false,
   onFocus,
   size,
-  width = "2-digit",
+  width = '2-digit',
   ...props
-}: Omit<InputProps, "profile" | "showInvalidIcon" | "tooltip" | "unstyled"> & {
+}: Omit<InputProps, 'profile' | 'showInvalidIcon' | 'tooltip' | 'unstyled'> & {
   insetStart?: boolean;
-  width?: "2-digit" | "4-digit" | "fill";
+  width?: '2-digit' | '4-digit' | 'fill';
 }): React.ReactElement {
   const groupSize = React.useContext(InputGroupSizeContext);
   const controlSize = size ?? groupSize;
@@ -437,7 +406,7 @@ export function InputGroupSegment({
   return (
     <KitInput
       {...props}
-      className={cn("sp-input-segment", className)}
+      className={cn('sp-input-segment', className)}
       data-segment-inset-start={insetStart || undefined}
       data-segment-width={width}
       onFocus={(event) => {
@@ -456,7 +425,7 @@ export function InputGroupTextarea({
   className,
   size,
   ...props
-}: Omit<TextareaProps, "profile" | "unstyled">): React.ReactElement {
+}: Omit<TextareaProps, 'profile' | 'unstyled'>): React.ReactElement {
   // A group with insetEnd keeps the end of the textarea clear.
   const insetEnd = React.useContext(InputGroupInsetEndContext);
   const groupSize = React.useContext(InputGroupSizeContext);

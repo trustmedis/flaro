@@ -9,9 +9,10 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@cloudflare/oxlint-config@0.2.0'
   - '@nkzw/oxlint-config@4.1.0'
-peerDependencyRules:
-  allowedVersions:
-    typescript: "7"
+overrides:
+  # typescript@7.0.2 is installed; packages declaring older peer ranges get
+  # them rewritten to "7" instead of warning (peerDependencyRules replacement).
+  "typescript:peer": "7"
 permissions:
   '@cloudflare/oxlint-config':
     skills: true

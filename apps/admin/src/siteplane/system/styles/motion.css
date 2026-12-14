@@ -25,20 +25,20 @@
 
 /* The side the panel stands on: Base UI writes data-side, React Aria
  * data-placement. */
-.sp-floating-panel:is([data-side="top"], [data-placement="top"]) {
+.sp-floating-panel:is([data-side='top'], [data-placement='top']) {
   --sp-floating-panel-y: var(--motion-floating-panel-offset);
 }
 
-.sp-floating-panel[data-side="left"],
-.sp-floating-panel[data-side="inline-start"],
-.sp-floating-panel[data-placement="left"] {
+.sp-floating-panel[data-side='left'],
+.sp-floating-panel[data-side='inline-start'],
+.sp-floating-panel[data-placement='left'] {
   --sp-floating-panel-x: var(--motion-floating-panel-offset);
   --sp-floating-panel-y: 0px;
 }
 
-.sp-floating-panel[data-side="right"],
-.sp-floating-panel[data-side="inline-end"],
-.sp-floating-panel[data-placement="right"] {
+.sp-floating-panel[data-side='right'],
+.sp-floating-panel[data-side='inline-end'],
+.sp-floating-panel[data-placement='right'] {
   --sp-floating-panel-x: calc(var(--motion-floating-panel-offset) * -1);
   --sp-floating-panel-y: 0px;
 }
@@ -46,23 +46,15 @@
 /* A right-to-left page: the dir attribute is named beside :dir(rtl), which a
  * build for older browsers turns into a list of right-to-left languages, as
  * Tailwind's rtl variant does. */
-.sp-floating-panel[data-side="inline-start"]:is(
-    :dir(rtl),
-    [dir="rtl"],
-    [dir="rtl"] *
-  ) {
+.sp-floating-panel[data-side='inline-start']:is(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
   --sp-floating-panel-x: calc(var(--motion-floating-panel-offset) * -1);
 }
 
-.sp-floating-panel[data-side="inline-end"]:is(
-    :dir(rtl),
-    [dir="rtl"],
-    [dir="rtl"] *
-  ) {
+.sp-floating-panel[data-side='inline-end']:is(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
   --sp-floating-panel-x: var(--motion-floating-panel-offset);
 }
 
-.sp-floating-panel[data-side="none"] {
+.sp-floating-panel[data-side='none'] {
   --sp-floating-panel-y: 0px;
 }
 
@@ -97,8 +89,8 @@
 }
 
 .sp-floating-panel[data-exiting] {
-  animation: sp-floating-panel-exit var(--motion-duration-floating-exit)
-    var(--motion-ease-floating) both;
+  animation: sp-floating-panel-exit var(--motion-duration-floating-exit) var(--motion-ease-floating)
+    both;
 }
 
 @keyframes sp-floating-panel-enter {
@@ -174,11 +166,10 @@
 .sp-floating-panel.sp-height-follow {
   transition-property: opacity, transform, height;
   transition-duration:
-    var(--motion-duration-floating-enter),
-    var(--motion-duration-floating-enter), var(--motion-duration-expand);
+    var(--motion-duration-floating-enter), var(--motion-duration-floating-enter),
+    var(--motion-duration-expand);
   transition-timing-function:
-    var(--motion-ease-floating), var(--motion-ease-floating),
-    var(--motion-ease-standard);
+    var(--motion-ease-floating), var(--motion-ease-floating), var(--motion-ease-standard);
 }
 
 .sp-floating-panel.sp-height-follow[data-ending-style] {
@@ -243,12 +234,11 @@
 }
 
 .sp-carousel-caption {
-  animation: sp-carousel-caption-in var(--motion-duration-slow)
-    var(--motion-ease-soft-in-out);
+  animation: sp-carousel-caption-in var(--motion-duration-slow) var(--motion-ease-soft-in-out);
 }
 
-html[data-motion-reduce="true"] .sp-carousel-caption,
-[data-sp-motion="reduced"] .sp-carousel-caption {
+html[data-motion-reduce='true'] .sp-carousel-caption,
+[data-sp-motion='reduced'] .sp-carousel-caption {
   animation: none;
 }
 
@@ -264,9 +254,8 @@ html[data-motion-reduce="true"] .sp-carousel-caption,
  * soft curve on the way up and the way down, from the icon's base, on its own
  * layer so the small move does not snap to whole pixels (Lukas, 12 October
  * 2026: smoother and subtler). */
-.sp-base-toggle[data-lift="on"] > svg:first-child {
-  animation: sp-toggle-lift var(--motion-duration-slow)
-    var(--motion-ease-soft-in-out);
+.sp-base-toggle[data-lift='on'] > svg:first-child {
+  animation: sp-toggle-lift var(--motion-duration-slow) var(--motion-ease-soft-in-out);
   transform-origin: 50% 100%;
   will-change: transform;
 }
@@ -277,15 +266,13 @@ html[data-motion-reduce="true"] .sp-carousel-caption,
   }
 }
 
-html[data-motion-reduce="true"]
-  .sp-base-toggle[data-lift="on"]
-  > svg:first-child,
-[data-sp-motion="reduced"] .sp-base-toggle[data-lift="on"] > svg:first-child {
+html[data-motion-reduce='true'] .sp-base-toggle[data-lift='on'] > svg:first-child,
+[data-sp-motion='reduced'] .sp-base-toggle[data-lift='on'] > svg:first-child {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-base-toggle[data-lift="on"] > svg:first-child {
+  .sp-base-toggle[data-lift='on'] > svg:first-child {
     animation: none;
   }
 }
@@ -366,17 +353,17 @@ html[data-motion-reduce="true"]
   transform: scale(var(--motion-check-pop-scale));
 }
 
-html[data-motion-reduce="true"] .sp-check-path-motion,
-html[data-motion-reduce="true"] .sp-checkbox-indeterminate,
-[data-sp-motion="reduced"] .sp-check-path-motion,
-[data-sp-motion="reduced"] .sp-checkbox-indeterminate {
+html[data-motion-reduce='true'] .sp-check-path-motion,
+html[data-motion-reduce='true'] .sp-checkbox-indeterminate,
+[data-sp-motion='reduced'] .sp-check-path-motion,
+[data-sp-motion='reduced'] .sp-checkbox-indeterminate {
   animation: none;
   stroke-dashoffset: 0;
   transition-duration: 1ms;
 }
 
-html[data-motion-reduce="true"] .sp-check-glyph-motion,
-[data-sp-motion="reduced"] .sp-check-glyph-motion {
+html[data-motion-reduce='true'] .sp-check-glyph-motion,
+[data-sp-motion='reduced'] .sp-check-glyph-motion {
   transform: none;
   transition-duration: 1ms;
 }
@@ -395,32 +382,30 @@ html[data-motion-reduce="true"] .sp-check-glyph-motion,
   }
 }
 
-html[data-motion-reduce="true"] .sp-floating-panel,
-:where([data-sp-motion="reduced"]) .sp-floating-panel {
+html[data-motion-reduce='true'] .sp-floating-panel,
+:where([data-sp-motion='reduced']) .sp-floating-panel {
   transition-duration: 1ms;
 }
 
-html[data-motion-reduce="true"]
-  .sp-floating-panel:is([data-entering], [data-exiting]),
-[data-sp-motion="reduced"]
-  .sp-floating-panel:is([data-entering], [data-exiting]) {
+html[data-motion-reduce='true'] .sp-floating-panel:is([data-entering], [data-exiting]),
+[data-sp-motion='reduced'] .sp-floating-panel:is([data-entering], [data-exiting]) {
   animation-duration: 1ms;
 }
 
-html[data-motion-reduce="true"] .sp-icon-pop,
-:where([data-sp-motion="reduced"]) .sp-icon-pop {
+html[data-motion-reduce='true'] .sp-icon-pop,
+:where([data-sp-motion='reduced']) .sp-icon-pop {
   animation-duration: 1ms;
 }
 
-html[data-motion-reduce="true"] .sp-floating-panel[data-starting-style],
-html[data-motion-reduce="true"] .sp-floating-panel[data-ending-style],
-:where([data-sp-motion="reduced"]) .sp-floating-panel[data-starting-style],
-:where([data-sp-motion="reduced"]) .sp-floating-panel[data-ending-style] {
+html[data-motion-reduce='true'] .sp-floating-panel[data-starting-style],
+html[data-motion-reduce='true'] .sp-floating-panel[data-ending-style],
+:where([data-sp-motion='reduced']) .sp-floating-panel[data-starting-style],
+:where([data-sp-motion='reduced']) .sp-floating-panel[data-ending-style] {
   transform: none;
 }
 
-html[data-motion-reduce="true"] .sp-skeleton-motion,
-:where([data-sp-motion="reduced"]) .sp-skeleton-motion {
+html[data-motion-reduce='true'] .sp-skeleton-motion,
+:where([data-sp-motion='reduced']) .sp-skeleton-motion {
   animation: none;
 }
 
@@ -441,11 +426,10 @@ html[data-motion-reduce="true"] .sp-skeleton-motion,
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: sp-shimmer calc(var(--motion-duration-loop) * 2)
-    var(--motion-ease-linear) infinite;
+  animation: sp-shimmer calc(var(--motion-duration-loop) * 2) var(--motion-ease-linear) infinite;
 }
 
-.sp-shimmer:is(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+.sp-shimmer:is(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
   animation-direction: reverse;
 }
 
@@ -457,8 +441,8 @@ html[data-motion-reduce="true"] .sp-skeleton-motion,
 
 /* The shimmer is a loop, so it stops in its own rule (M5): the text stands
  * still at its full colour. */
-html[data-motion-reduce="true"] .sp-shimmer,
-:where([data-sp-motion="reduced"]) .sp-shimmer {
+html[data-motion-reduce='true'] .sp-shimmer,
+:where([data-sp-motion='reduced']) .sp-shimmer {
   animation: none;
   background-image: none;
   -webkit-text-fill-color: currentColor;

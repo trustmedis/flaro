@@ -1,1 +1,1 @@
-export * from "./detail-drawer";
+export * from './detail-drawer';

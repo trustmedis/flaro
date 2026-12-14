@@ -1,6 +1,6 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { Input, type InputProps } from "./input";
+import { Input, type InputProps } from './input';
 
 /*
  * Kit-internal Input. Not public API: the input index does not export this
@@ -8,9 +8,8 @@ import { Input, type InputProps } from "./input";
  * Combobox, Autocomplete, InputGroup and Sidebar render their input with these
  * composition profiles.
  */
-export type InputProfile =
-  "command" | "combobox" | "default" | "input-group" | "sidebar";
-export type InputProfileMode = "default" | "embedded";
+export type InputProfile = 'command' | 'combobox' | 'default' | 'input-group' | 'sidebar';
+export type InputProfileMode = 'default' | 'embedded';
 
 export type KitInputProps = InputProps & {
   profile?: InputProfile;

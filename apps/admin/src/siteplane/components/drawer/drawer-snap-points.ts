@@ -1,4 +1,4 @@
-export const FIT_SNAP_POINT = "fit";
+export const FIT_SNAP_POINT = 'fit';
 
 /**
  * How far a press on the grab bar may move and still count as a tap rather
@@ -18,17 +18,16 @@ export function resolveSnapPointHeight(
   viewportHeight: number,
   rootFontSize: number,
 ): number | null {
-  if (typeof point === "number") {
+  if (typeof point === 'number') {
     if (!Number.isFinite(point)) return null;
-    if (point <= 1)
-      return Math.min(Math.max(point, 0), 1) * Math.max(viewportHeight, 0);
+    if (point <= 1) return Math.min(Math.max(point, 0), 1) * Math.max(viewportHeight, 0);
     return point;
   }
   const value = point.trim();
   const amount = Number.parseFloat(value);
   if (!Number.isFinite(amount)) return null;
-  if (value.endsWith("px")) return amount;
-  if (value.endsWith("rem")) return amount * rootFontSize;
+  if (value.endsWith('px')) return amount;
+  if (value.endsWith('rem')) return amount * rootFontSize;
   return null;
 }
 
@@ -61,13 +60,13 @@ export function fitSnapPointHeight({
 export function nextSnapPointIndex(
   index: number,
   count: number,
-  move: "toggle" | "up" | "down",
+  move: 'toggle' | 'up' | 'down',
 ): number {
   if (count <= 0) return -1;
   const last = count - 1;
   const current = index >= 0 && index <= last ? index : 0;
-  if (move === "up") return Math.min(current + 1, last);
-  if (move === "down") return Math.max(current - 1, 0);
+  if (move === 'up') return Math.min(current + 1, last);
+  if (move === 'down') return Math.max(current - 1, 0);
   if (last === 0) return 0;
   return current < last ? current + 1 : current - 1;
 }

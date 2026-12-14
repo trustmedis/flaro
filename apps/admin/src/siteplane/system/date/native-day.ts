@@ -5,11 +5,7 @@
  * 1999, so a year typed digit by digit into a controlled field jumped (0020
  * became 1920); `setFullYear` keeps every year as it is.
  */
-export function toNativeDay(value: {
-  day: number;
-  month: number;
-  year: number;
-}): Date {
+export function toNativeDay(value: { day: number; month: number; year: number }): Date {
   const date = new Date(2000, 0, 1);
   date.setFullYear(value.year, value.month - 1, value.day);
   return date;

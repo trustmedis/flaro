@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
 import {
   readReducedMotion,
   useReducedMotionPreference,
-} from "../../system/motion/use-reduced-motion-preference";
+} from '../../system/motion/use-reduced-motion-preference';
 import {
   ghostHolder,
   heightClipPath,
@@ -17,7 +17,7 @@ import {
   planStack,
   playFromSecondFrame,
   type StackBlock,
-} from "./motion-presence";
+} from './motion-presence';
 
 /**
  * How a container follows the height of what it holds when content comes and
@@ -61,14 +61,14 @@ export type FollowOptions = {
 export type HeightFollow = { stop: () => void };
 
 /** The class of the follow rule (motion.css), while a container follows. */
-export const heightFollowClassName = "sp-height-follow";
+export const heightFollowClassName = 'sp-height-follow';
 
 /**
  * The class of a container whose content swaps, such as a MotionSwap or an
  * Editable: its height follows over the whole swap, the base duration
  * (motion.css), where other follows take the expand duration (rulebook M8).
  */
-export const swapContainerClassName = "sp-swap-container";
+export const swapContainerClassName = 'sp-swap-container';
 
 /** A follow that runs, with the height it heads for. */
 type Running = HeightFollow & { target: () => number };
@@ -96,11 +96,8 @@ function longestDuration(value: string): number {
   return Math.max(
     0,
     ...value
-      .split(",")
-      .map(
-        (part) =>
-          Number.parseFloat(part) * (part.trim().endsWith("ms") ? 1 : 1000),
-      )
+      .split(',')
+      .map((part) => Number.parseFloat(part) * (part.trim().endsWith('ms') ? 1 : 1000))
       .filter(Number.isFinite),
   );
 }
@@ -130,7 +127,7 @@ export function followHeight(
   { clip = true, enter, hold }: FollowOptions = {},
 ): HeightFollow {
   follows.get(container)?.stop();
-  if (from === null || typeof requestAnimationFrame === "undefined") {
+  if (from === null || typeof requestAnimationFrame === 'undefined') {
     return nothing;
   }
   const overflow = getComputedStyle(container);
@@ -138,7 +135,7 @@ export function followHeight(
   // A container that hides its overflow clips it on both axes while it
   // follows: clipping one axis alone computes back to hidden, which a script
   // can still scroll, as a list scrolls its highlighted option into view.
-  const clipAcross = clip && overflow.overflowX === "hidden";
+  const clipAcross = clip && overflow.overflowX === 'hidden';
 
   // The element that keeps its size has the one of the new content, laid out
   // before the container is held.
@@ -150,7 +147,7 @@ export function followHeight(
       }
     : undefined;
   if (hold && held) {
-    hold.style.flex = "none";
+    hold.style.flex = 'none';
     hold.style.height = `${held.size}px`;
   }
 
@@ -158,11 +155,8 @@ export function followHeight(
   // keeps what the container holds around the entering element (a tab list,
   // padding), so that the container's height can be told from the entering
   // element's size later on.
-  let target =
-    container.getBoundingClientRect().height + innerGrowth(container);
-  const around = enter
-    ? target - enter.getBoundingClientRect().height - innerGrowth(enter)
-    : 0;
+  let target = container.getBoundingClientRect().height + innerGrowth(container);
+  const around = enter ? target - enter.getBoundingClientRect().height - innerGrowth(enter) : 0;
 
   const kept = {
     clipPath: container.style.clipPath,
@@ -179,9 +173,7 @@ export function followHeight(
   let timer: ReturnType<typeof setTimeout> | undefined;
   // An entering element is watched; see `measured` below.
   const observer =
-    enter && typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(measured)
-      : undefined;
+    enter && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measured) : undefined;
 
   // The container shows the height it had. What is taller is clipped at its
   // bottom edge only, so rings and focus rings that the content draws outside
@@ -194,12 +186,12 @@ export function followHeight(
     pinnedAt = height;
     container.classList.add(heightFollowClassName);
     if (clipAcross) {
-      container.style.overflowX = "clip";
-      container.style.overflowY = "clip";
+      container.style.overflowX = 'clip';
+      container.style.overflowY = 'clip';
     } else if (clip) {
       container.style.clipPath = heightClipPath;
     }
-    container.style.flexShrink = "0";
+    container.style.flexShrink = '0';
     container.style.height = `${height}px`;
   };
   const release = () => {
@@ -217,7 +209,7 @@ export function followHeight(
     cancelHead?.();
     clearTimeout(timer);
     observer?.disconnect();
-    container.removeEventListener("transitionend", arrived);
+    container.removeEventListener('transitionend', arrived);
     release();
     if (hold && held) {
       hold.style.flex = held.flex;
@@ -227,10 +219,7 @@ export function followHeight(
   };
   // The height has arrived when its transition ends.
   function arrived(event: Event) {
-    if (
-      event.target === container &&
-      (event as TransitionEvent).propertyName === "height"
-    )
+    if (event.target === container && (event as TransitionEvent).propertyName === 'height')
       finish();
   }
   const follow: Running = { stop: finish, target: () => target };
@@ -240,14 +229,12 @@ export function followHeight(
   // How long a move takes: the follow rule's duration, or what the app's own
   // transition on the container says. Nothing is held longer than that after
   // the last change, also when no transition runs to say it has ended.
-  const duration = longestDuration(
-    getComputedStyle(container).transitionDuration,
-  );
+  const duration = longestDuration(getComputedStyle(container).transitionDuration);
   const settleBy = () => {
     clearTimeout(timer);
     timer = setTimeout(finish, duration + 100);
   };
-  container.addEventListener("transitionend", arrived);
+  container.addEventListener('transitionend', arrived);
   settleBy();
 
   // The new height, which the rule animates from the one held. When nothing
@@ -282,8 +269,7 @@ export function followHeight(
     // Held, the container shows its pin or the transition's frame; handed back,
     // it showed the height it settled at until this layout grew or shrank it.
     const shown = pinned ? container.getBoundingClientRect().height : target;
-    const natural =
-      enter.getBoundingClientRect().height + innerGrowth(enter) + around;
+    const natural = enter.getBoundingClientRect().height + innerGrowth(enter) + around;
     // An entering element that fills all the room the container gives it may
     // be stretched to it (a Tabs panel grows into its root): its size says
     // nothing about its content until it no longer fits.
@@ -346,12 +332,10 @@ export function useHeightFollower(
   // follow from.
   React.useEffect(() => {
     const element = ref.current;
-    if (!enabled || !element || typeof ResizeObserver === "undefined") return;
+    if (!enabled || !element || typeof ResizeObserver === 'undefined') return;
     const measure = () => {
       height.current =
-        element.getClientRects().length > 0
-          ? element.getBoundingClientRect().height
-          : null;
+        element.getClientRects().length > 0 ? element.getBoundingClientRect().height : null;
     };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -389,17 +373,14 @@ export function panePin(place: PanePlace): React.CSSProperties {
     height: place.height,
     left: place.left,
     margin: 0,
-    position: "absolute",
+    position: 'absolute',
     top: place.top,
     width: place.width,
   };
 }
 
 /** The containers panes are pinned in: how many, and the position they had. */
-const placeHolders = new WeakMap<
-  HTMLElement,
-  { panes: number; position: string }
->();
+const placeHolders = new WeakMap<HTMLElement, { panes: number; position: string }>();
 
 /**
  * Makes the container the box a leaving pane is pinned against (`panePin`): a
@@ -417,8 +398,8 @@ export function holdPanePlace(container: HTMLElement): () => void {
       panes: 1,
       position: container.style.position,
     });
-    if (getComputedStyle(container).position === "static") {
-      container.style.position = "relative";
+    if (getComputedStyle(container).position === 'static') {
+      container.style.position = 'relative';
     }
   }
   let released = false;
@@ -442,11 +423,7 @@ export function placeOf(pane: HTMLElement, container: HTMLElement): PanePlace {
   const containerBox = container.getBoundingClientRect();
   return {
     height: box.height,
-    left:
-      box.left -
-      containerBox.left -
-      container.clientLeft +
-      container.scrollLeft,
+    left: box.left - containerBox.left - container.clientLeft + container.scrollLeft,
     top: box.top - containerBox.top - container.clientTop + container.scrollTop,
     width: box.width,
   };
@@ -511,7 +488,7 @@ export function useLeavingPane(
   React.useLayoutEffect(() => {
     const pane = ref.current;
     const element = pane?.parentElement;
-    if (!open || !pane || !element || typeof ResizeObserver === "undefined") {
+    if (!open || !pane || !element || typeof ResizeObserver === 'undefined') {
       return;
     }
     place.current = placeOf(pane, element);
@@ -524,7 +501,7 @@ export function useLeavingPane(
   }, [open, ref]);
 
   if (!leaving) return undefined;
-  if (reduced) return { display: "none" };
+  if (reduced) return { display: 'none' };
   return place.current ? panePin(place.current) : undefined;
 }
 
@@ -632,11 +609,7 @@ const holderPlaces = new WeakMap<HTMLElement, () => void>();
  * absolute child sits, in the popup's content, so a picture placed there
  * stands where the element was seen.
  */
-function placeIn(
-  element: Element,
-  frame: HTMLElement,
-  frameBox: DOMRect,
-): Place {
+function placeIn(element: Element, frame: HTMLElement, frameBox: DOMRect): Place {
   const box = element.getBoundingClientRect();
   return {
     height: box.height,
@@ -654,7 +627,7 @@ export function hiddenBelow(clipPath: string): number {
     .split(/\s+round\s+/)[0]!
     .trim()
     .split(/\s+/);
-  return Number.parseFloat(sides[2] ?? sides[0] ?? "") || 0;
+  return Number.parseFloat(sides[2] ?? sides[0] ?? '') || 0;
 }
 
 /**
@@ -671,7 +644,7 @@ function stackParts(
   const parts: Array<{ element: HTMLElement; inList: boolean }> = [];
   const rows = (parent: Element) => {
     for (const child of parent.children) {
-      if (child.getAttribute("role") === "group") rows(child);
+      if (child.getAttribute('role') === 'group') rows(child);
       else parts.push({ element: child as HTMLElement, inList: true });
     }
   };
@@ -693,7 +666,7 @@ function stackParts(
 function listIn(area: HTMLElement): HTMLElement | null {
   return (
     area.querySelector<HTMLElement>('[role="listbox"], [role="grid"]') ??
-    (area.hasAttribute("data-popup-list") ? area : null)
+    (area.hasAttribute('data-popup-list') ? area : null)
   );
 }
 
@@ -703,11 +676,8 @@ function listIn(area: HTMLElement): HTMLElement | null {
  */
 function opensOrCloses(frame: HTMLElement): boolean {
   return (
-    Boolean(
-      frame.closest(
-        "[data-starting-style], [data-ending-style], [data-closed]",
-      ),
-    ) || frame.getClientRects().length === 0
+    Boolean(frame.closest('[data-starting-style], [data-ending-style], [data-closed]')) ||
+    frame.getClientRects().length === 0
   );
 }
 
@@ -719,38 +689,33 @@ function opensOrCloses(frame: HTMLElement): boolean {
 function snapshotPopupList(area: HTMLElement | null): PopupListSnapshot | null {
   const frame = area?.parentElement;
   const list = area && listIn(area);
-  if (!area || !frame || !list || typeof frame.animate !== "function")
-    return null;
+  if (!area || !frame || !list || typeof frame.animate !== 'function') return null;
   if (opensOrCloses(frame) || readReducedMotion(frame)) return null;
   const frameBox = frame.getBoundingClientRect();
-  const blocks = stackParts(frame, area, list).map(
-    ({ element, inList }): SeenBlock => {
-      const moving = (blockMotion.get(element) ?? []).some(
-        (animation) => animation.playState !== "finished",
-      );
-      // A row that still opens shows part of its height, as faded as it is; a
-      // row whose picture glides for it is seen where its picture is.
-      const standIn = moving ? standIns.get(element) : undefined;
-      const seenAs = standIn?.isConnected ? standIn : element;
-      const place = placeIn(seenAs, frame, frameBox);
-      const style = moving ? getComputedStyle(seenAs) : undefined;
-      return {
-        element,
-        inList,
-        moving,
-        opacity: style ? Number(style.opacity) : 1,
-        // A status's text is gone after the commit; its picture is taken now.
-        picture:
-          element.getAttribute("role") === "status" && place.height > 0
-            ? (element.cloneNode(true) as HTMLElement)
-            : undefined,
-        place,
-        shown: style
-          ? Math.max(0, place.height - hiddenBelow(style.clipPath))
-          : place.height,
-      };
-    },
-  );
+  const blocks = stackParts(frame, area, list).map(({ element, inList }): SeenBlock => {
+    const moving = (blockMotion.get(element) ?? []).some(
+      (animation) => animation.playState !== 'finished',
+    );
+    // A row that still opens shows part of its height, as faded as it is; a
+    // row whose picture glides for it is seen where its picture is.
+    const standIn = moving ? standIns.get(element) : undefined;
+    const seenAs = standIn?.isConnected ? standIn : element;
+    const place = placeIn(seenAs, frame, frameBox);
+    const style = moving ? getComputedStyle(seenAs) : undefined;
+    return {
+      element,
+      inList,
+      moving,
+      opacity: style ? Number(style.opacity) : 1,
+      // A status's text is gone after the commit; its picture is taken now.
+      picture:
+        element.getAttribute('role') === 'status' && place.height > 0
+          ? (element.cloneNode(true) as HTMLElement)
+          : undefined,
+      place,
+      shown: style ? Math.max(0, place.height - hiddenBelow(style.clipPath)) : place.height,
+    };
+  });
   const ghosts = [...(popupGhosts.get(frame) ?? [])].map((ghost) => {
     const style = getComputedStyle(ghost.element);
     const place = placeIn(ghost.element, frame, frameBox);
@@ -807,8 +772,7 @@ function playPopupList(before: PopupListSnapshot) {
   // so the popup held at its old height does not make it scroll on the way; a
   // list that shrinks fills the popup on the way, so what glides up into its
   // place shows inside it.
-  const grows =
-    area.getBoundingClientRect().height > before.areaPlace.height + 0.5;
+  const grows = area.getBoundingClientRect().height > before.areaPlace.height + 0.5;
   followHeight(frame, before.frameHeight, { hold: grows ? area : null });
   const frameBox = frame.getBoundingClientRect();
   const now = new Map(
@@ -821,7 +785,7 @@ function playPopupList(before: PopupListSnapshot) {
   // A row or a status's text that comes back while its picture still closes
   // takes the picture's place and opens on from what it shows, so a change of
   // course never opens a second copy beside the first.
-  const live = new Map<unknown, PopupListSnapshot["ghosts"][number]>();
+  const live = new Map<unknown, PopupListSnapshot['ghosts'][number]>();
   for (const entry of before.ghosts)
     if (!live.has(entry.ghost.match)) live.set(entry.ghost.match, entry);
   const seenBlocks = new Map(before.blocks.map((seen) => [seen.element, seen]));
@@ -830,7 +794,7 @@ function playPopupList(before: PopupListSnapshot) {
   for (const [element, { inList, place }] of now) {
     const seen = seenBlocks.get(element);
     const match =
-      element.getAttribute("role") === "status"
+      element.getAttribute('role') === 'status'
         ? seen && seen.shown < 0.5 && place.height > 0.5
           ? element
           : undefined
@@ -853,9 +817,9 @@ function playPopupList(before: PopupListSnapshot) {
 
   // Every block has a key: a row, a picture that closes, or a status's text.
   type Item =
-    | { kind: "row"; element: HTMLElement; seen: SeenBlock | undefined }
-    | { kind: "left"; seen: SeenBlock; source: HTMLElement }
-    | { ghost: Ghost; kind: "ghost"; opacity: number };
+    | { kind: 'row'; element: HTMLElement; seen: SeenBlock | undefined }
+    | { kind: 'left'; seen: SeenBlock; source: HTMLElement }
+    | { ghost: Ghost; kind: 'ghost'; opacity: number };
   const items = new Map<number, Item>();
   const keyOf = (item: Item) => {
     items.set(items.size, item);
@@ -866,12 +830,11 @@ function playPopupList(before: PopupListSnapshot) {
   for (const seen of [...before.blocks, ...back]) {
     const stays = now.get(seen.element);
     // A status whose text is gone leaves as the picture taken before.
-    const textLeft =
-      stays && seen.picture && seen.shown > 0.5 && stays.place.height < 0.5;
+    const textLeft = stays && seen.picture && seen.shown > 0.5 && stays.place.height < 0.5;
     const key = keyOf(
       stays
-        ? { element: seen.element, kind: "row", seen }
-        : { kind: "left", seen, source: seen.element },
+        ? { element: seen.element, kind: 'row', seen }
+        : { kind: 'left', seen, source: seen.element },
     );
     if (stays) keys.set(seen.element, key);
     old.push({
@@ -882,19 +845,18 @@ function playPopupList(before: PopupListSnapshot) {
     if (textLeft)
       old.push({
         height: seen.shown,
-        key: keyOf({ kind: "left", seen, source: seen.picture! }),
+        key: keyOf({ kind: 'left', seen, source: seen.picture! }),
         top: seen.place.top,
       });
   }
   for (const { ghost, opacity, shown, top } of before.ghosts) {
     // A picture that has closed or been taken over is gone; the others close
     // on from here.
-    if (taken.has(ghost) || shown < 0.5 || opacity < 0.01)
-      removeGhost(frame, ghost);
+    if (taken.has(ghost) || shown < 0.5 || opacity < 0.01) removeGhost(frame, ghost);
     else
       old.push({
         height: shown,
-        key: keyOf({ ghost, kind: "ghost", opacity }),
+        key: keyOf({ ghost, kind: 'ghost', opacity }),
         top,
       });
   }
@@ -902,8 +864,7 @@ function playPopupList(before: PopupListSnapshot) {
   const next = [...now]
     .map(([element, { place }]) => ({
       height: place.height,
-      key:
-        keys.get(element) ?? keyOf({ element, kind: "row", seen: undefined }),
+      key: keys.get(element) ?? keyOf({ element, kind: 'row', seen: undefined }),
       top: place.top,
     }))
     .sort((a, b) => a.top - b.top);
@@ -912,32 +873,21 @@ function playPopupList(before: PopupListSnapshot) {
   const areaNow = placeIn(area, frame, frameBox);
   const listBox: Place = {
     height:
-      Math.max(
-        before.areaPlace.top + before.areaPlace.height,
-        areaNow.top + areaNow.height,
-      ) - Math.min(before.areaPlace.top, areaNow.top),
+      Math.max(before.areaPlace.top + before.areaPlace.height, areaNow.top + areaNow.height) -
+      Math.min(before.areaPlace.top, areaNow.top),
     left: areaNow.left,
     top: Math.min(before.areaPlace.top, areaNow.top),
     width: areaNow.width,
   };
   const shows = (inList: boolean, top: number, height: number) =>
-    !inList ||
-    (top + height >= listBox.top && top <= listBox.top + listBox.height);
+    !inList || (top + height >= listBox.top && top <= listBox.top + listBox.height);
   // How far down the list's scroll area shows or scrolls on the way: a row
   // moved past both would make it scroll further.
   const listNow = placeIn(list, frame, frameBox);
-  const edge = Math.max(
-    areaNow.top + areaNow.height,
-    listNow.top + listNow.height,
-  );
+  const edge = Math.max(areaNow.top + areaNow.height, listNow.top + listNow.height);
 
-  const timing = keyframeTiming(
-    frame,
-    "--motion-duration-expand",
-    "--motion-ease-standard",
-  );
-  const inset = (hidden: number) =>
-    `inset(0px 0px ${Math.max(0, hidden)}px 0px)`;
+  const timing = keyframeTiming(frame, '--motion-duration-expand', '--motion-ease-standard');
+  const inset = (hidden: number) => `inset(0px 0px ${Math.max(0, hidden)}px 0px)`;
   const holders = new Map<boolean, { element: HTMLElement; place: Place }>();
   const holderFor = (inList: boolean) => {
     const held = holders.get(inList);
@@ -968,11 +918,8 @@ function playPopupList(before: PopupListSnapshot) {
     });
     // A picture is no option and no live region, also for what looks for
     // either by its role.
-    for (const part of [
-      picture,
-      ...picture.querySelectorAll("[role], [tabindex], [aria-live]"),
-    ])
-      for (const name of ["role", "tabindex", "aria-live", "aria-atomic"])
+    for (const part of [picture, ...picture.querySelectorAll('[role], [tabindex], [aria-live]')])
+      for (const name of ['role', 'tabindex', 'aria-live', 'aria-atomic'])
         part.removeAttribute(name);
     holder.element.append(picture);
     return picture;
@@ -980,7 +927,7 @@ function playPopupList(before: PopupListSnapshot) {
 
   for (const move of planStack(old, next)) {
     const item = items.get(move.key as number)!;
-    if (item.kind === "row") {
+    if (item.kind === 'row') {
       const { element, seen } = item;
       const { inList, place } = now.get(element)!;
       if (
@@ -994,8 +941,7 @@ function playPopupList(before: PopupListSnapshot) {
       // A row that opens shows from its top down and fades in; one that was
       // opening goes on from what it showed.
       const opens = move.from.height < place.height - 0.5;
-      const rest =
-        opens || seen?.moving ? Number(getComputedStyle(element).opacity) : 1;
+      const rest = opens || seen?.moving ? Number(getComputedStyle(element).opacity) : 1;
       const from = !seen || move.from.height < 0.5 ? 0 : seen.opacity;
       const fades = opens || Math.abs(from - rest) > 0.01;
       const shown = {
@@ -1009,15 +955,11 @@ function playPopupList(before: PopupListSnapshot) {
           picture,
           [
             { ...shown, translate: `${x}px ${y}px` },
-            { clipPath: inset(0), opacity: rest, translate: "0px 0px" },
+            { clipPath: inset(0), opacity: rest, translate: '0px 0px' },
           ],
-          { ...timing, fill: "forwards" },
+          { ...timing, fill: 'forwards' },
         );
-        const wait = playFromSecondFrame(
-          element,
-          [{ opacity: 0 }, { opacity: 0 }],
-          timing,
-        );
+        const wait = playFromSecondFrame(element, [{ opacity: 0 }, { opacity: 0 }], timing);
         wait.onfinish = () => {
           if (standIns.get(element) !== picture) return;
           standIns.delete(element);
@@ -1030,19 +972,14 @@ function playPopupList(before: PopupListSnapshot) {
       const animations: Animation[] = [];
       if (glides)
         animations.push(
-          playFromSecondFrame(
-            element,
-            [{ translate: `${x}px ${y}px` }, { translate: "0px 0px" }],
-            { ...timing, composite: "add" },
-          ),
+          playFromSecondFrame(element, [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], {
+            ...timing,
+            composite: 'add',
+          }),
         );
       if (fades)
         animations.push(
-          playFromSecondFrame(
-            element,
-            [shown, { clipPath: inset(0), opacity: rest }],
-            timing,
-          ),
+          playFromSecondFrame(element, [shown, { clipPath: inset(0), opacity: rest }], timing),
         );
       if (animations.length > 0) blockMotion.set(element, animations);
       continue;
@@ -1050,7 +987,7 @@ function playPopupList(before: PopupListSnapshot) {
 
     let ghost: Ghost;
     let opacity: number;
-    if (item.kind === "ghost") {
+    if (item.kind === 'ghost') {
       ({ ghost, opacity } = item);
     } else {
       const { seen, source } = item;
@@ -1085,7 +1022,7 @@ function playPopupList(before: PopupListSnapshot) {
           translate: `0px ${move.to.top - ghost.place.top}px`,
         },
       ],
-      { ...timing, fill: "forwards" },
+      { ...timing, fill: 'forwards' },
     );
     ghost.animation = animation;
     const gone = () => {
@@ -1102,8 +1039,7 @@ function playPopupList(before: PopupListSnapshot) {
   inSecondFrame(() => {
     if (!opensOrCloses(frame)) return;
     for (const element of now.keys()) stopBlock(element);
-    for (const ghost of [...(popupGhosts.get(frame) ?? [])])
-      removeGhost(frame, ghost);
+    for (const ghost of [...(popupGhosts.get(frame) ?? [])]) removeGhost(frame, ghost);
     follows.get(frame)?.stop();
   });
 }
@@ -1125,8 +1061,7 @@ export class PopupListMotion extends React.Component<PopupListMotionProps> {
   override getSnapshotBeforeUpdate(
     previous: Readonly<PopupListMotionProps>,
   ): PopupListSnapshot | null {
-    if (this.props.reduced || sameValues(previous.change, this.props.change))
-      return null;
+    if (this.props.reduced || sameValues(previous.change, this.props.change)) return null;
     return snapshotPopupList(this.props.scrollArea());
   }
 

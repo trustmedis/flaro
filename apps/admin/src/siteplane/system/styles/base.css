@@ -1,15 +1,15 @@
 @layer theme, base, components, siteplane, utilities;
-@import "tailwindcss";
+@import 'tailwindcss';
 @source "../..";
 /* Tests render no page: the strings they assert on make no utilities. */
 @source not "../../**/*.test.ts";
 @source not "../../**/*.test.tsx";
-@import "./generated/tokens.css" layer(siteplane);
-@import "./generated/tailwind.css";
-@import "./defaults.css" layer(base);
-@import "./recipes.css" layer(components);
-@import "./motion.css" layer(components);
-@import "./design-rework.css" layer(siteplane);
+@import './generated/tokens.css' layer(siteplane);
+@import './generated/tailwind.css';
+@import './defaults.css' layer(base);
+@import './recipes.css' layer(components);
+@import './motion.css' layer(components);
+@import './design-rework.css' layer(siteplane);
 
 @theme inline {
   --color-state-hover: var(--state-hover);

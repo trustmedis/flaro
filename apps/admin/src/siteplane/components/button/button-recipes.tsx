@@ -1,22 +1,17 @@
-"use client";
+'use client';
 
-import {
-  useState,
-  type MouseEventHandler,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { Badge } from "../badge";
-import { Button, type ButtonStandardProps } from "./button";
-import { CloseGlyph, KitButton } from "./button-internal";
+import { useState, type MouseEventHandler, type ReactElement, type ReactNode } from 'react';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { Badge } from '../badge';
+import { Button, type ButtonStandardProps } from './button';
+import { CloseGlyph, KitButton } from './button-internal';
 
-export { CloseGlyph } from "./button-internal";
+export { CloseGlyph } from './button-internal';
 export {
   OverflowGlyph,
   type OverflowGlyphOrientation,
   type OverflowGlyphProps,
-} from "../../system/styles/overflow-glyph";
+} from '../../system/styles/overflow-glyph';
 
 type StandardButtonPropsWithout<K extends keyof ButtonStandardProps> =
   ButtonStandardProps extends infer Props
@@ -26,12 +21,12 @@ type StandardButtonPropsWithout<K extends keyof ButtonStandardProps> =
     : never;
 
 type IconButtonSize = Extract<
-  NonNullable<ButtonStandardProps["size"]>,
-  "icon-lg" | "icon-md" | "icon-sm" | "icon-xl" | "icon-xs"
+  NonNullable<ButtonStandardProps['size']>,
+  'icon-lg' | 'icon-md' | 'icon-sm' | 'icon-xl' | 'icon-xs'
 >;
 
 export type IconButtonProps = StandardButtonPropsWithout<
-  "aria-label" | "children" | "size" | "shape"
+  'aria-label' | 'children' | 'size' | 'shape'
 > & {
   icon: ReactNode;
   label: string;
@@ -40,35 +35,29 @@ export type IconButtonProps = StandardButtonPropsWithout<
   size?: IconButtonSize;
 };
 
-export function IconButton({
-  icon,
-  label,
-  count,
-  size,
-  ...props
-}: IconButtonProps): ReactElement {
+export function IconButton({ icon, label, count, size, ...props }: IconButtonProps): ReactElement {
   return (
     <Button aria-label={label} shape="square" size={size} {...props}>
       {icon}
       {count !== undefined && Number.isFinite(count) && count > 0 && (
         <Badge aria-hidden="true" profile="count">
-          {count > 99 ? "99+" : Math.ceil(count)}
+          {count > 99 ? '99+' : Math.ceil(count)}
         </Badge>
       )}
     </Button>
   );
 }
 
-export type ButtonWithIconProps = StandardButtonPropsWithout<"children"> & {
+export type ButtonWithIconProps = StandardButtonPropsWithout<'children'> & {
   children: ReactNode;
   icon: ReactNode;
-  iconPosition?: "end" | "start";
+  iconPosition?: 'end' | 'start';
 };
 
 export function ButtonWithIcon({
   children,
   icon,
-  iconPosition = "start",
+  iconPosition = 'start',
   ...props
 }: ButtonWithIconProps): ReactElement {
   // The label is the Button's own: a text child becomes its one-line label,
@@ -77,22 +66,22 @@ export function ButtonWithIcon({
   // adds nothing beside the icon, so the icon stays centred.
   return (
     <Button {...props}>
-      {iconPosition === "start" ? icon : null}
+      {iconPosition === 'start' ? icon : null}
       {children}
-      {iconPosition === "end" ? icon : null}
+      {iconPosition === 'end' ? icon : null}
     </Button>
   );
 }
 
-type LoadingButtonPhase = "idle" | "loading";
+type LoadingButtonPhase = 'idle' | 'loading';
 
 export type LoadingButtonProps = StandardButtonPropsWithout<
-  "children" | "loading" | "onClick" | "showTextWhileLoading"
+  'children' | 'loading' | 'onClick' | 'showTextWhileLoading'
 > & {
   action?: () => Promise<unknown> | unknown;
   children: ReactNode;
   icon?: ReactNode;
-  iconPosition?: "end" | "start";
+  iconPosition?: 'end' | 'start';
   loading?: boolean;
   loadingText?: ReactNode;
   onClick?: MouseEventHandler<HTMLButtonElement>;
@@ -110,34 +99,33 @@ export function LoadingButton({
   children,
   disabled,
   icon,
-  iconPosition = "start",
+  iconPosition = 'start',
   loading = false,
   loadingText: loadingTextProp,
   onClick,
   onError,
   ...props
 }: LoadingButtonProps): ReactElement {
-  const messages = useSiteplaneMessages("loadingButton");
-  const loadingText =
-    loadingTextProp === undefined ? messages.loading : loadingTextProp;
-  const [phase, setPhase] = useState<LoadingButtonPhase>("idle");
-  const visualPhase: LoadingButtonPhase = loading ? "loading" : phase;
-  const isPending = visualPhase === "loading";
+  const messages = useSiteplaneMessages('loadingButton');
+  const loadingText = loadingTextProp === undefined ? messages.loading : loadingTextProp;
+  const [phase, setPhase] = useState<LoadingButtonPhase>('idle');
+  const visualPhase: LoadingButtonPhase = loading ? 'loading' : phase;
+  const isPending = visualPhase === 'loading';
 
   const handleClick: MouseEventHandler<HTMLButtonElement> = async (event) => {
-    if (visualPhase !== "idle" || disabled) return;
+    if (visualPhase !== 'idle' || disabled) return;
     onClick?.(event);
     if (event.defaultPrevented || !action) return;
 
-    setPhase("loading");
+    setPhase('loading');
     try {
       await Promise.resolve(action());
     } catch (error) {
       onError?.(error);
-      setPhase("idle");
+      setPhase('idle');
       return;
     }
-    setPhase("idle");
+    setPhase('idle');
   };
 
   return (
@@ -149,9 +137,9 @@ export function LoadingButton({
       onClick={handleClick}
       showTextWhileLoading
     >
-      {iconPosition === "start" ? icon : null}
+      {iconPosition === 'start' ? icon : null}
       {isPending ? loadingText : children}
-      {iconPosition === "end" ? icon : null}
+      {iconPosition === 'end' ? icon : null}
     </Button>
   );
 }
@@ -161,24 +149,18 @@ export function LoadingButton({
  * kit's dense 24 px step (`2xs`), the corner close of a Dialog, Sheet, Drawer,
  * Popover, Alert, Notification and Toast.
  */
-export type CloseButtonSize = "2xs" | "lg" | "md" | "sm" | "xs";
+export type CloseButtonSize = '2xs' | 'lg' | 'md' | 'sm' | 'xs';
 
 const closeButtonSizes = {
-  "2xs": "icon-2xs",
-  lg: "icon-lg",
-  md: "icon-md",
-  sm: "icon-sm",
-  xs: "close-xs",
+  '2xs': 'icon-2xs',
+  lg: 'icon-lg',
+  md: 'icon-md',
+  sm: 'icon-sm',
+  xs: 'close-xs',
 } as const satisfies Record<CloseButtonSize, string>;
 
 export type CloseButtonProps = StandardButtonPropsWithout<
-  | "aria-label"
-  | "children"
-  | "profile"
-  | "profileTone"
-  | "shape"
-  | "size"
-  | "variant"
+  'aria-label' | 'children' | 'profile' | 'profileTone' | 'shape' | 'size' | 'variant'
 > & {
   /**
    * The accessible name: the `closeButton.label` message of
@@ -199,19 +181,12 @@ export type CloseButtonProps = StandardButtonPropsWithout<
  * instead of choosing a colour. Every close of the kit is this Button: an
  * overlay places it at `2xs` in its corner, and passes only its place.
  */
-export function CloseButton({
-  label,
-  size = "sm",
-  ...props
-}: CloseButtonProps): ReactElement {
+export function CloseButton({ label, size = 'sm', ...props }: CloseButtonProps): ReactElement {
   // A Close part that renders it, such as an overlay's, hands it that part's
   // accessible name; `label` names it otherwise, and the provider's
   // `closeButton.label` message by default ("Close").
-  const messages = useSiteplaneMessages("closeButton");
-  const name =
-    label ??
-    (props as { "aria-label"?: string })["aria-label"] ??
-    messages.label;
+  const messages = useSiteplaneMessages('closeButton');
+  const name = label ?? (props as { 'aria-label'?: string })['aria-label'] ?? messages.label;
   return (
     <KitButton
       {...props}

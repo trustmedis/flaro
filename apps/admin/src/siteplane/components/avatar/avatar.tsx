@@ -1,27 +1,26 @@
-"use client";
+'use client';
 
-import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
-import * as React from "react";
+import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
+import * as React from 'react';
 
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 
-export type AvatarStatus = "online" | "away" | "busy" | "offline";
+export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
 /**
  * The avatar sizes: 24, 32, 40, 48, 56 and 64 px, the three profile
  * photo sizes after them: 72, 96 and 160 px, and `2xs`, 20 px, the size of a
  * row icon, before them.
  */
-export type AvatarSize =
-  "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
+export type AvatarSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
 
 /**
  * The circle, `default`, shows a person; `square`, a rounded square, shows a
  * company or a workspace.
  */
-export type AvatarShape = "default" | "square";
+export type AvatarShape = 'default' | 'square';
 
 export type AvatarProps = WithStringClassName<AvatarPrimitive.Root.Props> & {
   /**
@@ -66,10 +65,10 @@ export type AvatarProps = WithStringClassName<AvatarPrimitive.Root.Props> & {
 };
 
 const avatarStatusClassNames: Record<AvatarStatus, string> = {
-  away: "bg-warning",
-  busy: "bg-destructive",
-  offline: "bg-muted-foreground",
-  online: "bg-success",
+  away: 'bg-warning',
+  busy: 'bg-destructive',
+  offline: 'bg-muted-foreground',
+  online: 'bg-success',
 };
 
 /** What an AvatarScope sets for the avatars inside it. */
@@ -99,15 +98,8 @@ export function AvatarScope({
   shape,
   size,
 }: AvatarScopeValue & { children?: React.ReactNode }): React.ReactElement {
-  const value = React.useMemo(
-    () => ({ bordered, shape, size }),
-    [bordered, shape, size],
-  );
-  return (
-    <AvatarScopeContext.Provider value={value}>
-      {children}
-    </AvatarScopeContext.Provider>
-  );
+  const value = React.useMemo(() => ({ bordered, shape, size }), [bordered, shape, size]);
+  return <AvatarScopeContext.Provider value={value}>{children}</AvatarScopeContext.Provider>;
 }
 
 /** What a corner mark gives the avatars inside it: no scope of the avatar around it. */
@@ -123,7 +115,7 @@ const AvatarRootContext = React.createContext<{
   size: AvatarSize | undefined;
 } | null>(null);
 
-export type AvatarBadgeProps = React.ComponentProps<"span">;
+export type AvatarBadgeProps = React.ComponentProps<'span'>;
 
 /**
  * A mark at the bottom-end corner of an Avatar: a verified Badge
@@ -150,14 +142,12 @@ export function AvatarBadge({
   const root = React.useContext(AvatarRootContext);
   const badge = (
     <span
-      className={cn(slotClass("avatar-badge", props), className)}
+      className={cn(slotClass('avatar-badge', props), className)}
       data-slot="avatar-badge"
       {...props}
     >
       <AvatarRootContext.Provider value={null}>
-        <AvatarScopeContext.Provider value={noAvatarScope}>
-          {children}
-        </AvatarScopeContext.Provider>
+        <AvatarScopeContext.Provider value={noAvatarScope}>{children}</AvatarScopeContext.Provider>
       </AvatarRootContext.Provider>
     </span>
   );
@@ -199,7 +189,7 @@ export function Avatar({
   statusLabel,
   ...props
 }: AvatarProps): React.ReactElement {
-  const messages = useSiteplaneMessages("avatar");
+  const messages = useSiteplaneMessages('avatar');
   const scope = React.useContext(AvatarScopeContext);
   const size = sizeProp ?? scope.size;
   const shape = shapeProp ?? scope.shape;
@@ -219,20 +209,18 @@ export function Avatar({
   const root = (
     <AvatarPrimitive.Root
       className={cn(
-        slotClass("avatar", props),
-        "inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle has-[.sp-avatar-badge]:overflow-visible has-[.sp-avatar-badge]:isolate",
+        slotClass('avatar', props),
+        'inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle has-[.sp-avatar-badge]:overflow-visible has-[.sp-avatar-badge]:isolate',
         className,
       )}
-      data-bordered={bordered ? "" : undefined}
+      data-bordered={bordered ? '' : undefined}
       data-shape={shape}
       data-size={size}
       data-slot="avatar"
       {...props}
     >
       <AvatarRootContext.Provider value={rootContext}>
-        {badges.length > 0
-          ? parts.filter((part) => !isAvatarBadge(part))
-          : children}
+        {badges.length > 0 ? parts.filter((part) => !isAvatarBadge(part)) : children}
       </AvatarRootContext.Provider>
     </AvatarPrimitive.Root>
   );
@@ -257,8 +245,8 @@ export function Avatar({
         <span
           aria-label={statusLabel ?? messages[status]}
           className={cn(
-            "sp-avatar-status",
-            "absolute end-0 bottom-0 size-1/4 rounded-full",
+            'sp-avatar-status',
+            'absolute end-0 bottom-0 size-1/4 rounded-full',
             avatarStatusClassNames[status],
           )}
           data-slot="avatar-status"
@@ -277,7 +265,7 @@ export function AvatarImage({
 }: WithStringClassName<AvatarPrimitive.Image.Props>): React.ReactElement {
   return (
     <AvatarPrimitive.Image
-      className={cn(slotClass("avatar-image", props), "size-full", className)}
+      className={cn(slotClass('avatar-image', props), 'size-full', className)}
       data-slot="avatar-image"
       {...props}
     />
@@ -291,10 +279,10 @@ export function AvatarFallback({
   return (
     <AvatarPrimitive.Fallback
       className={cn(
-        slotClass("avatar-fallback", props),
+        slotClass('avatar-fallback', props),
         // It keeps the avatar's shape on its own, as the image does, also in
         // a root that leaves a corner mark unclipped.
-        "flex size-full items-center justify-center overflow-hidden",
+        'flex size-full items-center justify-center overflow-hidden',
         className,
       )}
       data-slot="avatar-fallback"

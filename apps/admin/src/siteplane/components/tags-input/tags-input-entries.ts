@@ -53,7 +53,7 @@ export function splitAtDelimiter(
 ): { parts: string[]; rest: string } {
   if (!delimiter || !text.includes(delimiter)) return { parts: [], rest: text };
   const parts = text.split(delimiter);
-  const rest = parts.pop() ?? "";
+  const rest = parts.pop() ?? '';
   return { parts, rest: rest.trimStart() };
 }
 

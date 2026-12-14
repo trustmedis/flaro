@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { createPortal } from "react-dom";
+import * as React from 'react';
+import { createPortal } from 'react-dom';
 
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { useSidebar } from "./sidebar";
-import { SidebarSubTierContext, SidebarTierContext } from "./sidebar-tier";
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { useSidebar } from './sidebar';
+import { SidebarSubTierContext, SidebarTierContext } from './sidebar-tier';
 
-import "./sidebar-secondary.css";
+import './sidebar-secondary.css';
 
 /** Whether children hold nothing to show. */
 function isEmpty(children: React.ReactNode): boolean {
@@ -16,7 +16,7 @@ function isEmpty(children: React.ReactNode): boolean {
     children === undefined ||
     children === null ||
     children === false ||
-    children === "" ||
+    children === '' ||
     (Array.isArray(children) && children.every(isEmpty))
   );
 }
@@ -42,7 +42,7 @@ export function SidebarSecondary({
   children,
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement | null {
+}: React.ComponentProps<'div'>): React.ReactElement | null {
   const { isMobile } = useSidebar();
   const tier = React.useContext(SidebarTierContext);
   const empty = isEmpty(children);
@@ -61,26 +61,21 @@ export function SidebarSecondary({
     const list = tier?.list;
     return list
       ? createPortal(
-          <SidebarSubTierContext.Provider value>
-            {children}
-          </SidebarSubTierContext.Provider>,
+          <SidebarSubTierContext.Provider value>{children}</SidebarSubTierContext.Provider>,
           list,
         )
       : null;
   }
   return (
     <div
-      className={cn(slotClass("sidebar-secondary", props), className)}
+      className={cn(slotClass('sidebar-secondary', props), className)}
       data-sidebar="secondary"
       data-slot="sidebar-secondary"
       {...props}
     >
       {/* The content keeps the panel's full width while the panel opens and
           closes around it, so its rows never reflow. */}
-      <div
-        className="sp-sidebar-secondary-content"
-        data-slot="sidebar-secondary-content"
-      >
+      <div className="sp-sidebar-secondary-content" data-slot="sidebar-secondary-content">
         {children}
       </div>
     </div>

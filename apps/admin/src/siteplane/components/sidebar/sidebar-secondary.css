@@ -35,26 +35,18 @@
     position: absolute;
   }
 
-  :where(.sp-sidebar[data-collapsible="icon"] ~ .sp-sidebar-secondary) {
+  :where(.sp-sidebar[data-collapsible='icon'] ~ .sp-sidebar-secondary) {
     --sidebar-secondary-offset: var(--sidebar-width-icon);
   }
 
-  :where(
-    .sp-sidebar[data-collapsible="icon"][data-variant="floating"]
-      ~ .sp-sidebar-secondary
-  ),
-  :where(
-    .sp-sidebar[data-collapsible="icon"][data-variant="inset"]
-      ~ .sp-sidebar-secondary
-  ) {
-    --sidebar-secondary-offset: calc(
-      var(--sidebar-width-icon) + var(--sp-rw-space-4)
-    );
+  :where(.sp-sidebar[data-collapsible='icon'][data-variant='floating'] ~ .sp-sidebar-secondary),
+  :where(.sp-sidebar[data-collapsible='icon'][data-variant='inset'] ~ .sp-sidebar-secondary) {
+    --sidebar-secondary-offset: calc(var(--sidebar-width-icon) + var(--sp-rw-space-4));
   }
 
   /* A sidebar at the inline end opens its panel towards the content at its
    * start, with the line on that side. */
-  :where(.sp-sidebar[data-side="right"] ~ .sp-sidebar-secondary) {
+  :where(.sp-sidebar[data-side='right'] ~ .sp-sidebar-secondary) {
     inset-inline-start: auto;
     inset-inline-end: var(--sidebar-secondary-offset);
     border-inline-width: var(--sp-rw-border-default) 0;
@@ -62,7 +54,7 @@
   }
 
   /* A sidebar that has slid out takes its panel with it. */
-  :where(.sp-sidebar[data-collapsible="offcanvas"] ~ .sp-sidebar-secondary) {
+  :where(.sp-sidebar[data-collapsible='offcanvas'] ~ .sp-sidebar-secondary) {
     display: none;
   }
 
@@ -75,9 +67,7 @@
   .sp-sidebar:has(:focus-visible) ~ .sp-sidebar-secondary,
   .sp-sidebar-secondary:hover,
   .sp-sidebar-secondary:has(:focus-visible) {
-    width: calc(
-      var(--sidebar-secondary-width, 16rem) + var(--sp-rw-border-default)
-    );
+    width: calc(var(--sidebar-secondary-width, 16rem) + var(--sp-rw-border-default));
     border-color: var(--sp-rw-border-translucent);
   }
 

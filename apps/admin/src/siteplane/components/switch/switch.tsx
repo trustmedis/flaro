@@ -1,23 +1,23 @@
-"use client";
+'use client';
 
-import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import type * as React from "react";
+import { Switch as SwitchPrimitive } from '@base-ui/react/switch';
+import type * as React from 'react';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
+} from '../../system/provider/siteplane-ui-provider';
 import {
   choiceMenuItemClassName,
   choiceMenuItemSwitchGridClassName,
   choiceMenuItemSwitchLabelClassName,
   menuRowLabel,
-} from "../../system/styles/choice-menu-item";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { baseClass, slotClass } from "../../system/utils/slot-class";
-import type { KitSwitchProps } from "./switch-internal";
+} from '../../system/styles/choice-menu-item';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { baseClass, slotClass } from '../../system/utils/slot-class';
+import type { KitSwitchProps } from './switch-internal';
 
-import "./switch.css";
+import './switch.css';
 
 // The standalone control and the track of a menu row's switch draw their
 // track and thumb, their sizes and the thumb's travel from the same rules in
@@ -30,19 +30,15 @@ import "./switch.css";
 // right-to-left page it starts on the right and travels left, and it stretches
 // from its leading edge there too, while the switch or its label is pressed.
 const switchControlClassName =
-  "sp-switch-motion inline-flex shrink-0 cursor-pointer items-center data-disabled:cursor-not-allowed";
+  'sp-switch-motion inline-flex shrink-0 cursor-pointer items-center data-disabled:cursor-not-allowed';
 
 export const switchThumbClassName =
-  "pointer-events-none block aspect-square origin-left will-change-transform in-[[data-foundation=switch][data-checked]]:origin-right rtl:origin-right rtl:in-[[data-foundation=switch][data-checked]]:origin-left";
+  'pointer-events-none block aspect-square origin-left will-change-transform in-[[data-foundation=switch][data-checked]]:origin-right rtl:origin-right rtl:in-[[data-foundation=switch][data-checked]]:origin-left';
 
 /** The track of a switch row in a menu; the row's checked state drives it. */
-export const switchTrackClassName =
-  "sp-switch-track sp-switch-motion col-start-2";
+export const switchTrackClassName = 'sp-switch-track sp-switch-motion col-start-2';
 
-export interface SwitchProps extends Omit<
-  WithStringClassName<SwitchPrimitive.Root.Props>,
-  "size"
-> {
+export interface SwitchProps extends Omit<WithStringClassName<SwitchPrimitive.Root.Props>, 'size'> {
   /** The control size, which the track and its label follow. */
   size?: SiteplaneControlSize | undefined;
   /**
@@ -50,7 +46,7 @@ export interface SwitchProps extends Omit<
    * covers its edge. The thumb keeps its size and travel. A switch row of a
    * menu draws the default track.
    */
-  variant?: "default" | "slim" | undefined;
+  variant?: 'default' | 'slim' | undefined;
 }
 
 export function Switch(switchProps: SwitchProps): React.ReactElement {
@@ -59,9 +55,9 @@ export function Switch(switchProps: SwitchProps): React.ReactElement {
   const {
     children,
     className,
-    profile = "control",
+    profile = 'control',
     size,
-    variant = "default",
+    variant = 'default',
     ...props
   } = switchProps as KitSwitchProps;
   const resolvedSize = useResolvedControlSize(size);
@@ -71,9 +67,9 @@ export function Switch(switchProps: SwitchProps): React.ReactElement {
       className={cn(
         // A menu row shows the focus once, as a whole, like the check and
         // radio rows (T3); its track takes no ring of its own.
-        slotClass("switch", props),
-        baseClass("switch", props),
-        profile === "menu-item"
+        slotClass('switch', props),
+        baseClass('switch', props),
+        profile === 'menu-item'
           ? cn(choiceMenuItemClassName, choiceMenuItemSwitchGridClassName)
           : switchControlClassName,
         className,
@@ -81,32 +77,26 @@ export function Switch(switchProps: SwitchProps): React.ReactElement {
       data-foundation="switch"
       // A menu row ends with its switch, as a check row ends with its check
       // (I8).
-      data-indicator-position={profile === "menu-item" ? "end" : undefined}
+      data-indicator-position={profile === 'menu-item' ? 'end' : undefined}
       data-profile={profile}
       data-size={resolvedSize}
       data-slot="switch"
-      data-variant={profile === "menu-item" ? undefined : variant}
+      data-variant={profile === 'menu-item' ? undefined : variant}
       {...props}
     >
-      {profile === "menu-item" ? (
+      {profile === 'menu-item' ? (
         <>
-          <span className={choiceMenuItemSwitchLabelClassName}>
-            {menuRowLabel(children)}
-          </span>
-          <span
-            aria-hidden="true"
-            className={switchTrackClassName}
-            data-slot="switch-track"
-          >
+          <span className={choiceMenuItemSwitchLabelClassName}>{menuRowLabel(children)}</span>
+          <span aria-hidden="true" className={switchTrackClassName} data-slot="switch-track">
             <SwitchPrimitive.Thumb
-              className={cn("sp-switch-thumb", switchThumbClassName)}
+              className={cn('sp-switch-thumb', switchThumbClassName)}
               data-slot="switch-thumb"
             />
           </span>
         </>
       ) : (
         <SwitchPrimitive.Thumb
-          className={cn("sp-switch-thumb", switchThumbClassName)}
+          className={cn('sp-switch-thumb', switchThumbClassName)}
           data-slot="switch-thumb"
         />
       )}

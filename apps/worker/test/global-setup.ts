@@ -16,8 +16,12 @@ export default async function setup() {
     const pids = execFileSync('sh', ['-c', `lsof -tiTCP:${PORT} -sTCP:LISTEN 2>/dev/null`], {
       encoding: 'utf8',
     }).trim();
-    if (pids) { execFileSync('kill', ['-9', ...pids.split('\n')]); }
-  } catch { /* no listener, or lsof unavailable */ }
+    if (pids) {
+      execFileSync('kill', ['-9', ...pids.split('\n')]);
+    }
+  } catch {
+    /* no listener, or lsof unavailable */
+  }
   // wrangler validates assets.directory at boot; CI has no built admin SPA and
   // no test reads real assets — a stub index.html keeps /admin/ SPA-shaped.
   const adminDist = path.resolve(workerDir, '..', 'admin', 'dist');
@@ -36,16 +40,31 @@ export default async function setup() {
   // under test shares it.
   const ADMIN_SECRET = existing ?? process.env.PUSHER_TEST_ADMIN_SECRET ?? FALLBACK_SECRET;
   if (!existing) {
-    writeFileSync(devVarsPath, `${devVars.replace(/\s*$/, '')}${devVars.trim() ? '\n' : ''}ADMIN_SECRET=${ADMIN_SECRET}\n`);
+    writeFileSync(
+      devVarsPath,
+      `${devVars.replace(/\s*$/, '')}${devVars.trim() ? '\n' : ''}ADMIN_SECRET=${ADMIN_SECRET}\n`,
+    );
   }
 
   execFileSync(
-    'pnpm', ['exec', 'wrangler', 'd1', 'migrations', 'apply', 'realtime-hub', '--local', '--persist-to', persistDir],
+    'pnpm',
+    [
+      'exec',
+      'wrangler',
+      'd1',
+      'migrations',
+      'apply',
+      'realtime-hub',
+      '--local',
+      '--persist-to',
+      persistDir,
+    ],
     { cwd: workerDir, stdio: 'inherit' },
   );
 
   const proc: ChildProcess = spawn(
-    'pnpm', ['exec', 'wrangler', 'dev', '--port', String(PORT), '--persist-to', persistDir],
+    'pnpm',
+    ['exec', 'wrangler', 'dev', '--port', String(PORT), '--persist-to', persistDir],
     { cwd: workerDir, stdio: ['ignore', 'pipe', 'inherit'] },
   );
   proc.stdout?.resume(); // drain stdout so a full pipe can't stall wrangler mid-boot
@@ -53,13 +72,19 @@ export default async function setup() {
   const deadline = Date.now() + 60_000;
   for (;;) {
     try {
-      if ((await fetch(`${BASE}/health`)).ok) {break;}
-    } catch { /* not up yet */ }
+      if ((await fetch(`${BASE}/health`)).ok) {
+        break;
+      }
+    } catch {
+      /* not up yet */
+    }
     if (Date.now() > deadline) {
       proc.kill('SIGINT');
       throw new Error('wrangler dev did not become healthy within 60s');
     }
-    await new Promise((r) => { setTimeout(r, 300); });
+    await new Promise((r) => {
+      setTimeout(r, 300);
+    });
   }
 
   const res = await fetch(`${BASE}/admin/apps`, {
@@ -67,7 +92,9 @@ export default async function setup() {
     headers: { authorization: `Bearer ${ADMIN_SECRET}`, 'content-type': 'application/json' },
     body: JSON.stringify({ name: 'pusher-compat', environment: 'test' }),
   });
-  if (!res.ok) {throw new Error(`create app failed: ${res.status} ${await res.text()}`);}
+  if (!res.ok) {
+    throw new Error(`create app failed: ${res.status} ${await res.text()}`);
+  }
   const app = await res.json<{ id: string; tokenSecret: string }>();
 
   writeFileSync(

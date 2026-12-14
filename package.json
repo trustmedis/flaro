@@ -2,13 +2,14 @@
   "name": "flaro",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "dev:stop": "lsof -tiTCP:5173,8787,8788 -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null; pkill -f 'dev/trustmedis/flaro/node_modules' 2>/dev/null; exit 0",
+    "dev:stop": "pkill -f \"$PWD/\" 2>/dev/null; exit 0",
     "build": "pnpm -r build && pnpm --filter @internal/worker db:migrate",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
+    "format": "oxfmt apps",
+    "format:check": "oxfmt --check apps",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "deploy:worker": "pnpm --filter @internal/worker run deploy"
@@ -16,8 +17,10 @@
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.2.0",
     "everystate": "0.4.1",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.94.0",
     "tsrs": "7.1.0-beta.tsrs4",
     "typescript": "7.0.2"
-  }
+  },
+  "packageManager": "pnpm@12.29.0"
 }

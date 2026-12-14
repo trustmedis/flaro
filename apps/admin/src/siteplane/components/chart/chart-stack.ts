@@ -1,5 +1,5 @@
-import { chartValue, chartXKey } from "./chart-data";
-import type { ChartDatum } from "./chart-types";
+import { chartValue, chartXKey } from './chart-data';
+import type { ChartDatum } from './chart-types';
 
 /** One series' share of one category: its value and the two ends it spans on the value axis. */
 export type StackedSegment = {

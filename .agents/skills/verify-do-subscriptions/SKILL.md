@@ -47,7 +47,7 @@ If the code's real steps no longer match the model — a subscribe split into mu
 - `Subscribe`/`Unsubscribe`/`Publish` are atomic steps. If the implementation splits a subscribe into multiple awaits (attachment write, then index update, with a yield between), split the model the same way — that interleaving is where races live.
 - `Publish` requires `awake`: a publish to a hibernated DO wakes it and rebuilds before fan-out. If the implementation can fan out without rebuilding, the model is wrong — fix the model.
 - Token auth, rate limits, payload validation, and cross-DO routing are out of scope — those are covered by live drives in `verify-flaro`.
-- `Connect` requires `enabled`, not `~drained`: the routes' gate is `app.status === 'active'`; the DO's `fetch()` accepts whatever reaches it and *clears* `drained` — which is exactly how a re-enabled app's DO revives on its next connect. `DisconnectAll` (disable) sets both `drained` and `~enabled`; `Enable` flips only `enabled`.
+- `Connect` requires `enabled`, not `~drained`: the routes' gate is `app.status === 'active'`; the DO's `fetch()` accepts whatever reaches it and _clears_ `drained` — which is exactly how a re-enabled app's DO revives on its next connect. `DisconnectAll` (disable) sets both `drained` and `~enabled`; `Enable` flips only `enabled`.
 
 ## Coverage record
 

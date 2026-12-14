@@ -74,7 +74,7 @@
   --sp-primitive-dimension-space-5: 20px;
   --sp-primitive-dimension-space-6: 24px;
   --sp-primitive-dimension-space-8: 32px;
-  --sp-primitive-font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --sp-primitive-font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
   --sp-primitive-font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --sp-primitive-number-font-medium: 500;
   --sp-primitive-number-font-semibold: 600;
@@ -118,7 +118,8 @@
   --sp-semantic-color-warning: oklch(0.769 0.188 70.08);
   --sp-semantic-color-warning-foreground: var(--sp-rw-fg-attention);
   --sp-semantic-font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  --sp-semantic-font-family-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --sp-semantic-font-family-mono:
+    ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
   --sp-semantic-font-size-body: 14px;
   --sp-semantic-font-size-label: 14px;
   --sp-semantic-font-weight-medium: 500;
@@ -129,7 +130,7 @@
 }
 
 .light,
-[data-theme="light"] {
+[data-theme='light'] {
   --sp-semantic-color-accent: rgb(0 0 0 / 4%);
   --sp-semantic-color-background: oklch(0.9699 0 107);
   --sp-semantic-color-border: rgb(0 0 0 / 8%);
@@ -171,7 +172,7 @@
 }
 
 .dark,
-[data-theme="dark"] {
+[data-theme='dark'] {
   --sp-semantic-color-accent: rgb(255 255 255 / 4%);
   --sp-semantic-color-background: oklch(0.17 0 0);
   --sp-semantic-color-border: rgb(255 255 255 / 6%);
@@ -213,17 +214,16 @@
 }
 
 .dark .light,
-.dark [data-theme="light"],
-[data-theme="dark"] .light,
-[data-theme="dark"] [data-theme="light"] {
+.dark [data-theme='light'],
+[data-theme='dark'] .light,
+[data-theme='dark'] [data-theme='light'] {
   --sp-semantic-color-card-foreground: oklch(10% 0 0);
   --sp-semantic-color-control: oklch(99.99% 0 107);
   --sp-semantic-color-control-disabled-foreground: oklch(69% 0.001 107);
   --sp-semantic-color-control-hover: color-mix(
     in srgb,
     var(--sp-rw-bg-tertiary),
-    var(--sp-rw-control-interaction)
-      calc(var(--sp-rw-interaction-on-fill-hover) * 100%)
+    var(--sp-rw-control-interaction) calc(var(--sp-rw-interaction-on-fill-hover) * 100%)
   );
   --sp-semantic-color-destructive: oklch(58.53% 0.2203 26.56);
   --sp-semantic-color-destructive-foreground: oklch(49.84% 0.197 26.56);
@@ -231,8 +231,8 @@
     in srgb,
     var(--sp-rw-bg-destructive) 60%,
     rgb(
-      from oklch(from var(--sp-rw-bg-destructive) calc(l - 0.1) c h / 1)
-        clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)
+      from oklch(from var(--sp-rw-bg-destructive) calc(l - 0.1) c h / 1) clamp(0, r, 255)
+        clamp(0, g, 255) clamp(0, b, 255)
     )
   );
   --sp-semantic-color-focus: oklch(61.32% 0.1364 254.2);
@@ -249,8 +249,8 @@
     in srgb,
     var(--sp-rw-bg-accent) 60%,
     rgb(
-      from oklch(from var(--sp-rw-bg-accent) calc(l - 0.1) c h / 1)
-        clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)
+      from oklch(from var(--sp-rw-bg-accent) calc(l - 0.1) c h / 1) clamp(0, r, 255)
+        clamp(0, g, 255) clamp(0, b, 255)
     )
   );
   --sp-semantic-color-secondary-foreground: oklch(10% 0 0);

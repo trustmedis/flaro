@@ -34,11 +34,11 @@
 
   /* The text starts 8 px after an addon at its start and ends 8 px before one
    * at its end (I3; it was 6 px). */
-  .sp-base-input-group:has(> .sp-input-group-addon[data-align="inline-start"]) {
+  .sp-base-input-group:has(> .sp-input-group-addon[data-align='inline-start']) {
     --sp-composite-control-padding-inline-start: var(--sp-rw-space-2);
   }
 
-  .sp-base-input-group:has(> .sp-input-group-addon[data-align="inline-end"]) {
+  .sp-base-input-group:has(> .sp-input-group-addon[data-align='inline-end']) {
     --sp-composite-control-padding-inline-end: var(--sp-rw-space-2);
   }
 
@@ -46,26 +46,16 @@
    * addon without a divider between the text and the divider, such as a
    * spinner before a Button segment, keeps the text 8 px from itself, as
    * above. */
-  .sp-base-input-group:has(
-      > .sp-input-group-addon[data-align="inline-start"][data-divider]
-    ):not(
-      :has(
-        > .sp-input-group-addon[data-align="inline-start"]:not([data-divider])
-      )
+  .sp-base-input-group:has(> .sp-input-group-addon[data-align='inline-start'][data-divider]):not(
+      :has(> .sp-input-group-addon[data-align='inline-start']:not([data-divider]))
     ) {
-    --sp-composite-control-padding-inline-start: var(
-      --input-group-padding-inline
-    );
+    --sp-composite-control-padding-inline-start: var(--input-group-padding-inline);
   }
 
-  .sp-base-input-group:has(
-      > .sp-input-group-addon[data-align="inline-end"][data-divider]
-    ):not(
-      :has(> .sp-input-group-addon[data-align="inline-end"]:not([data-divider]))
+  .sp-base-input-group:has(> .sp-input-group-addon[data-align='inline-end'][data-divider]):not(
+      :has(> .sp-input-group-addon[data-align='inline-end']:not([data-divider]))
     ) {
-    --sp-composite-control-padding-inline-end: var(
-      --input-group-padding-inline
-    );
+    --sp-composite-control-padding-inline-end: var(--input-group-padding-inline);
   }
 
   /* Beside a field action the text keeps 8 px to its glyph: the gap gives up
@@ -74,10 +64,8 @@
    * counted without the focus guards Base UI puts around the trigger of an
    * open popover or menu, as there. */
   .sp-base-input-group:has(
-    > .sp-input-group-addon[data-align="inline-start"]:not([data-divider])
-      > [data-profile="field-action"]:nth-last-child(
-        1 of :not([data-base-ui-focus-guard])
-      )
+    > .sp-input-group-addon[data-align='inline-start']:not([data-divider])
+      > [data-profile='field-action']:nth-last-child(1 of :not([data-base-ui-focus-guard]))
   ) {
     --sp-composite-control-padding-inline-start: calc(
       var(--sp-rw-space-2) - (var(--sp-rw-space-6) - var(--sp-rw-space-4)) / 2
@@ -85,10 +73,8 @@
   }
 
   .sp-base-input-group:has(
-    > .sp-input-group-addon[data-align="inline-end"]:not([data-divider])
-      > [data-profile="field-action"]:nth-child(
-        1 of :not([data-base-ui-focus-guard])
-      )
+    > .sp-input-group-addon[data-align='inline-end']:not([data-divider])
+      > [data-profile='field-action']:nth-child(1 of :not([data-base-ui-focus-guard]))
   ) {
     --sp-composite-control-padding-inline-end: calc(
       var(--sp-rw-space-2) - (var(--sp-rw-space-6) - var(--sp-rw-space-4)) / 2
@@ -96,17 +82,17 @@
   }
 
   .sp-base-input-group:has(
-    > .sp-input-group-addon[data-align="block-start"],
-    > .sp-input-group-addon[data-align="block-end"]
+    > .sp-input-group-addon[data-align='block-start'],
+    > .sp-input-group-addon[data-align='block-end']
   ) {
     --sp-composite-control-height: auto;
   }
 
-  .sp-base-input-group:has(> .sp-input-group-addon[data-align="block-start"]) {
+  .sp-base-input-group:has(> .sp-input-group-addon[data-align='block-start']) {
     --sp-composite-control-padding-block-end: calc(var(--spacing) * 1.5);
   }
 
-  .sp-base-input-group:has(> .sp-input-group-addon[data-align="block-end"]) {
+  .sp-base-input-group:has(> .sp-input-group-addon[data-align='block-end']) {
     --sp-composite-control-padding-block-start: calc(var(--spacing) * 1.5);
   }
 
@@ -116,28 +102,20 @@
    * attribute names. The end signal carries the room to the Input and
    * Textarea profiles. */
   .sp-base-input-group[data-inset-end] {
-    --input-group-inset-end: calc(
-      var(--sp-rw-control-lg) + var(--sp-rw-space-4)
-    );
+    --input-group-inset-end: calc(var(--sp-rw-control-lg) + var(--sp-rw-space-4));
     --sp-composite-control-padding-inline-end: var(--input-group-inset-end);
   }
 
-  .sp-base-input-group[data-inset-end="sm"] {
-    --input-group-inset-end: calc(
-      var(--sp-rw-control-sm) + var(--sp-rw-space-4)
-    );
+  .sp-base-input-group[data-inset-end='sm'] {
+    --input-group-inset-end: calc(var(--sp-rw-control-sm) + var(--sp-rw-space-4));
   }
 
-  .sp-base-input-group[data-inset-end="md"] {
-    --input-group-inset-end: calc(
-      var(--sp-rw-control-md) + var(--sp-rw-space-4)
-    );
+  .sp-base-input-group[data-inset-end='md'] {
+    --input-group-inset-end: calc(var(--sp-rw-control-md) + var(--sp-rw-space-4));
   }
 
-  .sp-base-input-group[data-inset-end="xl"] {
-    --input-group-inset-end: calc(
-      var(--sp-rw-control-xl) + var(--sp-rw-space-4)
-    );
+  .sp-base-input-group[data-inset-end='xl'] {
+    --input-group-inset-end: calc(var(--sp-rw-control-xl) + var(--sp-rw-space-4));
   }
 
   /* A soft group lays the subtle fill and takes the page background while it
@@ -147,20 +125,11 @@
    * tint over the soft fill. */
 
   .sp-base-input-group[data-variant]:has(:autofill) {
-    background-color: color-mix(
-      in oklab,
-      var(--sp-semantic-color-foreground) 4%,
-      transparent
-    );
+    background-color: color-mix(in oklab, var(--sp-semantic-color-foreground) 4%, transparent);
   }
 
-  :is(.dark, [data-theme="dark"])
-    .sp-base-input-group[data-variant]:has(:autofill) {
-    background-color: color-mix(
-      in oklab,
-      var(--sp-semantic-color-foreground) 8%,
-      transparent
-    );
+  :is(.dark, [data-theme='dark']) .sp-base-input-group[data-variant]:has(:autofill) {
+    background-color: color-mix(in oklab, var(--sp-semantic-color-foreground) 8%, transparent);
   }
 
   .sp-base-input-group:has(.sp-input-segment, .sp-base-date-field) {
@@ -171,7 +140,7 @@
    * centred in a box of its width, with the caret in the kit's caret colour,
    * as in every field. The segment's control names the input-group profile,
    * which ranks these rules above the profile's own padding and flex. */
-  .sp-base-input[data-profile="input-group"].sp-input-segment > input {
+  .sp-base-input[data-profile='input-group'].sp-input-segment > input {
     background-clip: content-box;
     border-radius: calc(var(--radius-md) + var(--input-segment-padding-block));
     caret-color: var(--sp-rw-fg-primary);
@@ -185,25 +154,24 @@
     background-color: var(--input-segment-background);
   }
 
-  .sp-base-input[data-profile="input-group"].sp-input-segment
-    > input[data-segment-width="2-digit"] {
+  .sp-base-input[data-profile='input-group'].sp-input-segment
+    > input[data-segment-width='2-digit'] {
     flex: none;
     width: calc(var(--spacing) * 8);
   }
 
-  .sp-base-input[data-profile="input-group"].sp-input-segment
-    > input[data-segment-width="4-digit"] {
+  .sp-base-input[data-profile='input-group'].sp-input-segment
+    > input[data-segment-width='4-digit'] {
     flex: none;
     width: calc(var(--spacing) * 12);
   }
 
-  .sp-base-input[data-profile="input-group"].sp-input-segment
-    > input[data-segment-width="fill"] {
+  .sp-base-input[data-profile='input-group'].sp-input-segment > input[data-segment-width='fill'] {
     flex: 1 1 0%;
     width: auto;
   }
 
-  .sp-input-segment > input[data-segment-inset-start="true"] {
+  .sp-input-segment > input[data-segment-inset-start='true'] {
     margin-inline-start: calc(var(--spacing) * 2);
   }
 
@@ -266,24 +234,20 @@
     padding-inline: var(--input-segment-inset);
   }
 
-  .sp-date-field-control:has(> .sp-input-group-addon[data-align="inline-end"]),
+  .sp-date-field-control:has(> .sp-input-group-addon[data-align='inline-end']),
   .sp-date-field-control:has(> .sp-field-status[data-help]),
   .sp-date-field-control[data-invalid]:has(> .sp-field-status[data-alert]),
   .sp-time-field-control:not(.sp-time-field-control-center):has(
-      > .sp-input-group-addon[data-align="inline-end"]
+      > .sp-input-group-addon[data-align='inline-end']
     ),
-  .sp-time-field-control:not(.sp-time-field-control-center):has(
-      > .sp-field-status[data-help]
-    ),
+  .sp-time-field-control:not(.sp-time-field-control-center):has(> .sp-field-status[data-help]),
   .sp-time-field-control[data-invalid]:not(.sp-time-field-control-center):has(
       > .sp-field-status[data-alert]
     ),
-  .sp-date-range-control:has(> .sp-input-group-addon[data-align="inline-end"]),
+  .sp-date-range-control:has(> .sp-input-group-addon[data-align='inline-end']),
   .sp-date-range-control:has(> .sp-field-status[data-help]),
   .sp-date-range-control[data-invalid]:has(> .sp-field-status[data-alert]),
-  .sp-date-time-picker-control:has(
-    > .sp-input-group-addon[data-align="inline-end"]
-  ) {
+  .sp-date-time-picker-control:has(> .sp-input-group-addon[data-align='inline-end']) {
     padding-inline-end: 0;
   }
 
@@ -291,18 +255,14 @@
    * field's start; the first segment's text starts where an input's text
    * starts after the same icon. */
   .sp-date-field-control:has(> .sp-date-field-icon-addon),
-  .sp-time-field-control:has(> .sp-time-field-icon-addon):not(
-      .sp-time-field-control-center
-    ) {
+  .sp-time-field-control:has(> .sp-time-field-icon-addon):not(.sp-time-field-control-center) {
     padding-inline-start: 0;
   }
 
   .sp-date-field-control > .sp-date-field-icon-addon,
-  .sp-time-field-control:not(.sp-time-field-control-center)
-    > .sp-time-field-icon-addon {
+  .sp-time-field-control:not(.sp-time-field-control-center) > .sp-time-field-icon-addon {
     margin-inline-end: calc(
-      var(--sp-composite-control-padding-inline-start) -
-        var(--input-segment-padding-inline)
+      var(--sp-composite-control-padding-inline-start) - var(--input-segment-padding-inline)
     );
   }
 
@@ -321,8 +281,8 @@
     outline: none;
   }
 
-  .sp-date-segment:not([data-type="literal"]),
-  .sp-time-segment:not([data-type="literal"]) {
+  .sp-date-segment:not([data-type='literal']),
+  .sp-time-segment:not([data-type='literal']) {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -341,9 +301,9 @@
    * text of every disabled field does (rulebook T8): the segments of a date
    * or time field and the segment of a value such as an expiry date. They
    * kept the text cursor (coherence audit A11, 3 November 2026). */
-  .sp-date-segment[aria-disabled="true"]:not([data-type="literal"]),
-  .sp-time-segment[aria-disabled="true"]:not([data-type="literal"]),
-  .sp-base-input[data-profile="input-group"].sp-input-segment > input:disabled {
+  .sp-date-segment[aria-disabled='true']:not([data-type='literal']),
+  .sp-time-segment[aria-disabled='true']:not([data-type='literal']),
+  .sp-base-input[data-profile='input-group'].sp-input-segment > input:disabled {
     cursor: not-allowed;
   }
 
@@ -351,19 +311,19 @@
    * white space. Each literal is a flex item of its own, whose spaces would
    * collapse at its edges: the space before AM or PM vanished, and a cs-CZ or
    * hu-HU date, "01. 10. 2026", read "01.10.2026" (3 November 2026). */
-  .sp-date-segment[data-literal-kind="separator"],
-  .sp-time-segment[data-literal-kind="separator"] {
+  .sp-date-segment[data-literal-kind='separator'],
+  .sp-time-segment[data-literal-kind='separator'] {
     margin-inline: calc(var(--spacing) * -1);
     white-space: pre;
   }
 
-  .sp-date-segment[data-focused]:not([data-type="literal"]),
-  .sp-time-segment[data-focused]:not([data-type="literal"]) {
+  .sp-date-segment[data-focused]:not([data-type='literal']),
+  .sp-time-segment[data-focused]:not([data-type='literal']) {
     background-color: var(--input-segment-background);
   }
 
-  .sp-date-segment[data-placeholder]:not([data-type="literal"]),
-  .sp-time-segment[data-placeholder]:not([data-type="literal"]) {
+  .sp-date-segment[data-placeholder]:not([data-type='literal']),
+  .sp-time-segment[data-placeholder]:not([data-type='literal']) {
     color: var(--color-muted-foreground);
   }
 
@@ -397,10 +357,10 @@
   }
 
   .sp-field-status[data-help],
-  .sp-base-input-group:is([data-invalid], :has([aria-invalid="true"])):not(
+  .sp-base-input-group:is([data-invalid], :has([aria-invalid='true'])):not(
       :has(
-        > .sp-input-group-addon > [data-profile="field-action"][aria-pressed],
-        input[type="password"]
+        > .sp-input-group-addon > [data-profile='field-action'][aria-pressed],
+        input[type='password']
       )
     )
     > .sp-field-status[data-alert] {
@@ -424,10 +384,10 @@
     display: none;
   }
 
-  .sp-base-input-group:is([data-invalid], :has([aria-invalid="true"])):not(
+  .sp-base-input-group:is([data-invalid], :has([aria-invalid='true'])):not(
       :has(
-        > .sp-input-group-addon > [data-profile="field-action"][aria-pressed],
-        input[type="password"]
+        > .sp-input-group-addon > [data-profile='field-action'][aria-pressed],
+        input[type='password']
       )
     )
     > .sp-field-status[data-alert]
@@ -438,10 +398,10 @@
   /* While the alert icon shows, the help icon gives way to it: the status's
    * own and that of an InputGroupTooltip, which keeps no room and takes no
    * focus, so a consumer passes the same help text in every state. */
-  .sp-base-input-group:is([data-invalid], :has([aria-invalid="true"])):not(
+  .sp-base-input-group:is([data-invalid], :has([aria-invalid='true'])):not(
       :has(
-        > .sp-input-group-addon > [data-profile="field-action"][aria-pressed],
-        input[type="password"]
+        > .sp-input-group-addon > [data-profile='field-action'][aria-pressed],
+        input[type='password']
       )
     )
     > .sp-field-status[data-alert]
@@ -449,10 +409,10 @@
     display: none;
   }
 
-  .sp-base-input-group:is([data-invalid], :has([aria-invalid="true"])):not(
+  .sp-base-input-group:is([data-invalid], :has([aria-invalid='true'])):not(
       :has(
-        > .sp-input-group-addon > [data-profile="field-action"][aria-pressed],
-        input[type="password"]
+        > .sp-input-group-addon > [data-profile='field-action'][aria-pressed],
+        input[type='password']
       )
     ):has(> .sp-field-status[data-alert])
     > .sp-input-group-addon:has(> .sp-input-group-tooltip) {
@@ -465,7 +425,7 @@
    * exception is a :not() of its own: a :has() inside a :has() is invalid, so
    * browsers dropped the whole rule and the status stood 8 px from the addon
    * (4 November 2026). */
-  .sp-field-status:has(+ .sp-input-group-addon[data-align="inline-end"]):not(
+  .sp-field-status:has(+ .sp-input-group-addon[data-align='inline-end']):not(
       :has(+ .sp-input-group-addon > .sp-input-group-tooltip)
     ) {
     margin-inline-end: var(--sp-rw-space-1);
@@ -475,19 +435,17 @@
    * does there. */
   .sp-base-input-group:has(> .sp-textarea-control) > .sp-field-status {
     align-self: flex-start;
-    margin-block-start: calc(
-      var(--sp-rw-space-3) + (1lh - var(--sp-rw-space-6)) / 2
-    );
+    margin-block-start: calc(var(--sp-rw-space-3) + (1lh - var(--sp-rw-space-6)) / 2);
   }
 
   /* The text ends 8 px before the glyph of a status that shows: the gap gives
    * up the 4 px the 24 px box keeps around the glyph, as beside a field
    * action. A plain Input shows its status by the same rules (input.css). */
   .sp-base-input-group:has(> .sp-field-status[data-help]),
-  .sp-base-input-group:is([data-invalid], :has([aria-invalid="true"])):not(
+  .sp-base-input-group:is([data-invalid], :has([aria-invalid='true'])):not(
       :has(
-        > .sp-input-group-addon > [data-profile="field-action"][aria-pressed],
-        input[type="password"]
+        > .sp-input-group-addon > [data-profile='field-action'][aria-pressed],
+        input[type='password']
       )
     ):has(> .sp-field-status[data-alert]) {
     --sp-composite-control-padding-inline-end: calc(

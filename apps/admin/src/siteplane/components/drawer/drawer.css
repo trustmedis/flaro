@@ -15,14 +15,8 @@
     transition-timing-function: var(--motion-ease-panel);
   }
 
-  :where(
-    .sp-drawer-popup[data-position="bottom"]:not(
-        [data-starting-style],
-        [data-ending-style]
-      )
-  ) {
-    transition-property:
-      transform, box-shadow, height, background-color, margin, padding;
+  :where(.sp-drawer-popup[data-position='bottom']:not([data-starting-style], [data-ending-style])) {
+    transition-property: transform, box-shadow, height, background-color, margin, padding;
   }
 
   :where(.sp-drawer-backdrop) {
@@ -32,9 +26,7 @@
   }
 
   :where(:is(.sp-drawer-popup, .sp-drawer-backdrop)[data-ending-style]) {
-    transition-duration: calc(
-      var(--drawer-swipe-strength) * var(--motion-duration-panel-release)
-    );
+    transition-duration: calc(var(--drawer-swipe-strength) * var(--motion-duration-panel-release));
   }
 
   :where(.sp-drawer-backdrop[data-swiping]) {
@@ -60,11 +52,10 @@
    * over the base step on the state curve, as every footer's line fades (the
    * footer line in design-rework.css, rulebook S15); its one transition lists
    * the line beside the fade at the bar. */
-  :where(.sp-drawer-popup) > .sp-drawer-footer[data-divider="scroll"] {
+  :where(.sp-drawer-popup) > .sp-drawer-footer[data-divider='scroll'] {
     transition-property: opacity, visibility, border-top-color;
     transition-duration:
-      var(--motion-duration-panel), var(--motion-duration-panel),
-      var(--motion-duration-base);
+      var(--motion-duration-panel), var(--motion-duration-panel), var(--motion-duration-base);
     transition-timing-function:
       var(--motion-ease-fade), var(--motion-ease-fade), var(--motion-ease-state);
   }
@@ -78,10 +69,10 @@
 
   /* Reduced motion opens and closes the panel and its backdrop at once (M5):
    * the document mode, the provider preset and the system setting. */
-  html[data-motion-reduce="true"] .sp-drawer-popup,
-  html[data-motion-reduce="true"] .sp-drawer-backdrop,
-  [data-sp-motion="reduced"] .sp-drawer-popup,
-  [data-sp-motion="reduced"] .sp-drawer-backdrop {
+  html[data-motion-reduce='true'] .sp-drawer-popup,
+  html[data-motion-reduce='true'] .sp-drawer-backdrop,
+  [data-sp-motion='reduced'] .sp-drawer-popup,
+  [data-sp-motion='reduced'] .sp-drawer-backdrop {
     transition-duration: 1ms;
   }
 
@@ -109,17 +100,15 @@
    *
    * The extra `[data-slot]` ranks the row rule above the menu-row profile of the
    * Button, so the two files can load in any order. */
-  :root .sp-drawer-menu[data-size="xl"] {
+  :root .sp-drawer-menu[data-size='xl'] {
     --sp-rw-menu-row-icon: var(--sp-rw-control-icon-xl);
     --sp-rw-menu-row-gap: var(--sp-rw-space-2-5);
   }
 
-  :root .sp-drawer-menu[data-size="xl"] [data-slot].sp-drawer-menu-item,
-  :root
-    .sp-drawer-menu[data-size="xl"]
-    [data-slot].sp-drawer-menu-checkbox-item,
-  :root .sp-drawer-menu[data-size="xl"] [data-slot].sp-drawer-menu-radio-item,
-  :root .sp-drawer-menu[data-size="xl"] [data-slot].sp-drawer-menu-trigger {
+  :root .sp-drawer-menu[data-size='xl'] [data-slot].sp-drawer-menu-item,
+  :root .sp-drawer-menu[data-size='xl'] [data-slot].sp-drawer-menu-checkbox-item,
+  :root .sp-drawer-menu[data-size='xl'] [data-slot].sp-drawer-menu-radio-item,
+  :root .sp-drawer-menu[data-size='xl'] [data-slot].sp-drawer-menu-trigger {
     min-height: var(--sp-rw-control-xl);
     border-radius: var(--sp-rw-radius-surface);
     padding-block: var(--sp-rw-space-3);
@@ -127,13 +116,13 @@
     line-height: var(--sp-rw-line-24);
   }
 
-  :root .sp-drawer-menu[data-size="xl"] .sp-drawer-menu-group-label {
+  :root .sp-drawer-menu[data-size='xl'] .sp-drawer-menu-group-label {
     padding-block: var(--sp-rw-space-2);
     font-size: var(--sp-rw-font-13);
     line-height: var(--sp-rw-line-18);
   }
 
-  :root .sp-drawer-menu[data-size="xl"] .sp-drawer-menu-separator {
+  :root .sp-drawer-menu[data-size='xl'] .sp-drawer-menu-separator {
     margin-block: var(--sp-rw-space-2);
   }
 
@@ -147,25 +136,19 @@
    * hover never hides where you are (rulebook T5; until 3 November 2026 it
    * kept the pressed glow, 8 %, which the Sidebar left on 16 October). */
   :root
-    .sp-drawer-menu-item[data-chassis="link"][data-variant][aria-current="page"]:not(
+    .sp-drawer-menu-item[data-chassis='link'][data-variant][aria-current='page']:not(
       :disabled,
-      [aria-disabled="true"]
+      [aria-disabled='true']
     ) {
     background: color-mix(
       in srgb,
-      var(--sp-rw-control-interaction)
-        calc(var(--sp-rw-interaction-selected) * 100%),
+      var(--sp-rw-control-interaction) calc(var(--sp-rw-interaction-selected) * 100%),
       transparent
     );
     color: var(--sp-rw-fg-primary);
   }
 
-  :root
-    .sp-drawer-menu-item[aria-current="page"]:not(
-      :disabled,
-      [aria-disabled="true"]
-    )
-    svg {
+  :root .sp-drawer-menu-item[aria-current='page']:not(:disabled, [aria-disabled='true']) svg {
     color: var(--sp-rw-fg-primary);
   }
 }

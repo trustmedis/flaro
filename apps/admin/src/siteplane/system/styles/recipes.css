@@ -17,6 +17,5 @@
   outline: none;
   box-shadow:
     0 0 0 var(--sp-primitive-dimension-px) var(--sp-semantic-color-background),
-    0 0 0 calc(var(--sp-primitive-dimension-px) + 2px)
-      var(--sp-semantic-color-ring);
+    0 0 0 calc(var(--sp-primitive-dimension-px) + 2px) var(--sp-semantic-color-ring);
 }

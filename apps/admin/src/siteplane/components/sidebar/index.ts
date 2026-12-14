@@ -1,2 +1,2 @@
-export * from "./sidebar";
-export * from "./sidebar-secondary";
+export * from './sidebar';
+export * from './sidebar-secondary';

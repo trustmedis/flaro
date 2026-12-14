@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { animate } from "motion/react";
+import { animate } from 'motion/react';
 
-import { getMotionTransitionFromCss } from "../../system/motion/css-transition";
+import { getMotionTransitionFromCss } from '../../system/motion/css-transition';
 
 /** A scroll the motion component runs; `stop` ends it where it is. */
 export type ScrollMotion = { stop: () => void };
@@ -10,9 +10,9 @@ export type ScrollMotion = { stop: () => void };
 /** Reduced motion scrolls at once (rulebook M5): the document mode, the provider preset and the system setting. */
 function scrollsAtOnce(element: HTMLElement): boolean {
   return (
-    document.documentElement.dataset.motionReduce === "true" ||
+    document.documentElement.dataset.motionReduce === 'true' ||
     Boolean(element.closest('[data-sp-motion="reduced"]')) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 
@@ -34,11 +34,7 @@ export function scrollInlineTo(
     return null;
   }
   return animate(element.scrollLeft, left, {
-    ...getMotionTransitionFromCss(
-      element,
-      "--motion-duration-moderate",
-      "--motion-ease-standard",
-    ),
+    ...getMotionTransitionFromCss(element, '--motion-duration-moderate', '--motion-ease-standard'),
     onUpdate: (value) => {
       element.scrollLeft = value;
     },

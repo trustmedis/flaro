@@ -1,18 +1,12 @@
-import type { CartesianChartLabels } from "../../system/locale/messages";
+import type { CartesianChartLabels } from '../../system/locale/messages';
 
-export type {
-  CartesianChartLabels,
-  ChartLabels,
-} from "../../system/locale/messages";
+export type { CartesianChartLabels, ChartLabels } from '../../system/locale/messages';
 
 /** An x value: category text, or a date for a time axis. */
 export type ChartXValue = string | Date;
 
 /** One row of chart data: the x value and one number per series. */
-export type ChartDatum = Record<
-  string,
-  string | number | Date | null | undefined
->;
+export type ChartDatum = Record<string, string | number | Date | null | undefined>;
 
 /**
  * Where a chart takes the colour of a series that names none. `brand` shades
@@ -20,7 +14,7 @@ export type ChartDatum = Record<
  * to eight); `categorical` gives each series its own chart colour, `--chart-1`
  * to `--chart-8` in order. Both start over from the ninth series.
  */
-export type ChartPalette = "brand" | "categorical";
+export type ChartPalette = 'brand' | 'categorical';
 
 /** A series of a Bar, Line or Area chart: the key of its numbers in the data, its name, and optionally its colour. */
 export type ChartSeries = {
@@ -39,7 +33,7 @@ export type ChartSeries = {
    * middle of its categories, over the bars and on the same value axis, and
    * keeps it out of a stack. `bar`, the default, draws it as bars.
    */
-  type?: "bar" | "line";
+  type?: 'bar' | 'line';
 };
 
 /**
@@ -48,7 +42,7 @@ export type ChartSeries = {
  * data; `smooth` is a natural spline, which bends evenly and can swing a little
  * past the data between two points.
  */
-export type ChartCurve = "smooth" | "monotone" | "linear" | "step";
+export type ChartCurve = 'smooth' | 'monotone' | 'linear' | 'step';
 
 /** Shared by BarChart, LineChart and AreaChart. */
 export type CartesianChartProps = {
@@ -62,14 +56,14 @@ export type CartesianChartProps = {
    * The id of an element that describes the chart, read after the summary of
    * its data that the chart gives assistive technology itself.
    */
-  "aria-describedby"?: string;
+  'aria-describedby'?: string;
   /**
    * The height of the chart in px, a legend included, or `fill` to take the
    * height of its box: the chart is as tall as the room its container gives it,
    * as a flex item that grows, a grid cell or a box with a height, and never
    * lower than `minHeight`. The width always follows the container.
    */
-  height?: number | "fill";
+  height?: number | 'fill';
   /** With `height="fill"`, the least height of the chart in px, a legend included. */
   minHeight?: number;
   /** Formats a value in the tooltip, and on the value axis when given. */

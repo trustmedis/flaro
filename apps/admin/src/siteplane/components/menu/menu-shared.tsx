@@ -1,24 +1,20 @@
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn } from "../../system/utils/cn";
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn } from '../../system/utils/cn';
 // A shortcut (Lukas, 30 October 2026) is 12/18 text that
 // ends 4 px before the row's padding.
 const shortcutClassName =
-  "ms-auto pe-1 font-(--sp-rw-font-weight-label) font-sans text-muted-foreground/72 text-xs leading-(--sp-rw-line-18)";
+  'ms-auto pe-1 font-(--sp-rw-font-weight-label) font-sans text-muted-foreground/72 text-xs leading-(--sp-rw-line-18)';
 
 // cn() drops the default min-w-32 when a width mode or className sets a min width.
 // The popup stacks its header band, its rows and its footer band in a column
 // and stays within the room beside its anchor: the rows scroll between the
 // bands, which keep their place.
 const menuPopupLayoutClassName =
-  "sp-menu-rows flex min-w-32 max-h-(--available-height) flex-col origin-(--transform-origin) outline-none before:rounded-[inherit] focus:outline-none";
-export const menuPopupClassName = cn(
-  surfaceClassNames.floatingOverlay,
-  menuPopupLayoutClassName,
-);
-export type MenuPopupWidth =
-  "auto" | "trigger" | "content" | "at-least-trigger";
+  'sp-menu-rows flex min-w-32 max-h-(--available-height) flex-col origin-(--transform-origin) outline-none before:rounded-[inherit] focus:outline-none';
+export const menuPopupClassName = cn(surfaceClassNames.floatingOverlay, menuPopupLayoutClassName);
+export type MenuPopupWidth = 'auto' | 'trigger' | 'content' | 'at-least-trigger';
 // `glass` lays the shared glass surface over whatever sits behind the menu.
-export type MenuPopupVariant = "default" | "glass";
+export type MenuPopupVariant = 'default' | 'glass';
 // Glass keeps the popup's frame and layout and takes the glass surface in
 // place of the opaque one, whose fill, edge and shadow the glass rule draws.
 export const menuPopupVariantClassNames: Record<MenuPopupVariant, string> = {
@@ -36,27 +32,27 @@ export const menuPopupVariantClassNames: Record<MenuPopupVariant, string> = {
 // ContextMenu repeats these classes for its trigger area: Tailwind reads
 // class names only as written.
 export const menuPopupWidthClassNames: Record<MenuPopupWidth, string> = {
-  auto: "max-w-[min(--spacing(80),var(--available-width))]",
-  content: "w-max max-w-[min(--spacing(80),var(--available-width))]",
-  trigger: "min-w-0 w-(--anchor-width) max-w-(--available-width)",
-  "at-least-trigger":
-    "min-w-(--anchor-width) w-max max-w-[min(max(--spacing(80),var(--anchor-width)),var(--available-width))]",
+  auto: 'max-w-[min(--spacing(80),var(--available-width))]',
+  content: 'w-max max-w-[min(--spacing(80),var(--available-width))]',
+  trigger: 'min-w-0 w-(--anchor-width) max-w-(--available-width)',
+  'at-least-trigger':
+    'min-w-(--anchor-width) w-max max-w-[min(max(--spacing(80),var(--anchor-width)),var(--available-width))]',
 };
 // Menus stay compact at every control size: rows, group labels and separators
 // keep the default look, and the shared menu-row recipe in design-rework.css
 // sets their height, text and icon: a 36 px row with 14/20 text
 // and a 16 px icon.
 export const menuItemClassName =
-  "flex cursor-pointer select-none items-center whitespace-nowrap outline-none data-disabled:cursor-not-allowed data-disabled:opacity-(--sp-rw-disabled-opacity-action) [&>svg]:pointer-events-none [&>svg]:shrink-0";
+  'flex cursor-pointer select-none items-center whitespace-nowrap outline-none data-disabled:cursor-not-allowed data-disabled:opacity-(--sp-rw-disabled-opacity-action) [&>svg]:pointer-events-none [&>svg]:shrink-0';
 // A group label is the popup-furniture rule of design-rework.css, which every
 // popup list shares: its text, its weight, and the wrapping of a long unbroken
 // value, such as an email address, within the popup's width (rulebook K5);
 // only rows stay on one line.
-export const menuGroupLabelClassName = "";
-export const menuSeparatorClassName = "";
+export const menuGroupLabelClassName = '';
+export const menuSeparatorClassName = '';
 export const menuShortcutClassName = shortcutClassName;
 export const menuSubTriggerClassName =
-  "flex cursor-pointer items-center whitespace-nowrap outline-none data-disabled:cursor-not-allowed data-disabled:opacity-(--sp-rw-disabled-opacity-action) [&_svg]:pointer-events-none";
+  'flex cursor-pointer items-center whitespace-nowrap outline-none data-disabled:cursor-not-allowed data-disabled:opacity-(--sp-rw-disabled-opacity-action) [&_svg]:pointer-events-none';
 
 /** The text in the search field of a menu, and whether the menu is open. */
 export type MenuSearchText = { open: boolean; query: string };
@@ -69,12 +65,9 @@ export type MenuSearchText = { open: boolean; query: string };
  * every row. It follows the open state alone, so no way of closing needs a
  * step of its own. Unchanged, it returns the same object.
  */
-export function menuSearchText(
-  text: MenuSearchText,
-  open: boolean,
-): MenuSearchText {
+export function menuSearchText(text: MenuSearchText, open: boolean): MenuSearchText {
   if (text.open === open) return text;
-  return { open, query: open ? "" : text.query };
+  return { open, query: open ? '' : text.query };
 }
 
 /**
@@ -98,13 +91,10 @@ export function menuSearchRows(popup: ParentNode): HTMLElement[] {
  * as highlighted from before the field had the focus never decides the step,
  * and no row is skipped.
  */
-export function menuSearchArrowRow(
-  popup: ParentNode,
-  key: string,
-): HTMLElement | undefined {
-  if (key !== "ArrowDown" && key !== "ArrowUp") return undefined;
+export function menuSearchArrowRow(popup: ParentNode, key: string): HTMLElement | undefined {
+  if (key !== 'ArrowDown' && key !== 'ArrowUp') return undefined;
   const rows = menuSearchRows(popup);
-  return key === "ArrowDown" ? rows[0] : rows.at(-1);
+  return key === 'ArrowDown' ? rows[0] : rows.at(-1);
 }
 
 /**
@@ -115,13 +105,13 @@ export function menuSearchArrowRow(
  * the focus.
  */
 export function menuRowHighlight(fieldFocused: boolean): {
-  "data-highlighted"?: undefined;
+  'data-highlighted'?: undefined;
 } {
-  return fieldFocused ? { "data-highlighted": undefined } : {};
+  return fieldFocused ? { 'data-highlighted': undefined } : {};
 }
 
 /** What ends the opening of a menu with a search: a key or the pointer in it. */
-const menuSearchSettleEvents = ["keydown", "pointerdown", "pointermove"];
+const menuSearchSettleEvents = ['keydown', 'pointerdown', 'pointermove'];
 
 /**
  * Keeps the focus in the search field through an opening of its menu: until
@@ -140,12 +130,10 @@ export function holdMenuSearchFocus(
     if (event.target !== field) field.focus({ preventScroll: true });
   };
   const stop = () => {
-    popup.removeEventListener("focusin", back, capture);
-    for (const type of menuSearchSettleEvents)
-      popup.removeEventListener(type, stop, capture);
+    popup.removeEventListener('focusin', back, capture);
+    for (const type of menuSearchSettleEvents) popup.removeEventListener(type, stop, capture);
   };
-  popup.addEventListener("focusin", back, capture);
-  for (const type of menuSearchSettleEvents)
-    popup.addEventListener(type, stop, capture);
+  popup.addEventListener('focusin', back, capture);
+  for (const type of menuSearchSettleEvents) popup.addEventListener(type, stop, capture);
   return stop;
 }

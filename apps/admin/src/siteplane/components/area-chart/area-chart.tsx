@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { LineAreaChart } from "../chart/chart-line-area";
-import type { CartesianChartProps, ChartCurve } from "../chart/chart-types";
+import { LineAreaChart } from '../chart/chart-line-area';
+import type { CartesianChartProps, ChartCurve } from '../chart/chart-types';
 
 export type AreaChartProps = CartesianChartProps & {
   /**
@@ -17,7 +17,7 @@ export type AreaChartProps = CartesianChartProps & {
   /** Stacks the areas on each other: positive values up from 0, negative ones down. */
   stacked?: boolean;
   /** A gradient from the series colour to nothing, or a flat tint of it. */
-  fill?: "gradient" | "solid";
+  fill?: 'gradient' | 'solid';
 };
 
 /**
