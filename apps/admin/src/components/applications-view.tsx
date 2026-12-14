@@ -200,7 +200,7 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
             </CardDescription>
           </div>
         </CardHeader>
-        <CardPanel className="p-0">
+        <CardPanel className="overflow-clip rounded-b-[inherit] p-0">
           <Table aria-label="Applications">
             <TableHeader>
               <TableHead id="id" isRowHeader>ID</TableHead>

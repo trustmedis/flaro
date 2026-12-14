@@ -38,7 +38,7 @@ export function AuditLogView({ audit }: AuditLogViewProps) {
           </CardDescription>
         </div>
       </CardHeader>
-      <CardPanel className="p-0">
+      <CardPanel className="overflow-clip rounded-b-[inherit] p-0">
         <Table aria-label="Audit log">
           <TableHeader>
             <TableHead id="time" isRowHeader>Time</TableHead>

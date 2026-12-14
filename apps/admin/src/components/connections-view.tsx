@@ -351,7 +351,7 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
               </CardDescription>
             </div>
           </CardHeader>
-          <CardPanel className="p-0">
+          <CardPanel className="overflow-clip rounded-b-[inherit] p-0">
             <Table
               aria-label="Connected clients"
               onSelectionChange={(keys) => {
