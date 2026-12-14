@@ -1,38 +1,57 @@
 import { Effect } from 'effect';
-import type { Context } from 'hono';
-import { z } from 'zod';
+import type { Context, Input } from 'hono';
+import type { z } from 'zod';
 import { dbLive } from './db/service';
 import type { Db } from './db/service';
-import { AuthError, DbError, RateLimited, StubError, ValidationError } from './errors';
+import { RateLimited, StubError, ValidationError } from './errors';
+import type { AuthError, DbError } from './errors';
 import type { AppEnv } from './env';
 
 export type AppError = AuthError | ValidationError | DbError | StubError | RateLimited;
 
-export const errorResponse = (c: Context<AppEnv>, error: AppError): Response => {
+export const errorResponse = (error: AppError): Response => {
   switch (error._tag) {
     case 'AuthError':
-      return c.json({ error: { code: error.code, message: error.message } }, error.status);
+      return Response.json(
+        { error: { code: error.code, message: error.message } },
+        { status: error.status },
+      );
     case 'ValidationError':
-      return c.json({ error: { code: error.code, message: error.message } }, 400);
+      return Response.json(
+        { error: { code: error.code, message: error.message } },
+        { status: 400 },
+      );
     case 'RateLimited':
-      return c.json({ error: { code: 'rate_limited', message: 'publish rate limit reached' } }, 429);
+      return Response.json(
+        { error: { code: 'rate_limited', message: 'publish rate limit reached' } },
+        { status: 429 },
+      );
     case 'StubError':
       console.error('durable object rpc failed', error.op, error.cause);
-      return c.json({ error: { code: 'upstream_error', message: 'realtime backend unavailable' } }, 502);
+      return Response.json(
+        { error: { code: 'upstream_error', message: 'realtime backend unavailable' } },
+        { status: 502 },
+      );
     case 'DbError':
       console.error('database error', error.cause);
-      return c.json({ error: { code: 'internal', message: 'internal error' } }, 500);
+      return Response.json(
+        { error: { code: 'internal', message: 'internal error' } },
+        { status: 500 },
+      );
   }
 };
 
 // Request boundary: handlers produce `Effect<Response, AppError, Db>`; run()
 // injects the per-request Drizzle client and renders expected failures as
 // JSON. Defects still reject to Hono's onError.
-export const run = (c: Context<AppEnv>, effect: Effect.Effect<Response, AppError, Db>): Promise<Response> =>
+export const run = (
+  c: Context<AppEnv, string, Input>,
+  effect: Effect.Effect<Response, AppError, Db>,
+): Promise<Response> =>
   Effect.runPromise(
     effect.pipe(
       Effect.provide(dbLive(c.env.DB)),
-      Effect.catch((error) => Effect.sync(() => errorResponse(c, error))),
+      Effect.catch((error) => Effect.sync(() => errorResponse(error))),
     ),
   );
 
@@ -49,17 +68,24 @@ export const doCall = <A>(op: string, f: () => Promise<A>) =>
 
 // Parse + validate a JSON request body; failures map to the same 400 envelopes
 // the global onError used to produce.
-export const parseBody = <S extends z.ZodTypeAny>(
-  c: Context<AppEnv>,
+export const parseBody = <S extends z.ZodType<z.output<S>, z.ZodTypeDef, unknown>>(
+  c: Context<AppEnv, string, Input>,
   schema: S,
 ): Effect.Effect<z.output<S>, ValidationError> =>
   Effect.tryPromise({
-    try: () => c.req.json(),
-    catch: () => new ValidationError({ code: 'invalid_json', message: 'request body is not valid JSON' }),
+    try: async (): Promise<z.input<S>> => {
+      const body: z.input<S> = await c.req.json();
+      return body;
+    },
+    catch: () =>
+      new ValidationError({ code: 'invalid_json', message: 'request body is not valid JSON' }),
   }).pipe(
-    Effect.flatMap((raw) =>
-      Effect.try({
-        try: () => schema.parse(raw),
-        catch: () => new ValidationError({ code: 'invalid_request', message: 'request failed validation' }),
-      })),
+    Effect.flatMap((raw) => {
+      const parsed = schema.safeParse(raw);
+      return parsed.success
+        ? Effect.succeed(parsed.data)
+        : Effect.fail(
+            new ValidationError({ code: 'invalid_request', message: 'request failed validation' }),
+          );
+    }),
   );

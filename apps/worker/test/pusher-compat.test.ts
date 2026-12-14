@@ -1,7 +1,7 @@
 // Port of pusher-js spec/javascripts/integration/core/pusher_spec/test_builder.js
 // against the flaro worker's Pusher-compatible endpoints.
 // Upstream: https://github.com/pusher/pusher-js — same `it` names and semantics.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type PusherClient from 'pusher-js';
 import { newPusher, server, getRandomName, delay, waitsFor, subscribe, memberDataFor } from './helpers';
 
@@ -16,6 +16,18 @@ describe('Pusher (integration) with ws, forceTLS=false', () => {
       await waitsFor(() => pusher2.connection.state === 'connected', 'second connection to be established', 20_000);
       await waitsFor(() => pusher1.connection.state === 'connected', 'first connection to be established', 20_000);
     });
+  });
+
+  // pusher1/pusher2 are shared long-lived sockets — under parallel-file load
+  // the worker can drop one and pusher-js auto-reconnects. Wait out the
+  // reconnect so the synchronous subscriptionPending asserts run against a
+  // live connection. Explicitly disconnect()ed sockets stay skipped.
+  beforeEach(async () => {
+    for (const p of [pusher1, pusher2]) {
+      if (p && p.connection.state !== 'disconnected') {
+        await waitsFor(() => p.connection.state === 'connected', 'connection alive', 15_000);
+      }
+    }
   });
 
   describe('with a public channel', () => {

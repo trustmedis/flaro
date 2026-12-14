@@ -1,4 +1,4 @@
-import { Data } from 'effect';
+import { Data, Schema } from 'effect';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 // Domain errors carried in the Effect error channel; `run` in ./http maps them
@@ -24,4 +24,4 @@ export class StubError extends Data.TaggedError('StubError')<{
   cause: unknown;
 }> {}
 
-export class RateLimited extends Data.TaggedError('RateLimited')<{}> {}
+export class RateLimited extends Schema.TaggedError<RateLimited>()('RateLimited', {}) {}

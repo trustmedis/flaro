@@ -7,7 +7,9 @@ export const applications = sqliteTable('applications', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   environment: text('environment').notNull().default('dev'),
-  status: text('status', { enum: ['active', 'disabled'] }).notNull().default('active'),
+  status: text('status', { enum: ['active', 'disabled'] })
+    .notNull()
+    .default('active'),
   tokenSecret: text('token_secret').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
@@ -17,11 +19,15 @@ export const credentials = sqliteTable(
   'credentials',
   {
     id: text('id').primaryKey(),
-    applicationId: text('application_id').notNull().references(() => applications.id),
+    applicationId: text('application_id')
+      .notNull()
+      .references(() => applications.id),
     keyId: text('key_id').notNull(),
     secretHash: text('secret_hash').notNull(),
     scopes: text('scopes', { mode: 'json' }).$type<Array<CredentialScope>>().notNull(),
-    status: text('status', { enum: ['active', 'revoked'] }).notNull().default('active'),
+    status: text('status', { enum: ['active', 'revoked'] })
+      .notNull()
+      .default('active'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
     expiresAt: integer('expires_at', { mode: 'timestamp_ms' }),
     revokedAt: integer('revoked_at', { mode: 'timestamp_ms' }),
@@ -58,8 +64,5 @@ export const auditLog = sqliteTable(
     timestamp: integer('timestamp', { mode: 'timestamp_ms' }).notNull(),
     metadata: text('metadata'),
   },
-  (t) => [
-    index('idx_audit_app').on(t.applicationId),
-    index('idx_audit_ts').on(t.timestamp),
-  ],
+  (t) => [index('idx_audit_app').on(t.applicationId), index('idx_audit_ts').on(t.timestamp)],
 );

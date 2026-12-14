@@ -10,6 +10,11 @@ const FALLBACK_SECRET = 'pusher-compat-admin-secret';
 export default async function setup() {
   const workerDir = path.resolve(import.meta.dirname, '..');
   const persistDir = path.join(workerDir, '.wrangler', 'pusher-compat-state');
+  // A crashed prior run can orphan a wrangler on the test port — the health
+  // probe below would then pass against stale code. Free the port first.
+  try {
+    execFileSync('sh', ['-c', `lsof -tiTCP:${PORT} -sTCP:LISTEN | xargs kill -9`]);
+  } catch { /* no listener, or lsof unavailable */ }
   rmSync(persistDir, { recursive: true, force: true });
   mkdirSync(persistDir, { recursive: true });
   const devVarsPath = path.join(workerDir, '.dev.vars');

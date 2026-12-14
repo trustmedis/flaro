@@ -9,5 +9,7 @@ export interface Env {
   CLERK_ISSUER?: string;
 }
 
-export interface AppVariables { actor: string }
+export interface AppVariables {
+  actor: string;
+}
 export type AppEnv = { Bindings: Env; Variables: AppVariables };
