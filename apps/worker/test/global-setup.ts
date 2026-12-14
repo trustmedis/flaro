@@ -13,8 +13,19 @@ export default async function setup() {
   // A crashed prior run can orphan a wrangler on the test port — the health
   // probe below would then pass against stale code. Free the port first.
   try {
-    execFileSync('sh', ['-c', `lsof -tiTCP:${PORT} -sTCP:LISTEN | xargs kill -9`]);
+    const pids = execFileSync('sh', ['-c', `lsof -tiTCP:${PORT} -sTCP:LISTEN 2>/dev/null`], {
+      encoding: 'utf8',
+    }).trim();
+    if (pids) { execFileSync('kill', ['-9', ...pids.split('\n')]); }
   } catch { /* no listener, or lsof unavailable */ }
+  // wrangler validates assets.directory at boot; CI has no built admin SPA and
+  // no test reads real assets — a stub index.html keeps /admin/ SPA-shaped.
+  const adminDist = path.resolve(workerDir, '..', 'admin', 'dist');
+  mkdirSync(adminDist, { recursive: true });
+  const stubIndex = path.join(adminDist, 'index.html');
+  if (!existsSync(stubIndex)) {
+    writeFileSync(stubIndex, '<!doctype html><html><body><div id="root"></div></body></html>\n');
+  }
   rmSync(persistDir, { recursive: true, force: true });
   mkdirSync(persistDir, { recursive: true });
   const devVarsPath = path.join(workerDir, '.dev.vars');

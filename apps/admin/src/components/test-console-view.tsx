@@ -26,6 +26,14 @@ import { api } from '../api';
 import { notify } from '../notify';
 import type { AdminApp } from '../api';
 
+type LogKind = 'general' | 'consumer' | 'publisher';
+
+const LOG_SECTIONS: Array<{ kind: LogKind; title: string; empty: string }> = [
+  { kind: 'general', title: 'General', empty: 'No lifecycle events yet.' },
+  { kind: 'consumer', title: 'Consumer', empty: 'No socket frames yet.' },
+  { kind: 'publisher', title: 'Publisher', empty: 'No publishes yet.' },
+];
+
 interface TestConsoleViewProps {
   apps: Array<AdminApp>;
   appId: string;
@@ -38,14 +46,14 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
   const [pubChannel, setPubChannel] = useState('public:demo');
   const [event, setEvent] = useState('test.ping');
   const [data, setData] = useState('{"hello":"world"}');
-  const [testLog, setTestLog] = useState<Array<{ id: number; line: string }>>([]);
+  const [testLog, setTestLog] = useState<Array<{ id: number; kind: LogKind; line: string }>>([]);
   const [wsConnected, setWsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const logSeq = useRef(0);
 
-  const tlog = (message: string) => {
-    const entry = { id: ++logSeq.current, line: `${new Date().toLocaleTimeString()} ${message}` };
-    setTestLog((log) => [...log.slice(-100), entry]);
+  const tlog = (kind: LogKind, message: string) => {
+    const entry = { id: ++logSeq.current, kind, line: `${new Date().toLocaleTimeString()} ${message}` };
+    setTestLog((log) => [...log.slice(-150), entry]);
   };
   const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
   const appItems = apps.map((app) => ({ value: app.id, label: `${app.name} (${app.id})` }));
@@ -54,19 +62,19 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
     const ws = new WebSocket(`${wsUrl}/v1/connect?token=${encodeURIComponent(token)}`);
     ws.onopen = () => {
       setWsConnected(true);
-      tlog('connected');
+      tlog('general', 'connected');
       notify.success(`Connected to ${appId}`);
     };
     ws.onclose = (e) => {
       setWsConnected(false);
-      tlog(`closed ${e.code}`);
+      tlog('general', `closed ${e.code}`);
       notify.info(`Disconnected (${e.code})`);
       if (wsRef.current === ws) {
         wsRef.current = null;
       }
     };
     ws.onerror = () => {
-      tlog('socket error');
+      tlog('general', 'socket error');
       notify.error('WebSocket error');
     };
     ws.onmessage = (e) => {
@@ -77,10 +85,10 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
         parsed = undefined;
       }
       if (typeof parsed !== 'object' || parsed === null) {
-        tlog(`<< ${String(e.data)}`);
+        tlog('consumer', `<< ${String(e.data)}`);
         return;
       }
-      tlog(`<< ${JSON.stringify(parsed)}`);
+      tlog('consumer', `<< ${JSON.stringify(parsed)}`);
       const type = 'type' in parsed ? parsed.type : undefined;
       const channel = 'channel' in parsed ? String(parsed.channel) : 'channel';
       const err =
@@ -110,7 +118,7 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
       wsRef.current.close();
       wsRef.current = null;
       setWsConnected(false);
-      tlog('disconnected');
+      tlog('general', 'disconnected');
       return;
     }
     run(async () => {
@@ -120,7 +128,7 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
         method: 'POST',
         body: JSON.stringify({ sub: 'console-probe', channels: [channel], ttl: 300 }),
       });
-      tlog('token minted via admin API');
+      tlog('general', 'token minted via admin API');
       openSocket(r.token);
     });
   }
@@ -130,13 +138,13 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
       wsRef.current.close();
       wsRef.current = null;
       setWsConnected(false);
-      tlog('disconnected (application changed)');
+      tlog('general', 'disconnected (application changed)');
     }
     onAppIdChange(id);
   }
 
   const send = (payload: unknown) => {
-    tlog(`>> ${JSON.stringify(payload)}`);
+    tlog('consumer', `>> ${JSON.stringify(payload)}`);
     wsRef.current?.send(JSON.stringify(payload));
   };
 
@@ -144,7 +152,7 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
     try {
       JSON.parse(data || '{}');
     } catch (error) {
-      tlog(`publish error invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
+      tlog('publisher', `publish error invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
       return;
     }
     run(async () => {
@@ -153,7 +161,7 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
         method: 'POST',
         body: JSON.stringify({ channel: pubChannel, event, data: parsed }),
       });
-      tlog(`publish ok ${r.eventId} ${pubChannel} ${event} ${data}`);
+      tlog('publisher', `publish ok ${r.eventId} ${pubChannel} ${event} ${data}`);
       notify.success(`Published ${event} to ${pubChannel}`);
     });
   }
@@ -262,7 +270,7 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
         <CardHeader>
           <div>
             <CardTitle>Log</CardTitle>
-            <CardDescription>WebSocket and publish activity.</CardDescription>
+            <CardDescription>Connection lifecycle, WebSocket frames, and publish results.</CardDescription>
           </div>
           <CardAction>
             <Button onClick={() => setTestLog([])} size="xs" variant="ghost">
@@ -272,15 +280,25 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
         </CardHeader>
         <Separator />
         <CardPanel>
-          <ScrollArea className="h-48">
-            <div className="font-mono text-xs leading-5">
-              {testLog.length === 0 ? (
-                <p className="text-muted-foreground">No activity yet.</p>
-              ) : (
-                testLog.map((entry) => <div key={entry.id}>{entry.line}</div>)
-              )}
-            </div>
-          </ScrollArea>
+          <div className="grid gap-4 md:grid-cols-3">
+            {LOG_SECTIONS.map(({ kind, title, empty }) => {
+              const entries = testLog.filter((entry) => entry.kind === kind);
+              return (
+                <div key={kind}>
+                  <div className="mb-2 font-medium text-sm">{title}</div>
+                  <ScrollArea className="h-48 rounded-md border bg-muted/30 p-2">
+                    <div className="font-mono text-xs leading-5">
+                      {entries.length === 0 ? (
+                        <p className="text-muted-foreground">{empty}</p>
+                      ) : (
+                        entries.map((entry) => <div key={entry.id}>{entry.line}</div>)
+                      )}
+                    </div>
+                  </ScrollArea>
+                </div>
+              );
+            })}
+          </div>
         </CardPanel>
       </Card>
     </div>

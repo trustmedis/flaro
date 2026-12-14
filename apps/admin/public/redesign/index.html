@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Connections view — redesign candidates</title>
+<style>
+  body { font: 15px/1.55 system-ui, -apple-system, sans-serif; background: #f6f7f8; color: #1c1e21; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+  main { max-width: 40rem; padding: 3rem 1.5rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p.sub { color: #6b7280; margin: 0 0 2rem; }
+  a.card { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: .9rem; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
+  a.card:hover { border-color: #93c5fd; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  a.card strong { color: #1d4ed8; }
+  a.card span { display: block; color: #6b7280; font-size: .9rem; margin-top: .2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connections view — redesign candidates</h1>
+  <p class="sub">Static mockups with the real data shape. Pick a direction, then port to Siteplane components.</p>
+  <a class="card" href="./variant-a.html">
+    <strong>A — Tabbed inspector</strong>
+    <span>Keeps the split view; the detail panel gains Overview / Channels / Probe tabs so it stops scrolling forever.</span>
+  </a>
+  <a class="card" href="./variant-b.html">
+    <strong>B — Inline expandable rows</strong>
+    <span>No right panel: a row expands in place into a two-column detail with the probe form beside it.</span>
+  </a>
+  <a class="card" href="./variant-c.html">
+    <strong>C — Console dock</strong>
+    <span>Denser observability layout: filter bar, compact table, and a bottom dock split into Identity / Channels / Probe columns.</span>
+  </a>
+</main>
+</body>
+</html>

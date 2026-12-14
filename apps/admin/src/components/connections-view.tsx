@@ -6,7 +6,7 @@ import { Badge } from '@/siteplane/components/badge';
 import { Button } from '@/siteplane/components/button';
 import {
   Card,
-  CardDescription,
+  CardAction,
   CardHeader,
   CardPanel,
   CardTitle,
@@ -37,6 +37,14 @@ import {
   PaginationPrevious,
   PaginationStatus,
 } from '@/siteplane/components/pagination';
+import { ScrollArea } from '@/siteplane/components/scroll-area';
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from '@/siteplane/components/select';
 import { Separator } from '@/siteplane/components/separator';
 import {
   Table,
@@ -70,9 +78,11 @@ interface ConnectionsViewProps {
   onError: (message: string) => void;
 }
 
-function ProbePanel({ appChannels, conn, onError }: {
+function ProbePanel({ appChannels, channel, conn, onChannelChange, onError }: {
   appChannels: Array<AppChannel>;
+  channel: string;
   conn: LiveConnection;
+  onChannelChange: (channel: string) => void;
   onError: (message: string) => void;
 }) {
   const [sending, setSending] = useState(false);
@@ -83,7 +93,6 @@ function ProbePanel({ appChannels, conn, onError }: {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const channel = String(form.get('channel') ?? '');
     const eventName = String(form.get('event') ?? '') || 'debug';
     let data: unknown;
     try {
@@ -113,25 +122,28 @@ function ProbePanel({ appChannels, conn, onError }: {
   return (
     <div className="flex flex-col gap-3">
       <Form className="flex flex-col gap-3" onSubmit={(event) => { void submit(event); }}>
-        <Field name="channel">
-          <FieldLabel>Channel</FieldLabel>
-          <Input
-            defaultValue={conn.channels[0] ?? ''}
-            list={`probe-channels-${conn.connId}`}
-            name="channel"
-            placeholder="channel-name"
-            required
-          />
-          <datalist id={`probe-channels-${conn.connId}`}>
-            {channelOptions.map((ch) => (
-              <option key={ch} value={ch} />
-            ))}
-          </datalist>
-        </Field>
-        <Field name="event">
-          <FieldLabel>Event name</FieldLabel>
-          <Input defaultValue="debug" required />
-        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field name="channel">
+            <FieldLabel>Channel</FieldLabel>
+            <Input
+              list={`probe-channels-${conn.connId}`}
+              name="channel"
+              onChange={(e) => onChannelChange(e.target.value)}
+              placeholder="channel-name"
+              required
+              value={channel}
+            />
+            <datalist id={`probe-channels-${conn.connId}`}>
+              {channelOptions.map((ch) => (
+                <option key={ch} value={ch} />
+              ))}
+            </datalist>
+          </Field>
+          <Field name="event">
+            <FieldLabel>Event name</FieldLabel>
+            <Input defaultValue="debug" name="event" required />
+          </Field>
+        </div>
         <Field name="data">
           <FieldLabel>Payload (JSON)</FieldLabel>
           <Textarea className="font-mono text-xs" defaultValue='{"debug": true}' rows={3} />
@@ -215,48 +227,80 @@ function ConnectionDataList({ conn }: { conn: LiveConnection }) {
           </span>
         </DataListValue>
       </DataListItem>
-      <DataListItem>
-        <DataListLabel>Channels</DataListLabel>
-        <DataListValue>
-          <span className="flex flex-wrap gap-1">
-            {conn.channels.length === 0
-              ? <span className="text-muted-foreground">—</span>
-              : conn.channels.map((ch) => (
-                <Badge key={ch} variant="outline">{ch}</Badge>
-              ))}
-          </span>
-        </DataListValue>
-      </DataListItem>
     </DataList>
   );
 }
 
-function AppChannelList({ appChannels, conn }: {
+const dockSection = 'p-4 lg:p-5';
+const dockHeading = 'mb-2 font-medium text-muted-foreground text-xs uppercase tracking-wide';
+
+function AppChannelColumn({ appChannels, conn, onPick }: {
   appChannels: Array<AppChannel>;
   conn: LiveConnection;
+  onPick: (channel: string) => void;
 }) {
-  const connChannels = new Set(conn.channels);
+  const [filter, setFilter] = useState('');
+  const q = filter.toLowerCase();
+  const sorted = [...appChannels].sort(
+    (a, b) => b.subscribers - a.subscribers || a.name.localeCompare(b.name),
+  );
+  const shown = sorted.filter((ch) => ch.name.toLowerCase().includes(q));
+
   return (
-    <div className="flex flex-col gap-2">
-      <div className="font-medium text-sm">All channels on {conn.appName}</div>
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className={dockHeading}>Subscribed by this socket</div>
       <div className="flex flex-wrap gap-1">
-        {appChannels.map((ch) => (
-          <Badge key={ch.name} variant={connChannels.has(ch.name) ? 'accent' : 'outline'}>
-            {ch.name}
-            <span className="ms-1 text-muted-foreground tabular-nums">{ch.subscribers}</span>
-          </Badge>
-        ))}
+        {conn.channels.length === 0 ? (
+          <span className="text-muted-foreground text-xs">—</span>
+        ) : (
+          conn.channels.map((ch) => (
+            <Badge key={ch} variant="accent">{ch}</Badge>
+          ))
+        )}
       </div>
+      <div className={`${dockHeading} mt-3`}>
+        All channels on {conn.appName} ({appChannels.length})
+      </div>
+      <Input
+        aria-label="Filter channels"
+        onChange={(e) => setFilter(e.target.value)}
+        placeholder="Filter channels…"
+        value={filter}
+      />
+      <ScrollArea className="max-h-52 rounded-md border">
+        <div className="flex flex-col p-1">
+          {shown.length === 0 ? (
+            <span className="p-2 text-muted-foreground text-xs">No channels match.</span>
+          ) : (
+            shown.map((ch) => (
+              <button
+                className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs hover:bg-accent/10"
+                key={ch.name}
+                onClick={() => onPick(ch.name)}
+                type="button"
+              >
+                <span className="min-w-0 truncate font-mono">{ch.name}</span>
+                <span className={`shrink-0 tabular-nums ${ch.subscribers > 0 ? 'font-medium text-accent' : 'text-muted-foreground'}`}>
+                  {ch.subscribers} sub{ch.subscribers === 1 ? '' : 's'}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      </ScrollArea>
+      <span className="text-muted-foreground text-xs">Click a channel to fill the probe.</span>
     </div>
   );
 }
 
-function ConnectionDetail({ conn, missing, onError }: {
+function ConnectionDock({ conn, missing, onClose, onError }: {
   conn: LiveConnection | null;
   missing: boolean;
+  onClose: () => void;
   onError: (message: string) => void;
 }) {
   const appId = conn?.appId;
+  const [probeChannel, setProbeChannel] = useState('');
 
   const { data: channelsData } = useQuery({
     queryKey: ['app-channels', appId],
@@ -267,33 +311,56 @@ function ConnectionDetail({ conn, missing, onError }: {
   });
   const appChannels = channelsData?.channels ?? [];
 
+  if (conn === null) {
+    return (
+      <Card>
+        <CardPanel>
+          <ConnectionDetailEmpty missing={missing} />
+        </CardPanel>
+      </Card>
+    );
+  }
+
+  const channel = probeChannel || conn.channels[0] || '';
+
   return (
     <Card>
       <CardHeader>
-        <div>
-          <CardTitle>Connection detail</CardTitle>
-          <CardDescription>
-            {conn ? 'Inspect this socket and probe its channels.' : 'Pick a row to inspect a socket.'}
-          </CardDescription>
+        <div className="flex min-w-0 items-center gap-2">
+          <CardTitle className="truncate font-mono text-sm">{conn.connId}</CardTitle>
+          <CopyButton value={conn.connId} />
+          <span className="text-muted-foreground text-xs">
+            {conn.appName} · {conn.mode}
+          </span>
         </div>
+        <CardAction>
+          <Button onClick={onClose} size="xs" variant="ghost">✕ Close</Button>
+        </CardAction>
       </CardHeader>
-      <CardPanel className="flex flex-col gap-4">
-        {conn === null ? (
-          <ConnectionDetailEmpty missing={missing} />
-        ) : (
-          <>
-            <ConnectionDataList conn={conn} />
-            <Separator />
-            {appChannels.length > 0 ? (
-              <AppChannelList appChannels={appChannels} conn={conn} />
-            ) : null}
-            <div>
-              <div className="mb-3 font-medium text-sm">Probe channel</div>
-              <ProbePanel appChannels={appChannels} conn={conn} key={connKey(conn)} onError={onError} />
-            </div>
-          </>
-        )}
-      </CardPanel>
+      <Separator />
+      <div className="grid divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <section className={dockSection}>
+          <div className={dockHeading}>Identity</div>
+          <ConnectionDataList conn={conn} />
+        </section>
+        <section className={dockSection}>
+          <AppChannelColumn
+            appChannels={appChannels}
+            conn={conn}
+            onPick={setProbeChannel}
+          />
+        </section>
+        <section className={dockSection}>
+          <div className={dockHeading}>Probe</div>
+          <ProbePanel
+            appChannels={appChannels}
+            channel={channel}
+            conn={conn}
+            onChannelChange={setProbeChannel}
+            onError={onError}
+          />
+        </section>
+      </div>
     </Card>
   );
 }
@@ -307,12 +374,29 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
   });
   const [page, setPage] = useState(1);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [appFilter, setAppFilter] = useState('all');
+  const [modeFilter, setModeFilter] = useState('all');
 
   const connections = data?.connections ?? [];
-  const totalPages = Math.max(1, Math.ceil(connections.length / PAGE_SIZE));
+  const appItems = [
+    { value: 'all', label: 'All applications' },
+    ...[...new Set(connections.map((c) => `${c.appId}‖${c.appName}`))].map((pair) => {
+      const [id, name] = pair.split('‖');
+      return { value: id, label: name };
+    }),
+  ];
+  const q = query.toLowerCase();
+  const filtered = connections.filter((c) =>
+    (appFilter === 'all' || c.appId === appFilter) &&
+    (modeFilter === 'all' || c.mode === modeFilter) &&
+    (q === '' || [c.connId, c.appName, c.host].some((v) => v.toLowerCase().includes(q))),
+  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageRows = connections.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const selected = selectedKey ? (connections.find((c) => connKey(c) === selectedKey) ?? null) : null;
+  const subscriptionCount = connections.reduce((n, c) => n + c.channels.length, 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -322,36 +406,74 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
         updatedAt={data?.at}
       />
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Connected clients</CardTitle>
-              <CardDescription>
-                {data === null
-                  ? 'Loading live connections…'
-                  : `${connections.length} open WebSocket${connections.length === 1 ? '' : 's'} across all applications`}
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <CardPanel className="overflow-clip rounded-b-[inherit] p-0">
-            <Table
-              aria-label="Connected clients"
-              onSelectionChange={(keys) => {
-                if (keys === 'all') {return;}
-                const next = [...keys][0];
-                setSelectedKey(next === undefined ? null : String(next));
-              }}
-              selectedKeys={selectedKey === null ? new Set<string>() : new Set([selectedKey])}
-              selectionMode="single"
-            >
-              <TableHeader>
-                <TableHead id="connection" isRowHeader>Connection</TableHead>
-                <TableHead id="app">Application</TableHead>
-                <TableHead id="mode">Mode</TableHead>
-                <TableHead id="host">Host</TableHead>
-                <TableHead id="connected" align="end">Connected</TableHead>
-              </TableHeader>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          aria-label="Filter connections"
+          className="w-72"
+          onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+          placeholder="Filter by connection, app, host…"
+          value={query}
+        />
+        <Select
+          items={appItems}
+          onValueChange={(v) => { setAppFilter(String(v)); setPage(1); }}
+          value={appFilter}
+        >
+          <SelectTrigger aria-label="Filter by application" className="w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            {appItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
+        <Select
+          items={[
+            { value: 'all', label: 'All modes' },
+            { value: 'rth', label: 'rth' },
+            { value: 'pusher', label: 'pusher' },
+          ]}
+          onValueChange={(v) => { setModeFilter(String(v)); setPage(1); }}
+          value={modeFilter}
+        >
+          <SelectTrigger aria-label="Filter by mode" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            <SelectItem value="all">All modes</SelectItem>
+            <SelectItem value="rth">rth</SelectItem>
+            <SelectItem value="pusher">pusher</SelectItem>
+          </SelectPopup>
+        </Select>
+        <span className="ms-auto text-muted-foreground text-sm">
+          {filtered.length} socket{filtered.length === 1 ? '' : 's'} · {appItems.length - 1} app{appItems.length - 1 === 1 ? '' : 's'} · {subscriptionCount} subscription{subscriptionCount === 1 ? '' : 's'}
+        </span>
+      </div>
+
+      <Card>
+        <CardPanel className="overflow-clip rounded-b-[inherit] rounded-t-[inherit] p-0">
+          <Table
+            aria-label="Connected clients"
+            onSelectionChange={(keys) => {
+              if (keys === 'all') {return;}
+              const next = [...keys][0];
+              setSelectedKey(next === undefined ? null : String(next));
+            }}
+            selectedKeys={selectedKey === null ? new Set<string>() : new Set([selectedKey])}
+            selectionMode="single"
+          >
+            <TableHeader>
+              <TableHead aria-label="Status" id="status" />
+              <TableHead id="connection" isRowHeader>Connection</TableHead>
+              <TableHead id="app">Application</TableHead>
+              <TableHead id="mode">Mode</TableHead>
+              <TableHead id="host">Host</TableHead>
+              <TableHead id="channels">Channels</TableHead>
+              <TableHead id="connected" align="end">Connected</TableHead>
+            </TableHeader>
               <TableBody
                 renderEmptyState={() => (
                   <Empty className="px-6 py-12">
@@ -369,10 +491,14 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
               >
                 {pageRows.map((conn) => (
                   <TableRow
+                    className="cursor-pointer"
                     id={connKey(conn)}
                     key={connKey(conn)}
                     textValue={conn.connId}
                   >
+                    <TableCell>
+                      <span aria-label="Connected" className="block size-2 rounded-full bg-success" role="img" />
+                    </TableCell>
                     <TableCell>
                       <span className="font-mono text-xs">{conn.connId}</span>
                     </TableCell>
@@ -390,6 +516,11 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
                     <TableCell>
                       <span className="font-mono text-xs">{conn.host || '—'}</span>
                     </TableCell>
+                    <TableCell>
+                      <span className="text-muted-foreground text-xs tabular-nums">
+                        {conn.channels.length}
+                      </span>
+                    </TableCell>
                     <TableCell align="end">
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {formatConnectedAt(conn.connectedAt)}
@@ -399,7 +530,7 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
                 ))}
               </TableBody>
             </Table>
-            {connections.length > PAGE_SIZE ? (
+            {filtered.length > PAGE_SIZE ? (
               <div className="border-border border-t px-4 py-2">
                 <Pagination className="mx-0 w-full justify-between">
                   <PaginationStatus page={currentPage} total={totalPages} />
@@ -423,13 +554,15 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
           </CardPanel>
         </Card>
 
-        <ConnectionDetail
-          conn={selected}
-          key={selected?.appId ?? 'none'}
-          missing={selectedKey !== null && selected === null}
-          onError={onError}
-        />
-      </div>
+        {selectedKey !== null ? (
+          <ConnectionDock
+            conn={selected}
+            key={connKey(selected ?? { appId: '', connId: 'gone' })}
+            missing={selected === null}
+            onClose={() => setSelectedKey(null)}
+            onError={onError}
+          />
+        ) : null}
     </div>
   );
 }
