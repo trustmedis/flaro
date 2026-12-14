@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 
 const PORT = Number(process.env.PUSHER_TEST_PORT ?? 8791);
-const ADMIN_SECRET = process.env.PUSHER_TEST_ADMIN_SECRET ?? 'pusher-compat-admin-secret';
 const BASE = `http://127.0.0.1:${PORT}`;
+const FALLBACK_SECRET = 'pusher-compat-admin-secret';
 
 export default async function setup() {
   const workerDir = path.resolve(import.meta.dirname, '..');
@@ -14,7 +14,12 @@ export default async function setup() {
   mkdirSync(persistDir, { recursive: true });
   const devVarsPath = path.join(workerDir, '.dev.vars');
   const devVars = existsSync(devVarsPath) ? readFileSync(devVarsPath, 'utf8') : '';
-  if (!/^ADMIN_SECRET=.+/m.test(devVars)) {
+  const existing = devVars.match(/^ADMIN_SECRET=(.+)$/m)?.[1]?.trim();
+  // Use the .dev.vars secret when one is already configured — helpers.ts does
+  // the same — otherwise fall back and persist the fallback so the worker
+  // under test shares it.
+  const ADMIN_SECRET = existing ?? process.env.PUSHER_TEST_ADMIN_SECRET ?? FALLBACK_SECRET;
+  if (!existing) {
     writeFileSync(devVarsPath, `${devVars.replace(/\s*$/, '')}${devVars.trim() ? '\n' : ''}ADMIN_SECRET=${ADMIN_SECRET}\n`);
   }
 
