@@ -184,6 +184,9 @@ export class ApplicationDO extends DurableObject<Env> {
       }
       state.subs.clear();
       if (this.conns.delete(state.connId)) {this.disconnectWindow.push(Date.now());}
+      // Clear the stale claims too: a mid-close socket still lists in
+      // getWebSockets() and a rebuild would resurrect it from its attachment.
+      try { state.ws.serializeAttachment(null); } catch { /* already closed */ }
       state.ws.close(4009, 'attachment limit');
       return;
     }
@@ -596,6 +599,9 @@ export class ApplicationDO extends DurableObject<Env> {
     }
     state.subs.clear();
     if (this.conns.delete(state.connId)) {this.disconnectWindow.push(Date.now());}
+    // Clear the stale claims before closing: while the socket still lists in
+    // getWebSockets(), a rebuild would resurrect it from its attachment.
+    try { state.ws.serializeAttachment(null); } catch { /* already closed */ }
     try { state.ws.close(1011, 'slow consumer'); } catch { /* already closed */ }
   }
 
@@ -603,6 +609,7 @@ export class ApplicationDO extends DurableObject<Env> {
     this.ensureIndex();
     let closed = 0;
     for (const ws of this.ctx.getWebSockets()) {
+      try { ws.serializeAttachment(null); } catch { /* ignore */ }
       try { ws.close(4001, reason); closed++; } catch { /* ignore */ }
     }
     this.conns.clear();

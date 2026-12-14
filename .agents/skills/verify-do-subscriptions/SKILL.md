@@ -47,13 +47,13 @@ If the code's real steps no longer match the model — a subscribe split into mu
 - `Subscribe`/`Unsubscribe`/`Publish` are atomic steps. If the implementation splits a subscribe into multiple awaits (attachment write, then index update, with a yield between), split the model the same way — that interleaving is where races live.
 - `Publish` requires `awake`: a publish to a hibernated DO wakes it and rebuilds before fan-out. If the implementation can fan out without rebuilding, the model is wrong — fix the model.
 - Token auth, rate limits, payload validation, and cross-DO routing are out of scope — those are covered by live drives in `verify-flaro`.
+- `Connect` requires `~drained`: the DO's own `fetch()` would revive a drained DO (`drained = false`), so the gate models the *routes'* refusal to connect to a disabled app (`verifyApiKey`/`verifySubscriberToken`/`verifyPusherSignature` all check `status === 'active'`). If a re-enable path ever exists, drop the guard and re-check.
 
 ## Coverage record
 
 - Spec source: `docs/prd/PRD-01-realtime-core.md` FR-02/FR-04/FR-05 and acceptance criteria; `docs/prd/PRD-02-auth-application-management.md` FR-06 isolation.
-- Code coverage: PENDING — no implementation exists yet. When the DO lands, record the source files and functions each action maps to (expected: the application Durable Object class, its `webSocketMessage`/subscribe handlers, attachment serialize/deserialize, and the publish RPC) and the sync commit here.
-- Sync anchor: `docs/prd/` as of 2026-11-18. This checkout has no VCS — record commits here once the repo is under version control.
-- Last confirmed describing the code: never. The model was proven against the PRD spec at generation time — it passes on the correct model and fails on broken variants (subscribe that skips the attachment write; wake that rebuilds an empty index) — but has not yet been mapped to real code.
+- Code coverage: actions map to `apps/worker/src/do/application-do.ts` — `Connect` = `fetch()` WS accept + attachment write; `CloseStart` = `dropConnection`/`persistAttachment` oversize/`disconnectAll`'s per-socket `ws.close()` (all clear the attachment first); `CloseFinish` = `webSocketClose`/`webSocketError`; `DisconnectAll` = `disconnectAll`; `Rebuild` = `ensureIndex`; `Hibernate`/`Wake` = the runtime hibernation boundary; `Subscribe`/`Unsubscribe` = `handleSubscribe`/`handleUnsubscribe`/`handlePusherMessage`; `Publish` = `publishEvent`.
+- Last confirmed describing the code: 2026-12-14 — model re-derived from the implementation after the state-invariant audit (lazy `indexBuilt` rebuild, `drained` flag, attachment-clearing on teardown). Passes at 3 conns x 2 channels (680 distinct states); a mutant without attachment-clearing and `drained` fails `PersistedMatchesDesired` at the `CloseStart` step, matching the pre-fix code.
 
 ## Maintenance
 

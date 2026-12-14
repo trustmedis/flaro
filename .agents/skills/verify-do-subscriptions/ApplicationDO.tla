@@ -2,143 +2,211 @@
 EXTENDS Integers, FiniteSets
 
 (***************************************************************************)
-(* Model of the Flaro application Durable Object's subscription   *)
-(* bookkeeping, per docs/prd/PRD-01 (FR-02 subscriptions, FR-04 wire      *)
-(* protocol, FR-05 recovery) and docs/prd/PRD-02 (app isolation).         *)
-(*                                                                        *)
-(* Three stores mirror the real implementation:                           *)
-(*   subs      - the logical subscription set <<conn, channel>> the       *)
-(*               client successfully holds (the spec truth).              *)
-(*   persisted - per-connection WebSocket attachment claims; the only     *)
-(*               state that survives hibernation (PRD-01: attachments     *)
-(*               must carry enough metadata to rebuild the in-memory      *)
-(*               subscription index).                                     *)
-(*   live      - the in-memory index the DO fans out over. Empty while    *)
-(*               hibernated; rebuilt from persisted on Wake.              *)
-(*   awake     - whether the DO is actively serving (FALSE = hibernated). *)
-(*   violations- count of delivery mismatches observed at Publish.        *)
-(*                                                                        *)
-(* Publish requires awake: a publish RPC to a hibernated DO wakes it and *)
-(* rebuilds live from attachments before fan-out. Wake is a separate     *)
-(* step, so the ordering the property depends on is explicit in the      *)
-(* model.                                                                 *)
+(* Model of the Flaro application Durable Object's subscription bookkeeping, *)
+(* synced to apps/worker/src/do/application-do.ts (the ConnState/attachment  *)
+(* split, ensureIndex lazy rebuild, and the drained flag that keeps closed   *)
+(* sockets from resurrecting after disconnectAll).                           *)
+(*                                                                          *)
+(* Stores mirrored to code:                                                 *)
+(*   attached   - ctx.getWebSockets() sockets that carry an attachment.      *)
+(*                Server-closed sockets keep listing (with stale claims)     *)
+(*                until their close event lands.                            *)
+(*   closing    - sockets whose close was initiated (dropConnection or       *)
+(*                disconnectAll) but whose webSocketClose has not run.       *)
+(*   subs       - the logical subscription set <<conn, channel>> (the spec   *)
+(*                truth of what live clients hold).                         *)
+(*   persisted  - per-socket attachment claims; the only state surviving     *)
+(*                hibernation.                                              *)
+(*   live       - the in-memory fan-out index (conns + channelIndex).        *)
+(*   awake      - FALSE while the DO is hibernated (live index dropped).     *)
+(*   built      - indexBuilt: ensureIndex only rebuilds while FALSE.         *)
+(*   drained    - set by disconnectAll: ensureIndex stays a no-op so         *)
+(*                mid-close sockets cannot resurrect into the index.         *)
+(*   violations - delivery mismatches counted at Publish.                   *)
 (***************************************************************************)
 
 CONSTANTS Conns, Channels
 
-VARIABLES attached, subs, persisted, live, awake, violations
+VARIABLES attached, closing, subs, persisted, live, awake, built, drained, violations
 
-vars == <<attached, subs, persisted, live, awake, violations>>
+vars == <<attached, closing, subs, persisted, live, awake, built, drained, violations>>
 
 ConnCh == Conns \X Channels
 
 TypeOK ==
     /\ attached \subseteq Conns
+    /\ closing \subseteq attached
     /\ subs \subseteq ConnCh
     /\ persisted \in [Conns -> SUBSET Channels]
     /\ live \subseteq ConnCh
     /\ awake \in BOOLEAN
+    /\ built \in BOOLEAN
+    /\ drained \in BOOLEAN
     /\ violations \in Nat
 
 Init ==
     /\ attached = {}
+    /\ closing = {}
     /\ subs = {}
     /\ persisted = [c \in Conns |-> {}]
     /\ live = {}
     /\ awake = TRUE
+    /\ built = FALSE
+    /\ drained = FALSE
     /\ violations = 0
 
-(* Client completes the WebSocket upgrade; the DO accepts it with the
-   Hibernation API. *)
+(* fetch(): accepts the socket, writes a fresh attachment with no subs. It
+   does NOT set built — the next ensureIndex rebuilds the whole index and
+   picks this socket up from its attachment, so hibernated survivors stay
+   indexed. The ~drained guard is the routes' gate: the worker refuses new
+   connections on a disabled app, so fetch never revives a drained DO. *)
 Connect(c) ==
     /\ c \in Conns
     /\ c \notin attached
+    /\ ~drained
     /\ attached' = attached \cup {c}
     /\ persisted' = [persisted EXCEPT ![c] = {}]
-    /\ UNCHANGED <<subs, live, awake, violations>>
+    /\ UNCHANGED <<closing, subs, live, awake, built, drained, violations>>
 
-(* Socket closes: the connection and everything keyed to it is gone. *)
-Disconnect(c) ==
-    /\ c \in attached
-    /\ attached' = attached \ {c}
+(* ws.close() initiated by the DO (dropConnection on a send failure, or one
+   socket inside disconnectAll): the conn leaves every index eagerly and its
+   attachment claims are cleared, so a rebuild while the socket still lists
+   cannot resurrect it. The socket keeps listing until the close event. *)
+CloseStart(c) ==
+    /\ c \in attached \ closing
+    /\ closing' = closing \cup {c}
     /\ subs' = {p \in subs : p[1] # c}
     /\ live' = {p \in live : p[1] # c}
     /\ persisted' = [persisted EXCEPT ![c] = {}]
-    /\ UNCHANGED <<awake, violations>>
+    /\ UNCHANGED <<attached, awake, built, drained, violations>>
 
-(* Successful subscribe: logical set, attachment claims, and live index
-   all update together. Repeated subscribe is the same action -- subs is a
-   set, so a duplicate request changes nothing (idempotent by construction). *)
+(* webSocketClose: the socket leaves getWebSockets() and its attachment dies.
+   The handler scrubs the conn from subs/live too, so a conn a rebuild
+   resurrected while mid-close is still removed. Also covers client-initiated
+   closes, which reach the same handler in one atomic step. *)
+CloseFinish(c) ==
+    /\ c \in attached
+    /\ attached' = attached \ {c}
+    /\ closing' = closing \ {c}
+    /\ persisted' = [persisted EXCEPT ![c] = {}]
+    /\ subs' = {p \in subs : p[1] # c}
+    /\ live' = {p \in live : p[1] # c}
+    /\ UNCHANGED <<awake, built, drained, violations>>
+
+(* disconnectAll (admin app.disable): attachments cleared and ws.close() on
+   every listed socket — they all enter closing with empty claims — then every
+   index is cleared and drained blocks any rebuild that would resurrect them. *)
+DisconnectAll ==
+    /\ closing' = closing \cup attached
+    /\ persisted' = [c \in Conns |-> {}]
+    /\ subs' = {}
+    /\ live' = {}
+    /\ built' = TRUE
+    /\ drained' = TRUE
+    /\ UNCHANGED <<attached, awake, violations>>
+
+(* ensureIndex: the lazy rebuild at the top of every handler. Rebuilds live
+   from the attachments of sockets still listed — including mid-close ones,
+   which is exactly what drained exists to prevent after disconnectAll.
+   It never touches subs: logical subscriptions only change through client
+   subscribe/unsubscribe and conn teardown. *)
+Rebuild ==
+    /\ awake
+    /\ ~built
+    /\ ~drained
+    /\ built' = TRUE
+    /\ live' = {p \in ConnCh : p[1] \in attached /\ p[2] \in persisted[p[1]]}
+    /\ UNCHANGED <<attached, closing, subs, persisted, awake, drained, violations>>
+
+(* The DO hibernates: the in-memory index is dropped and must be rebuilt on
+   wake (built := FALSE); attachments keep each conn's subscription claims. *)
+Hibernate ==
+    /\ awake
+    /\ awake' = FALSE
+    /\ live' = {}
+    /\ built' = FALSE
+    /\ UNCHANGED <<attached, closing, subs, persisted, drained, violations>>
+
+(* The DO wakes; the index stays empty until the first handler's ensureIndex
+   (Rebuild) restores it from attachments. *)
+Wake ==
+    /\ ~awake
+    /\ awake' = TRUE
+    /\ UNCHANGED <<attached, closing, subs, persisted, live, built, drained, violations>>
+
+(* Successful subscribe: logical set, attachment claims and live index all
+   update together. Requires built — a message handler always runs
+   ensureIndex first, and while drained conns lookup fails so nothing lands. *)
 Subscribe(c, ch) ==
     /\ awake
-    /\ c \in attached
+    /\ built
+    /\ ~drained
+    /\ c \in attached \ closing
     /\ ch \in Channels
     /\ <<c, ch>> \notin subs
     /\ subs' = subs \cup {<<c, ch>>}
     /\ live' = live \cup {<<c, ch>>}
     /\ persisted' = [persisted EXCEPT ![c] = persisted[c] \cup {ch}]
-    /\ UNCHANGED <<attached, awake, violations>>
+    /\ UNCHANGED <<attached, closing, awake, built, drained, violations>>
 
 Unsubscribe(c, ch) ==
     /\ awake
-    /\ c \in attached
+    /\ built
+    /\ ~drained
+    /\ c \in attached \ closing
     /\ <<c, ch>> \in subs
     /\ subs' = subs \ {<<c, ch>>}
     /\ live' = live \ {<<c, ch>>}
     /\ persisted' = [persisted EXCEPT ![c] = persisted[c] \ {ch}]
-    /\ UNCHANGED <<attached, awake, violations>>
+    /\ UNCHANGED <<attached, closing, awake, built, drained, violations>>
 
-(* The DO hibernates: the in-memory index is dropped; socket attachments
-   (persisted) retain each connection's subscription claims. *)
-Hibernate ==
-    /\ awake
-    /\ awake' = FALSE
-    /\ live' = {}
-    /\ UNCHANGED <<attached, subs, persisted, violations>>
-
-(* The DO wakes (publish RPC or inbound frame) and rebuilds the in-memory
-   index from the attachments. *)
-Wake ==
-    /\ ~awake
-    /\ awake' = TRUE
-    /\ live' = {p \in ConnCh : p[1] \in attached /\ p[2] \in persisted[p[1]]}
-    /\ UNCHANGED <<attached, subs, persisted, violations>>
-
-(* Fan-out: every attached connection subscribed to ch in the LIVE index
-   receives the event. violations counts how far actual delivery strays
-   from the spec truth (subs restricted to attached connections). *)
+(* Fan-out: delivery targets are live, non-closing sockets. expected = the
+   spec truth (subs held by live sockets); actual = what the live index would
+   send to. A resurrected mid-close conn shows up in actual only; a lost
+   survivor of hibernation in expected only. *)
 Publish(ch) ==
     /\ awake
+    /\ built
     /\ ch \in Channels
-    /\ LET expected == {c \in attached : <<c, ch>> \in subs}
-           actual   == {c \in attached : <<c, ch>> \in live}
+    /\ LET eligible == attached \ closing
+           expected == {c \in eligible : <<c, ch>> \in subs}
+           actual   == {c \in eligible : <<c, ch>> \in live}
        IN  /\ violations' = violations
               + Cardinality(expected \ actual)
               + Cardinality(actual \ expected)
-           /\ UNCHANGED <<attached, subs, persisted, live, awake>>
+           /\ UNCHANGED <<attached, closing, subs, persisted, live, awake, built, drained, violations>>
 
 (* Spec truth for the fan-out index while awake. *)
-DesiredLive == {<<c, ch>> \in subs : c \in attached}
+DesiredLive == {<<c, ch>> \in subs : c \in attached \ closing}
 
-(* The attachment must always mirror the logical subscriptions of every
-   attached connection -- this is what makes hibernation lossless. *)
+(* The attachment must mirror the logical subscriptions of every listed
+   connection — including closing ones: teardown clears their claims before
+   the socket leaves, so persisted[c] = {} = their (removed) subs. *)
 PersistedMatchesDesired ==
     \A c \in attached : persisted[c] = {ch \in Channels : <<c, ch>> \in subs}
 
-(* While awake, the fan-out index must equal the logical subscriptions. *)
-LiveMatchesDesiredWhenAwake ==
-    awake => live = DesiredLive
+(* While awake with a built index and not drained, the fan-out index must
+   equal the logical subscriptions of live connections. *)
+LiveMatchesDesired ==
+    (awake /\ built /\ ~drained) => live = DesiredLive
+
+(* After disconnectAll the index is dead: nothing subscribable survives. *)
+DrainedMeansDead ==
+    drained => live = {} /\ subs = {}
 
 (* No publish ever delivered to the wrong set of connections. *)
 NoDeliveryErrors == violations = 0
 
 Next ==
     \/ \E c \in Conns : Connect(c)
-    \/ \E c \in Conns : Disconnect(c)
-    \/ \E c \in Conns, ch \in Channels : Subscribe(c, ch)
-    \/ \E c \in Conns, ch \in Channels : Unsubscribe(c, ch)
+    \/ \E c \in Conns : CloseStart(c)
+    \/ \E c \in Conns : CloseFinish(c)
+    \/ DisconnectAll
+    \/ Rebuild
     \/ Hibernate
     \/ Wake
+    \/ \E c \in Conns, ch \in Channels : Subscribe(c, ch)
+    \/ \E c \in Conns, ch \in Channels : Unsubscribe(c, ch)
     \/ \E ch \in Channels : Publish(ch)
 
 Spec == Init /\ [][Next]_vars
