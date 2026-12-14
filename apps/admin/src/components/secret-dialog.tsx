@@ -23,13 +23,18 @@ interface SecretDialogProps {
 
 export function SecretDialog({ secret, onClose }: SecretDialogProps) {
   return (
-    <Dialog open={secret !== null} onOpenChange={(open) => { if (!open) {onClose();} }}>
+    <Dialog
+      open={secret !== null}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
+    >
       <DialogPopup>
         <DialogHeader>
           <DialogTitle>{secret?.title}</DialogTitle>
-          <DialogDescription>
-            Shown once — store it somewhere safe.
-          </DialogDescription>
+          <DialogDescription>Shown once — store it somewhere safe.</DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <CodeBlock copyable mask size="sm" value={secret?.value ?? ''} />

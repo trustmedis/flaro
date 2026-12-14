@@ -23,7 +23,10 @@ import { LiveRefreshHeader } from './live-refresh-header';
 const POLL_MS = 3000;
 const TIMELINE_MINUTES = 60;
 
-interface TimelineSeries { buckets: Array<number>; key: string }
+interface TimelineSeries {
+  buckets: Array<number>;
+  key: string;
+}
 
 function toSeries(at: string, series: Array<TimelineSeries>) {
   const now = new Date(at).getTime();
@@ -33,7 +36,12 @@ function toSeries(at: string, series: Array<TimelineSeries>) {
   }));
 }
 
-function MetricCard({ icon: Icon, label, tone, value }: {
+function MetricCard({
+  icon: Icon,
+  label,
+  tone,
+  value,
+}: {
   icon: PhosphorIcon;
   label: string;
   tone: 'accent' | 'neutral' | 'success' | 'warning';
@@ -58,7 +66,13 @@ function MetricCard({ icon: Icon, label, tone, value }: {
   );
 }
 
-function ChartCard({ data, description, formatValue, series, title }: {
+function ChartCard({
+  data,
+  description,
+  formatValue,
+  series,
+  title,
+}: {
   data: ReturnType<typeof toSeries>;
   description: string;
   formatValue?: (value: number) => string;
@@ -92,14 +106,24 @@ function ChartCard({ data, description, formatValue, series, title }: {
 const MEGABYTE = 1_048_576;
 
 function formatMegabytes(value: number): string {
-  if (value === 0) {return '0 MB';}
-  if (value >= 10) {return `${value.toFixed(1)} MB`;}
-  if (value >= 0.1) {return `${value.toFixed(2)} MB`;}
+  if (value === 0) {
+    return '0 MB';
+  }
+  if (value >= 10) {
+    return `${value.toFixed(1)} MB`;
+  }
+  if (value >= 0.1) {
+    return `${value.toFixed(2)} MB`;
+  }
   return `${value.toPrecision(2)} MB`;
 }
 
 export function DashboardView() {
-  const { data: stats, isRefetching, refetch } = useQuery({
+  const {
+    data: stats,
+    isRefetching,
+    refetch,
+  } = useQuery({
     queryKey: ['stats'],
     queryFn: () => api<LiveStatsResponse>('/stats'),
     refetchInterval: POLL_MS,
@@ -111,7 +135,9 @@ export function DashboardView() {
   return (
     <div className="flex flex-col gap-5">
       <LiveRefreshHeader
-        onRefresh={() => { void refetch(); }}
+        onRefresh={() => {
+          void refetch();
+        }}
         refreshing={isRefetching}
         updatedAt={stats?.at}
       />
@@ -145,41 +171,77 @@ export function DashboardView() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          data={stats ? toSeries(stats.at, [{ buckets: stats.totals.eventsTimeline, key: 'events' }]) : []}
+          data={
+            stats
+              ? toSeries(stats.at, [{ buckets: stats.totals.eventsTimeline, key: 'events' }])
+              : []
+          }
           description={`Published events across all applications, last ${TIMELINE_MINUTES} minutes.`}
           series={[{ key: 'events', label: 'Events' }]}
           title="Events per minute"
         />
         <ChartCard
-          data={stats ? toSeries(stats.at, [{ buckets: stats.totals.deliveredTimeline, key: 'delivered' }]) : []}
+          data={
+            stats
+              ? toSeries(stats.at, [{ buckets: stats.totals.deliveredTimeline, key: 'delivered' }])
+              : []
+          }
           description={`Event frames fanned out to subscribers, last ${TIMELINE_MINUTES} minutes.`}
           series={[{ key: 'delivered', label: 'Delivered' }]}
           title="Delivered events per minute"
         />
         <ChartCard
-          data={stats ? toSeries(stats.at, [
-            { buckets: stats.totals.bandwidthInTimeline.map((v) => v / MEGABYTE), key: 'in' },
-            { buckets: stats.totals.bandwidthOutTimeline.map((v) => v / MEGABYTE), key: 'out' },
-          ]) : []}
+          data={
+            stats
+              ? toSeries(stats.at, [
+                  { buckets: stats.totals.bandwidthInTimeline.map((v) => v / MEGABYTE), key: 'in' },
+                  {
+                    buckets: stats.totals.bandwidthOutTimeline.map((v) => v / MEGABYTE),
+                    key: 'out',
+                  },
+                ])
+              : []
+          }
           description={`WebSocket megabytes in and out of all applications, last ${TIMELINE_MINUTES} minutes.`}
           formatValue={formatMegabytes}
-          series={[{ key: 'in', label: 'In' }, { key: 'out', label: 'Out' }]}
+          series={[
+            { key: 'in', label: 'In' },
+            { key: 'out', label: 'Out' },
+          ]}
           title="Bandwidth per minute (MB)"
         />
         <ChartCard
-          data={stats ? toSeries(stats.at, [{ buckets: stats.totals.connectionsTimeline, key: 'connections' }]) : []}
+          data={
+            stats
+              ? toSeries(stats.at, [
+                  { buckets: stats.totals.connectionsTimeline, key: 'connections' },
+                ])
+              : []
+          }
           description={`Subscriber and Pusher connections opened, last ${TIMELINE_MINUTES} minutes.`}
           series={[{ key: 'connections', label: 'Connections' }]}
           title="New connections per minute"
         />
         <ChartCard
-          data={stats ? toSeries(stats.at, [{ buckets: stats.totals.subscriptionsTimeline, key: 'subscriptions' }]) : []}
+          data={
+            stats
+              ? toSeries(stats.at, [
+                  { buckets: stats.totals.subscriptionsTimeline, key: 'subscriptions' },
+                ])
+              : []
+          }
           description={`Channel subscriptions created, last ${TIMELINE_MINUTES} minutes.`}
           series={[{ key: 'subscriptions', label: 'Subscriptions' }]}
           title="New subscriptions per minute"
         />
         <ChartCard
-          data={stats ? toSeries(stats.at, [{ buckets: stats.totals.disconnectionsTimeline, key: 'disconnections' }]) : []}
+          data={
+            stats
+              ? toSeries(stats.at, [
+                  { buckets: stats.totals.disconnectionsTimeline, key: 'disconnections' },
+                ])
+              : []
+          }
           description={`Connections closed or dropped, last ${TIMELINE_MINUTES} minutes.`}
           series={[{ key: 'disconnections', label: 'Disconnections' }]}
           title="Disconnections per minute"

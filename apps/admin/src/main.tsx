@@ -39,7 +39,9 @@ const queryClient = new QueryClient({
 });
 
 const root = document.getElementById('root');
-if (!root) {throw new Error('missing #root element');}
+if (!root) {
+  throw new Error('missing #root element');
+}
 createRoot(root).render(
   <StrictMode>
     <ClerkProvider

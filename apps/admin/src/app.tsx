@@ -51,7 +51,10 @@ import { SecretDialog } from './components/secret-dialog';
 import { TestConsoleView } from './components/test-console-view';
 import { notify } from './notify';
 
-const NAV_GROUPS: Array<{ label: string; items: Array<{ path: string; label: string; icon: PhosphorIcon }> }> = [
+const NAV_GROUPS: Array<{
+  label: string;
+  items: Array<{ path: string; label: string; icon: PhosphorIcon }>;
+}> = [
   {
     label: 'Manage',
     items: [
@@ -73,11 +76,15 @@ const NAV_GROUPS: Array<{ label: string; items: Array<{ path: string; label: str
 
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
-
 function initialsOf(name: string, email: string): string {
   const source = name.trim() || email;
   const parts = source.split(/[\s@._-]+/).filter(Boolean);
-  return parts.slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || '?';
+  return (
+    parts
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || '?'
+  );
 }
 
 export default function App() {
@@ -86,11 +93,17 @@ export default function App() {
   const queryClient = useQueryClient();
 
   const logout = useCallback(() => {
-    if (isSignedIn) { void signOut(); }
+    if (isSignedIn) {
+      void signOut();
+    }
   }, [isSignedIn, signOut]);
 
   useEffect(() => {
-    if (!isSignedIn) { setTokenGetter(null); setAuthFailureHandler(null); return; }
+    if (!isSignedIn) {
+      setTokenGetter(null);
+      setAuthFailureHandler(null);
+      return;
+    }
     setTokenGetter(getToken);
     setAuthFailureHandler(logout);
   }, [isSignedIn, getToken, logout]);
@@ -116,9 +129,11 @@ export default function App() {
   }, [title]);
 
   const run = (fn: () => Promise<void>) => {
-    fn().then(() => queryClient.invalidateQueries()).catch((error: unknown) => {
-      notify.error(error instanceof Error ? error.message : String(error));
-    });
+    fn()
+      .then(() => queryClient.invalidateQueries())
+      .catch((error: unknown) => {
+        notify.error(error instanceof Error ? error.message : String(error));
+      });
   };
 
   if (!isLoaded) {
@@ -184,11 +199,7 @@ export default function App() {
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <AccountCard
-            accountId={account.id}
-            accounts={[account]}
-            onSignOut={logout}
-          />
+          <AccountCard accountId={account.id} accounts={[account]} onSignOut={logout} />
         </SidebarFooter>
       </DashboardShellSidebar>
 
@@ -234,11 +245,7 @@ export default function App() {
                 <AuditLogView audit={audit} />
               </Route>
               <Route path="/quickstart">
-                <QuickStartView
-                  appId={activeAppId}
-                  apps={apps}
-                  onAppIdChange={setActiveAppId}
-                />
+                <QuickStartView appId={activeAppId} apps={apps} onAppIdChange={setActiveAppId} />
               </Route>
               <Route>
                 <Redirect replace to="/" />

@@ -52,7 +52,11 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
   const logSeq = useRef(0);
 
   const tlog = (kind: LogKind, message: string) => {
-    const entry = { id: ++logSeq.current, kind, line: `${new Date().toLocaleTimeString()} ${message}` };
+    const entry = {
+      id: ++logSeq.current,
+      kind,
+      line: `${new Date().toLocaleTimeString()} ${message}`,
+    };
     setTestLog((log) => [...log.slice(-150), entry]);
   };
   const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
@@ -152,7 +156,10 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
     try {
       JSON.parse(data || '{}');
     } catch (error) {
-      tlog('publisher', `publish error invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
+      tlog(
+        'publisher',
+        `publish error invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+      );
       return;
     }
     run(async () => {
@@ -270,7 +277,9 @@ export function TestConsoleView({ apps, appId, onAppIdChange, run }: TestConsole
         <CardHeader>
           <div>
             <CardTitle>Log</CardTitle>
-            <CardDescription>Connection lifecycle, WebSocket frames, and publish results.</CardDescription>
+            <CardDescription>
+              Connection lifecycle, WebSocket frames, and publish results.
+            </CardDescription>
           </div>
           <CardAction>
             <Button onClick={() => setTestLog([])} size="xs" variant="ghost">

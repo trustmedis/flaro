@@ -33,8 +33,7 @@ export function QuickStartView({ apps, appId, onAppIdChange }: QuickStartViewPro
     ? `  wssPort: 443,\n  forceTLS: true,`
     : `  wsPort: ${location.port || 80},\n  forceTLS: false,`;
 
-  const snippet = `// ——— browser: subscribe with pusher-js ———
-import Pusher from 'pusher-js';
+  const listenerSnippet = `import Pusher from 'pusher-js';
 
 const pusher = new Pusher('${app}', {
   wsHost: '${host}',
@@ -47,10 +46,9 @@ ${wsLines}
 const channel = pusher.subscribe('public:orders');
 channel.bind('order.created', (data) => {
   console.log('received', data);
-});
+});`;
 
-// ——— backend: publish via raw API call (Node.js) ———
-import { createHash, createHmac } from 'node:crypto';
+  const publisherSnippet = `import { createHash, createHmac } from 'node:crypto';
 
 const APP_ID = '${app}';
 const SECRET = '<tokenSecret>'; // from Manage app → token secret
@@ -80,8 +78,8 @@ await publish('public:orders', 'order.created', { orderId: 42, status: 'paid' })
         <div>
           <CardTitle>Quick start</CardTitle>
           <CardDescription>
-            Pusher-compatible — the browser uses <Code>pusher-js</Code> and the backend a raw
-            API call with the standard Pusher HMAC signature. <Code>key</Code> is the appId,
+            Pusher-compatible — the browser uses <Code>pusher-js</Code> and the backend a raw API
+            call with the standard Pusher HMAC signature. <Code>key</Code> is the appId,
             <Code> secret</Code> is the tokenSecret.
           </CardDescription>
         </div>
@@ -107,7 +105,14 @@ await publish('public:orders', 'order.created', { orderId: 42, status: 'paid' })
             </SelectPopup>
           </Select>
         </Field>
-        <CodeBlock copyable language="tsx" value={snippet} />
+        <div>
+          <div className="mb-2 font-medium text-sm">Listener — browser</div>
+          <CodeBlock copyable language="tsx" value={listenerSnippet} />
+        </div>
+        <div>
+          <div className="mb-2 font-medium text-sm">Publisher — backend</div>
+          <CodeBlock copyable language="tsx" value={publisherSnippet} />
+        </div>
       </CardPanel>
     </Card>
   );

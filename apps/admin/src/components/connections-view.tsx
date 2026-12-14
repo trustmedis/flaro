@@ -4,13 +4,7 @@ import type { FormEvent } from 'react';
 import { PaperPlaneTiltIcon, PlugsConnectedIcon } from '@phosphor-icons/react/dist/ssr';
 import { Badge } from '@/siteplane/components/badge';
 import { Button } from '@/siteplane/components/button';
-import {
-  Card,
-  CardAction,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from '@/siteplane/components/card';
+import { Card, CardAction, CardHeader, CardPanel, CardTitle } from '@/siteplane/components/card';
 import { CodeBlock } from '@/siteplane/components/code';
 import { CopyButton } from '@/siteplane/components/copy-button';
 import {
@@ -56,7 +50,13 @@ import {
 import { Textarea } from '@/siteplane/components/textarea';
 import { api } from '../api';
 import { notify } from '../notify';
-import type { AppChannel, AppChannelsResponse, ConnectionsResponse, LiveConnection, ProbeResult } from '../api';
+import type {
+  AppChannel,
+  AppChannelsResponse,
+  ConnectionsResponse,
+  LiveConnection,
+  ProbeResult,
+} from '../api';
 import { LiveRefreshHeader } from './live-refresh-header';
 
 const POLL_MS = 3000;
@@ -65,11 +65,17 @@ const PAGE_SIZE = 10;
 const connKey = (conn: Pick<LiveConnection, 'appId' | 'connId'>) => `${conn.appId}:${conn.connId}`;
 
 function formatConnectedAt(ts: number): string {
-  if (!ts) {return '—';}
+  if (!ts) {
+    return '—';
+  }
   const seconds = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (seconds < 60) {return `${seconds}s ago`;}
+  if (seconds < 60) {
+    return `${seconds}s ago`;
+  }
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) {return `${minutes}m ago`;}
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m ago`;
 }
 
@@ -77,7 +83,13 @@ interface ConnectionsViewProps {
   onError: (message: string) => void;
 }
 
-function ProbePanel({ appChannels, channel, conn, onChannelChange, onError }: {
+function ProbePanel({
+  appChannels,
+  channel,
+  conn,
+  onChannelChange,
+  onError,
+}: {
   appChannels: Array<AppChannel>;
   channel: string;
   conn: LiveConnection;
@@ -108,7 +120,9 @@ function ProbePanel({ appChannels, channel, conn, onChannelChange, onError }: {
         body: JSON.stringify({ channel, event: eventName, data }),
       });
       setResult(r);
-      notify.success(`Delivered to ${r.delivered} socket${r.delivered === 1 ? '' : 's'} on ${channel}`);
+      notify.success(
+        `Delivered to ${r.delivered} socket${r.delivered === 1 ? '' : 's'} on ${channel}`,
+      );
     } catch (error) {
       onError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -120,7 +134,12 @@ function ProbePanel({ appChannels, channel, conn, onChannelChange, onError }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <Form className="flex flex-col gap-3" onSubmit={(event) => { void submit(event); }}>
+      <Form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          void submit(event);
+        }}
+      >
         <div className="grid grid-cols-2 gap-3">
           <Field name="channel">
             <FieldLabel>Channel</FieldLabel>
@@ -156,9 +175,15 @@ function ProbePanel({ appChannels, channel, conn, onChannelChange, onError }: {
       {result && frame ? (
         <div className="flex flex-col gap-2">
           <span className="text-muted-foreground text-xs">
-            Delivered to {result.delivered} socket{result.delivered === 1 ? '' : 's'} — frame sent to this {conn.mode} connection:
+            Delivered to {result.delivered} socket{result.delivered === 1 ? '' : 's'} — frame sent
+            to this {conn.mode} connection:
           </span>
-          <CodeBlock copyable language="json" size="sm" value={JSON.stringify(JSON.parse(frame), null, 2)} />
+          <CodeBlock
+            copyable
+            language="json"
+            size="sm"
+            value={JSON.stringify(JSON.parse(frame), null, 2)}
+          />
         </div>
       ) : null}
     </div>
@@ -222,7 +247,9 @@ function ConnectionDataList({ conn }: { conn: LiveConnection }) {
         <DataListLabel>Connected</DataListLabel>
         <DataListValue>
           <span className="text-xs">
-            {conn.connectedAt ? `${new Date(conn.connectedAt).toLocaleString()} (${formatConnectedAt(conn.connectedAt)})` : '—'}
+            {conn.connectedAt
+              ? `${new Date(conn.connectedAt).toLocaleString()} (${formatConnectedAt(conn.connectedAt)})`
+              : '—'}
           </span>
         </DataListValue>
       </DataListItem>
@@ -237,11 +264,18 @@ const dockHeading = 'mb-2 font-medium text-muted-foreground text-xs uppercase tr
 // c4105ke1501.kfd.co.idpoli_semua_… or 192.168.103.98_pelayanan1_farmasi_… —
 // extract it to scope the app's channel list to this socket's site.
 function domainPrefix(name: string): string | null {
-  const m = /^((?:[\w-]+\.)+(?:co\.id|id|local|dev|com|net|org)|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)/.exec(name);
+  const m =
+    /^((?:[\w-]+\.)+(?:co\.id|id|local|dev|com|net|org)|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)/.exec(
+      name,
+    );
   return m?.[1] ?? null;
 }
 
-function AppChannelColumn({ appChannels, conn, onPick }: {
+function AppChannelColumn({
+  appChannels,
+  conn,
+  onPick,
+}: {
   appChannels: Array<AppChannel>;
   conn: LiveConnection;
   onPick: (channel: string) => void;
@@ -271,7 +305,8 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
       <div className={`${dockHeading} mt-3 flex items-baseline justify-between gap-2`}>
         <span className="min-w-0 truncate">
           Channels on {conn.appName}
-          {socketPrefix && filter === socketPrefix ? ` matching ${socketPrefix}` : ''} ({shown.length}/{appChannels.length})
+          {socketPrefix && filter === socketPrefix ? ` matching ${socketPrefix}` : ''} (
+          {shown.length}/{appChannels.length})
         </span>
         {filter !== '' ? (
           <button
@@ -303,7 +338,9 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
                 type="button"
               >
                 <span className="min-w-0 truncate font-mono">{ch.name}</span>
-                <span className={`shrink-0 tabular-nums ${ch.subscribers > 0 ? 'font-medium text-accent' : 'text-muted-foreground'}`}>
+                <span
+                  className={`shrink-0 tabular-nums ${ch.subscribers > 0 ? 'font-medium text-accent' : 'text-muted-foreground'}`}
+                >
                   {ch.subscribers} sub{ch.subscribers === 1 ? '' : 's'}
                 </span>
               </button>
@@ -316,7 +353,12 @@ function AppChannelColumn({ appChannels, conn, onPick }: {
   );
 }
 
-function ConnectionDock({ conn, missing, onClose, onError }: {
+function ConnectionDock({
+  conn,
+  missing,
+  onClose,
+  onError,
+}: {
   conn: LiveConnection | null;
   missing: boolean;
   onClose: () => void;
@@ -357,7 +399,9 @@ function ConnectionDock({ conn, missing, onClose, onError }: {
           </span>
         </div>
         <CardAction>
-          <Button onClick={onClose} size="xs" variant="ghost">✕ Close</Button>
+          <Button onClick={onClose} size="xs" variant="ghost">
+            ✕ Close
+          </Button>
         </CardAction>
       </CardHeader>
       <Separator />
@@ -367,11 +411,7 @@ function ConnectionDock({ conn, missing, onClose, onError }: {
           <ConnectionDataList conn={conn} />
         </section>
         <section className={dockSection}>
-          <AppChannelColumn
-            appChannels={appChannels}
-            conn={conn}
-            onPick={setProbeChannel}
-          />
+          <AppChannelColumn appChannels={appChannels} conn={conn} onPick={setProbeChannel} />
         </section>
         <section className={dockSection}>
           <div className={dockHeading}>Probe</div>
@@ -410,21 +450,26 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
     }),
   ];
   const q = query.toLowerCase();
-  const filtered = connections.filter((c) =>
-    (appFilter === 'all' || c.appId === appFilter) &&
-    (modeFilter === 'all' || c.mode === modeFilter) &&
-    (q === '' || [c.connId, c.appName, c.host].some((v) => v.toLowerCase().includes(q))),
+  const filtered = connections.filter(
+    (c) =>
+      (appFilter === 'all' || c.appId === appFilter) &&
+      (modeFilter === 'all' || c.mode === modeFilter) &&
+      (q === '' || [c.connId, c.appName, c.host].some((v) => v.toLowerCase().includes(q))),
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const selected = selectedKey ? (connections.find((c) => connKey(c) === selectedKey) ?? null) : null;
+  const selected = selectedKey
+    ? (connections.find((c) => connKey(c) === selectedKey) ?? null)
+    : null;
   const subscriptionCount = connections.reduce((n, c) => n + c.channels.length, 0);
 
   return (
     <div className="flex flex-col gap-5">
       <LiveRefreshHeader
-        onRefresh={() => { void refetch(); }}
+        onRefresh={() => {
+          void refetch();
+        }}
         refreshing={isRefetching}
         updatedAt={data?.at}
       />
@@ -433,13 +478,19 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
         <Input
           aria-label="Filter connections"
           className="w-72"
-          onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
           placeholder="Filter by connection, app, host…"
           value={query}
         />
         <Select
           items={appItems}
-          onValueChange={(v) => { setAppFilter(String(v)); setPage(1); }}
+          onValueChange={(v) => {
+            setAppFilter(String(v));
+            setPage(1);
+          }}
           value={appFilter}
         >
           <SelectTrigger aria-label="Filter by application" className="w-48">
@@ -459,7 +510,10 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
             { value: 'rth', label: 'rth' },
             { value: 'pusher', label: 'pusher' },
           ]}
-          onValueChange={(v) => { setModeFilter(String(v)); setPage(1); }}
+          onValueChange={(v) => {
+            setModeFilter(String(v));
+            setPage(1);
+          }}
           value={modeFilter}
         >
           <SelectTrigger aria-label="Filter by mode" className="w-36">
@@ -472,7 +526,9 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
           </SelectPopup>
         </Select>
         <span className="ms-auto text-muted-foreground text-sm">
-          {filtered.length} socket{filtered.length === 1 ? '' : 's'} · {appItems.length - 1} app{appItems.length - 1 === 1 ? '' : 's'} · {subscriptionCount} subscription{subscriptionCount === 1 ? '' : 's'}
+          {filtered.length} socket{filtered.length === 1 ? '' : 's'} · {appItems.length - 1} app
+          {appItems.length - 1 === 1 ? '' : 's'} · {subscriptionCount} subscription
+          {subscriptionCount === 1 ? '' : 's'}
         </span>
       </div>
 
@@ -481,7 +537,9 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
           <Table
             aria-label="Connected clients"
             onSelectionChange={(keys) => {
-              if (keys === 'all') {return;}
+              if (keys === 'all') {
+                return;
+              }
               const next = [...keys][0];
               setSelectedKey(next === undefined ? null : String(next));
             }}
@@ -490,102 +548,110 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
           >
             <TableHeader>
               <TableHead aria-label="Status" id="status" />
-              <TableHead id="connection" isRowHeader>Connection</TableHead>
+              <TableHead id="connection" isRowHeader>
+                Connection
+              </TableHead>
               <TableHead id="app">Application</TableHead>
               <TableHead id="mode">Mode</TableHead>
               <TableHead id="host">Host</TableHead>
               <TableHead id="channels">Channels</TableHead>
-              <TableHead id="connected" align="end">Connected</TableHead>
+              <TableHead id="connected" align="end">
+                Connected
+              </TableHead>
             </TableHeader>
-              <TableBody
-                renderEmptyState={() => (
-                  <Empty className="px-6 py-12">
-                    <EmptyHeader>
-                      <EmptyMedia variant="icon">
-                        <PlugsConnectedIcon aria-hidden="true" />
-                      </EmptyMedia>
-                      <EmptyTitle>No connected clients</EmptyTitle>
-                      <EmptyDescription>
-                        Connections appear here while subscriber or Pusher sockets are open.
-                      </EmptyDescription>
-                    </EmptyHeader>
-                  </Empty>
-                )}
-              >
-                {pageRows.map((conn) => (
-                  <TableRow
-                    className="cursor-pointer"
-                    id={connKey(conn)}
-                    key={connKey(conn)}
-                    textValue={conn.connId}
-                  >
-                    <TableCell>
-                      <span aria-label="Connected" className="block size-2 rounded-full bg-success" role="img" />
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-mono text-xs">{conn.connId}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate">{conn.appName}</span>
-                        <Badge variant="outline">{conn.environment}</Badge>
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={conn.mode === 'pusher' ? 'accent' : 'secondary'}>
-                        {conn.mode}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-mono text-xs">{conn.host || '—'}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-muted-foreground text-xs tabular-nums">
-                        {conn.channels.length}
-                      </span>
-                    </TableCell>
-                    <TableCell align="end">
-                      <span className="text-muted-foreground text-xs tabular-nums">
-                        {formatConnectedAt(conn.connectedAt)}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {filtered.length > PAGE_SIZE ? (
-              <div className="border-border border-t px-4 py-2">
-                <Pagination className="mx-0 w-full justify-between">
-                  <PaginationStatus page={currentPage} total={totalPages} />
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        disabled={currentPage <= 1}
-                        onClick={() => setPage(currentPage - 1)}
-                      />
-                    </PaginationItem>
-                    <PaginationItem>
-                      <PaginationNext
-                        disabled={currentPage >= totalPages}
-                        onClick={() => setPage(currentPage + 1)}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </div>
-            ) : null}
-          </CardPanel>
-        </Card>
+            <TableBody
+              renderEmptyState={() => (
+                <Empty className="px-6 py-12">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <PlugsConnectedIcon aria-hidden="true" />
+                    </EmptyMedia>
+                    <EmptyTitle>No connected clients</EmptyTitle>
+                    <EmptyDescription>
+                      Connections appear here while subscriber or Pusher sockets are open.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              )}
+            >
+              {pageRows.map((conn) => (
+                <TableRow
+                  className="cursor-pointer"
+                  id={connKey(conn)}
+                  key={connKey(conn)}
+                  textValue={conn.connId}
+                >
+                  <TableCell>
+                    <span
+                      aria-label="Connected"
+                      className="mx-auto block size-2 rounded-full bg-success"
+                      role="img"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <span className="font-mono text-xs">{conn.connId}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate">{conn.appName}</span>
+                      <Badge variant="outline">{conn.environment}</Badge>
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={conn.mode === 'pusher' ? 'accent' : 'secondary'}>
+                      {conn.mode}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span className="font-mono text-xs">{conn.host || '—'}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      {conn.channels.length}
+                    </span>
+                  </TableCell>
+                  <TableCell align="end">
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      {formatConnectedAt(conn.connectedAt)}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {filtered.length > PAGE_SIZE ? (
+            <div className="border-border border-t px-4 py-2">
+              <Pagination className="mx-0 w-full justify-between" variant="ghost">
+                <PaginationStatus page={currentPage} total={totalPages} />
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      disabled={currentPage <= 1}
+                      onClick={() => setPage(currentPage - 1)}
+                    />
+                  </PaginationItem>
+                  <PaginationItem>
+                    <PaginationNext
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setPage(currentPage + 1)}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          ) : null}
+        </CardPanel>
+      </Card>
 
-        {selectedKey !== null ? (
-          <ConnectionDock
-            conn={selected}
-            key={connKey(selected ?? { appId: '', connId: 'gone' })}
-            missing={selected === null}
-            onClose={() => setSelectedKey(null)}
-            onError={onError}
-          />
-        ) : null}
+      {selectedKey !== null ? (
+        <ConnectionDock
+          conn={selected}
+          key={connKey(selected ?? { appId: '', connId: 'gone' })}
+          missing={selected === null}
+          onClose={() => setSelectedKey(null)}
+          onError={onError}
+        />
+      ) : null}
     </div>
   );
 }

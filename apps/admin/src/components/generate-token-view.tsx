@@ -67,8 +67,8 @@ export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateT
         <div>
           <CardTitle>Generate subscriber token</CardTitle>
           <CardDescription>
-            Issue a short-lived subscriber JWT, signed server-side with the
-            application&apos;s token secret.
+            Issue a short-lived subscriber JWT, signed server-side with the application&apos;s token
+            secret.
           </CardDescription>
         </div>
       </CardHeader>
@@ -78,7 +78,10 @@ export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateT
             <Select
               items={appItems}
               name="appId"
-              onValueChange={(value) => { onAppIdChange(String(value)); setGenerated(''); }}
+              onValueChange={(value) => {
+                onAppIdChange(String(value));
+                setGenerated('');
+              }}
               required
               value={appId || null}
             >
@@ -101,14 +104,8 @@ export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateT
           </Field>
           <Field name="channels">
             <FieldLabel>Channel patterns</FieldLabel>
-            <TagsInput
-              onValueChange={setChannels}
-              placeholder="Add a pattern"
-              value={channels}
-            />
-            <FieldDescription>
-              Glob patterns such as public:* or presence-room-1.
-            </FieldDescription>
+            <TagsInput onValueChange={setChannels} placeholder="Add a pattern" value={channels} />
+            <FieldDescription>Glob patterns such as public:* or presence-room-1.</FieldDescription>
           </Field>
           <Field name="iss">
             <FieldLabel>Issuer</FieldLabel>
@@ -130,7 +127,9 @@ export function GenerateTokenView({ apps, appId, onAppIdChange, run }: GenerateT
             />
           </Field>
           <div className="sm:col-span-2">
-            <Button disabled={!canSubmit} type="submit" variant="accent">Generate token</Button>
+            <Button disabled={!canSubmit} type="submit" variant="accent">
+              Generate token
+            </Button>
           </div>
         </Form>
         {generated ? (
