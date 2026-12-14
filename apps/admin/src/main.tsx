@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ClerkProvider } from '@clerk/clerk-react';
+import { Router } from 'wouter';
 import './index.css';
 import '@/siteplane/components/code/code-highlight';
 import { SiteplaneUIProvider } from '@/siteplane/system/provider/siteplane-ui-provider';
@@ -19,7 +20,9 @@ createRoot(root).render(
     <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/admin/">
       <SiteplaneUIProvider data-theme="light">
         <ToastProvider>
-          <App />
+          <Router base="/admin">
+            <App />
+          </Router>
         </ToastProvider>
       </SiteplaneUIProvider>
     </ClerkProvider>

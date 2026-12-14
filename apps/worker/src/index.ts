@@ -174,6 +174,19 @@ app.get('/apps/:id/channels/:channel', async (c) => {
   return c.json({ occupied: true, subscription_count: count });
 });
 
+// Admin SPA shell: page navigations under /admin/ (GET + text/html) get the
+// app's index.html; API clients fall through to the JSON routes below.
+app.get('/admin/*', async (c, next) => {
+  if (!c.req.header('accept')?.includes('text/html') || !c.env.ASSETS) {
+    await next();
+    return;
+  }
+  const url = new URL(c.req.url);
+  url.pathname = '/admin/index.html';
+  url.search = '';
+  return c.env.ASSETS.fetch(url.toString());
+});
+
 registerAdminRoutes(app);
 
 export default {

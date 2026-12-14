@@ -7,11 +7,19 @@ export default defineConfig({
   base: '/',
   build: { outDir: 'dist', assetsDir: 'admin/assets' },
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   // Admin API + realtime endpoints live on the worker (pnpm dev at repo root, :8787).
   server: {
     proxy: {
-      '/admin': 'http://127.0.0.1:8787',
+      '/admin': {
+        target: 'http://127.0.0.1:8787',
+        // Page navigations anywhere under /admin/ get the SPA; API clients
+        // (fetch sends Accept: */*, not text/html) keep going to the worker.
+        bypass: (req) =>
+          req.method === 'GET' && /^\/admin(\/|$)/.test(req.url ?? '') && req.headers.accept?.includes('text/html')
+            ? '/index.html'
+            : undefined,
+      },
       '/app': { target: 'http://127.0.0.1:8787', ws: true },
       '/v1': { target: 'http://127.0.0.1:8787', ws: true },
     },

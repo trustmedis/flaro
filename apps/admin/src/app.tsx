@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { SignInButton, useAuth, useUser } from '@clerk/clerk-react';
+import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
+import { SignIn, useAuth, useUser } from '@clerk/clerk-react';
 import {
   GaugeIcon,
   KeyIcon,
   LinkSimpleIcon,
   PlugsConnectedIcon,
-  PulseIcon,
   RocketIcon,
   ScrollIcon,
   SquaresFourIcon,
@@ -13,15 +13,7 @@ import {
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { AccountCard } from '@/siteplane/components/account-card';
 import type { AccountCardAccount } from '@/siteplane/components/account-card';
-import { Avatar, AvatarFallback } from '@/siteplane/components/avatar';
-import { Button } from '@/siteplane/components/button';
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from '@/siteplane/components/card';
+import { Badge } from '@/siteplane/components/badge';
 import {
   DashboardShell,
   DashboardShellHeader,
@@ -46,6 +38,7 @@ import {
 import { Spinner } from '@/siteplane/components/spinner';
 import { toastManager } from '@/siteplane/components/toast';
 import { api, setTokenGetter } from './api';
+import { FlaroLogo, FlaroMark } from './components/flaro-logo';
 import type { AdminApp, AuditEntry } from './api';
 import { ApplicationsView } from './components/applications-view';
 import { ConnectionsView } from './components/connections-view';
@@ -57,37 +50,27 @@ import { SecretDialog } from './components/secret-dialog';
 import type { SecretValue } from './components/secret-dialog';
 import { TestConsoleView } from './components/test-console-view';
 
-type View = 'dashboard' | 'applications' | 'connections' | 'mint' | 'console' | 'audit' | 'quickstart';
-
-const NAV_GROUPS: Array<{ label: string; items: Array<{ id: View; label: string; icon: PhosphorIcon }> }> = [
+const NAV_GROUPS: Array<{ label: string; items: Array<{ path: string; label: string; icon: PhosphorIcon }> }> = [
   {
     label: 'Manage',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: GaugeIcon },
-      { id: 'applications', label: 'Applications', icon: SquaresFourIcon },
-      { id: 'connections', label: 'Connections', icon: LinkSimpleIcon },
-      { id: 'audit', label: 'Audit log', icon: ScrollIcon },
+      { path: '/', label: 'Dashboard', icon: GaugeIcon },
+      { path: '/applications', label: 'Applications', icon: SquaresFourIcon },
+      { path: '/connections', label: 'Connections', icon: LinkSimpleIcon },
+      { path: '/audit', label: 'Audit log', icon: ScrollIcon },
     ],
   },
   {
     label: 'Tools',
     items: [
-      { id: 'mint', label: 'Mint token', icon: KeyIcon },
-      { id: 'console', label: 'Test console', icon: PlugsConnectedIcon },
-      { id: 'quickstart', label: 'Quick start', icon: RocketIcon },
+      { path: '/mint', label: 'Mint token', icon: KeyIcon },
+      { path: '/console', label: 'Test console', icon: PlugsConnectedIcon },
+      { path: '/quickstart', label: 'Quick start', icon: RocketIcon },
     ],
   },
 ];
 
-const VIEW_TITLES: Record<View, string> = {
-  applications: 'Applications',
-  connections: 'Connections',
-  dashboard: 'Dashboard',
-  mint: 'Mint token',
-  console: 'Test console',
-  audit: 'Audit log',
-  quickstart: 'Quick start',
-};
+const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
 const notify = {
   error: (message: string) => toastManager.add({ title: message, type: 'error' }),
@@ -109,7 +92,8 @@ export default function App() {
     setTokenGetter(getToken);
   }, [isSignedIn, getToken]);
 
-  const [view, setView] = useState<View>('dashboard');
+  const [location] = useLocation();
+  const title = NAV_ITEMS.find((item) => item.path === location)?.label ?? 'Dashboard';
   const [apps, setApps] = useState<Array<AdminApp>>([]);
   const [audit, setAudit] = useState<Array<AuditEntry>>([]);
   const [secret, setSecret] = useState<SecretValue | null>(null);
@@ -134,6 +118,10 @@ export default function App() {
   // oxlint-disable-next-line react/set-state-in-effect -- refresh() sets state only after awaits; the effect syncs data when auth state changes
   useEffect(() => { if (isSignedIn) {void refresh();} }, [isSignedIn, refresh]);
 
+  useEffect(() => {
+    document.title = `${title} — Flaro Admin`;
+  }, [title]);
+
   const run = (fn: () => Promise<void>) => {
     fn().then(refresh).catch((error: unknown) => {
       notify.error(error instanceof Error ? error.message : String(error));
@@ -150,26 +138,14 @@ export default function App() {
 
   if (!isSignedIn) {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-muted/40">
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <div>
-              <CardTitle>Realtime Hub</CardTitle>
-              <CardDescription>
-                Sign in to manage applications, credentials and tokens.
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <CardPanel className="flex flex-col gap-3">
-            <SignInButton mode="modal">
-              <Button className="w-full" variant="accent">Sign in with Clerk</Button>
-            </SignInButton>
-            <p className="text-muted-foreground text-xs">
-              Requires a Clerk token with an admin claim (JWT template
-              realtime-admin, org role, or public_metadata.role).
-            </p>
-          </CardPanel>
-        </Card>
+      <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-muted/40 p-4">
+        <FlaroLogo className="h-10" />
+        <SignIn />
+        <p className="max-w-sm text-center text-muted-foreground text-xs">
+          Requires a Clerk token with an admin claim (JWT template
+          realtime-admin, org role, or public_metadata.role). The first user
+          to sign in is granted admin automatically.
+        </p>
       </div>
     );
   }
@@ -186,17 +162,14 @@ export default function App() {
 
   return (
     <DashboardShell defaultOpen>
-      <DashboardShellSidebar>
-        <DashboardShellSidebarHeader>
+      <DashboardShellSidebar className="flaro-sidebar" data-theme="dark">
+        <DashboardShellSidebarHeader className="pt-3">
           <SidebarMenu className="min-w-0 flex-1">
             <SidebarMenuItem expandTrigger>
-              <SidebarBrand render={<a href="/admin/" />}>
-                <Avatar aria-hidden="true" shape="square" size="2xs">
-                  <AvatarFallback>
-                    <PulseIcon aria-hidden="true" />
-                  </AvatarFallback>
-                </Avatar>
-                Realtime Hub
+              <SidebarBrand render={<Link href="/" />}>
+                <FlaroMark className="size-5" />
+                Flaro
+                <Badge variant="slate">Admin</Badge>
               </SidebarBrand>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -207,10 +180,10 @@ export default function App() {
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarMenu>
                 {group.items.map((item) => (
-                  <SidebarMenuItem key={item.id}>
+                  <SidebarMenuItem key={item.path}>
                     <SidebarMenuButton
-                      active={view === item.id}
-                      onClick={() => setView(item.id)}
+                      active={location === item.path}
+                      render={<Link href={item.path} />}
                       tooltip={item.label}
                     >
                       <item.icon aria-hidden="true" className="size-5 shrink-0" />
@@ -234,34 +207,47 @@ export default function App() {
       <DashboardShellInset>
         <DashboardShellHeader>
           <DashboardShellSidebarTrigger aria-label="Toggle sidebar" />
-          <DashboardShellHeaderTitle>{VIEW_TITLES[view]}</DashboardShellHeaderTitle>
+          <DashboardShellHeaderTitle>{title}</DashboardShellHeaderTitle>
         </DashboardShellHeader>
-        <DashboardShellPrimary aria-label={VIEW_TITLES[view]}>
+        <DashboardShellPrimary aria-label={title}>
           <DashboardShellMain className="flex flex-col gap-5 p-6">
-            {view === 'dashboard' ? (
-              <DashboardView onError={notify.error} />
-            ) : null}
-            {view === 'applications' ? (
-              <ApplicationsView
-                apps={apps}
-                refresh={refresh}
-                run={run}
-                setActiveAppId={setActiveAppId}
-                setSecret={setSecret}
-              />
-            ) : null}
-            {view === 'mint' ? (
-              <MintTokenView
-                appId={activeAppId}
-                apps={apps}
-                onAppIdChange={setActiveAppId}
-                run={run}
-              />
-            ) : null}
-            {view === 'connections' ? <ConnectionsView onError={notify.error} /> : null}
-            {view === 'console' ? <TestConsoleView appId={activeAppId} /> : null}
-            {view === 'audit' ? <AuditLogView audit={audit} /> : null}
-            {view === 'quickstart' ? <QuickStartView appId={activeAppId} /> : null}
+            <Switch>
+              <Route path="/">
+                <DashboardView onError={notify.error} />
+              </Route>
+              <Route path="/applications">
+                <ApplicationsView
+                  apps={apps}
+                  refresh={refresh}
+                  run={run}
+                  setActiveAppId={setActiveAppId}
+                  setSecret={setSecret}
+                />
+              </Route>
+              <Route path="/mint">
+                <MintTokenView
+                  appId={activeAppId}
+                  apps={apps}
+                  onAppIdChange={setActiveAppId}
+                  run={run}
+                />
+              </Route>
+              <Route path="/connections">
+                <ConnectionsView onError={notify.error} />
+              </Route>
+              <Route path="/console">
+                <TestConsoleView appId={activeAppId} />
+              </Route>
+              <Route path="/audit">
+                <AuditLogView audit={audit} />
+              </Route>
+              <Route path="/quickstart">
+                <QuickStartView appId={activeAppId} />
+              </Route>
+              <Route>
+                <Redirect replace to="/" />
+              </Route>
+            </Switch>
           </DashboardShellMain>
         </DashboardShellPrimary>
       </DashboardShellInset>

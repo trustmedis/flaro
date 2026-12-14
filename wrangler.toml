@@ -26,6 +26,7 @@ new_sqlite_classes = ["ApplicationDO"]
 
 [assets]
 directory = "apps/admin/dist"
+binding = "ASSETS"
 
 [vars]
 CLERK_ISSUER = "https://wanted-eagle-57.clerk.accounts.dev"
