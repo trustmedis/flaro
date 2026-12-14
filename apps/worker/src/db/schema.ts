@@ -29,6 +29,11 @@ export const credentials = sqliteTable(
   ],
 );
 
+export const adminUsers = sqliteTable('admin_users', {
+  sub: text('sub').primaryKey(),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
 export const auditLog = sqliteTable(
   'audit_log',
   {

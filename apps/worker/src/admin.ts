@@ -3,8 +3,9 @@ import { eq, desc } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { z } from 'zod';
 import { pusherFrame } from '@internal/realtime-protocol';
-import { applications, credentials, auditLog } from './db/schema';
+import { applications, credentials, auditLog, adminUsers } from './db/schema';
 import { mintApiKey, randomToken, sha256Hex, AuthError } from './auth';
+import { sql } from 'drizzle-orm';
 import { verifyClerkAdminToken } from './clerk';
 import type { Env } from './env';
 
@@ -46,6 +47,36 @@ async function requireAdmin(c: { req: { header: (k: string) => string | undefine
   if (secret && token === secret) {return `secret:${c.req.header('x-admin-actor') ?? 'admin'}`;}
   if (token.split('.').length === 3) {
     const payload = await verifyClerkAdminToken(c.env, token);
+    // Any valid Clerk JWT verifies — admin access additionally requires an
+    // admin claim (JWT template `role`, Clerk `org_role`, or
+    // `public_metadata.role`), a sub listed in ADMIN_CLERK_SUBS, or a prior
+    // grant in admin_users.
+    const allowlist = (c.env.ADMIN_CLERK_SUBS ?? '').split(/[\s,]+/).filter(Boolean);
+    if (payload.sub && allowlist.includes(payload.sub)) {
+      return `clerk:${payload.sub}`;
+    }
+    const meta = payload.public_metadata;
+    const isAdmin = payload.role === 'admin' || payload.org_role === 'admin'
+      || (typeof meta === 'object' && meta !== null && 'role' in meta && meta.role === 'admin');
+    if (isAdmin) {return `clerk:${payload.sub ?? 'unknown'}`;}
+
+    // Bootstrap: with no allowlist configured and an empty admin_users table,
+    // the first Clerk user to reach the admin API is granted admin
+    // permanently. The conditional insert is a single statement, so exactly
+    // one sub can win the race.
+    if (!payload.sub) {throw new AuthError('forbidden', 'clerk token lacks subject', 403);}
+    const db = drizzle(c.env.DB);
+    if (allowlist.length === 0) {
+      const claimed = await db.run(sql`INSERT INTO admin_users (sub, created_at)
+        SELECT ${payload.sub}, ${Date.now()}
+        WHERE NOT EXISTS (SELECT 1 FROM admin_users)`);
+      if (claimed.meta.changes > 0) {
+        await audit(db, `clerk:${payload.sub}`, 'admin.bootstrap', null);
+        return `clerk:${payload.sub}`;
+      }
+    }
+    const rows = await db.select().from(adminUsers).where(eq(adminUsers.sub, payload.sub)).limit(1);
+    if (!rows[0]) {throw new AuthError('forbidden', 'clerk token lacks admin claim', 403);}
     return `clerk:${payload.sub ?? 'unknown'}`;
   }
   throw new AuthError('forbidden', 'bad admin credentials', 403);

@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS admin_users (
+  sub TEXT PRIMARY KEY,
+  created_at INTEGER NOT NULL
+);
