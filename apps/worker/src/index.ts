@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import type { Context, Next } from 'hono';
 import { z } from 'zod';
 import {
   jsonValue,
@@ -176,6 +177,17 @@ app.get('/apps/:id/channels/:channel', async (c) => {
 
 // Admin SPA shell: page navigations under /admin/ (GET + text/html) get the
 // app's index.html; API clients fall through to the JSON routes below.
+// Bare / and /admin navigations (and Clerk's satellite __clerk_handshake
+// return, which lands on the domain root) get a redirect that keeps the
+// query string — dropping it would lose the handshake ticket.
+const redirectToAdmin = async (c: Context<AppEnv>, next: Next) => {
+  if (!c.req.header('accept')?.includes('text/html')) { await next(); return; }
+  const url = new URL(c.req.url);
+  url.pathname = '/admin/';
+  return c.redirect(url.toString());
+};
+app.get('/', redirectToAdmin);
+app.get('/admin', redirectToAdmin);
 app.get('/admin/*', async (c, next) => {
   if (!c.req.header('accept')?.includes('text/html') || !c.env.ASSETS) {
     await next();

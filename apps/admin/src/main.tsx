@@ -17,7 +17,12 @@ const root = document.getElementById('root');
 if (!root) {throw new Error('missing #root element');}
 createRoot(root).render(
   <StrictMode>
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/admin/">
+    <ClerkProvider
+      publishableKey={PUBLISHABLE_KEY}
+      afterSignOutUrl="/admin/"
+      signInFallbackRedirectUrl="/admin/"
+      signUpFallbackRedirectUrl="/admin/"
+    >
       <SiteplaneUIProvider data-theme="light">
         <ToastProvider>
           <Router base="/admin">
