@@ -147,10 +147,12 @@ export class RealtimeClient {
       const timer = setTimeout(() => reject(new Error('connect timeout')), 10_000);
       ws.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
       ws.addEventListener('error', () => { clearTimeout(timer); reject(new Error('websocket error')); }, { once: true });
+      ws.addEventListener('close', () => { clearTimeout(timer); reject(new Error('websocket closed during handshake')); }, { once: true });
     });
 
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('ready timeout')), 10_000);
+      ws.addEventListener('close', () => { clearTimeout(timer); reject(new Error('websocket closed before ready')); }, { once: true });
       const onMsg = (e: MessageEvent) => {
         try {
           const msg = serverMessage.parse(JSON.parse(String(e.data)));
@@ -162,7 +164,7 @@ export class RealtimeClient {
     });
 
     ws.addEventListener('message', (e) => this.onMessage(e));
-    ws.addEventListener('close', () => this.onClose());
+    ws.addEventListener('close', () => this.onClose(ws));
     ws.addEventListener('error', () => { /* close follows */ });
 
     this.setState('connected');
@@ -187,7 +189,9 @@ export class RealtimeClient {
         this.pendingAcks.delete(msg.requestId);
         const rec = this.channels.get(msg.channel);
         if (msg.type === 'subscription.succeeded') {
-          if (rec) {rec.subscribed = true;}
+          // Align with intent, not just the ack: an unsubscribe may have
+          // superseded this subscribe while the ack was in flight.
+          if (rec) {rec.subscribed = rec.wanted;}
           pending.resolve();
         } else {
           if (rec) {rec.subscribed = false;}
@@ -206,7 +210,10 @@ export class RealtimeClient {
     return this.channelCache.get(rec.name);
   }
 
-  private onClose(): void {
+  private onClose(ws?: WebSocket): void {
+    // Ignore close events from a superseded socket (e.g. disconnect() raced
+    // with a fresh connect()) so a stale close can't null the live socket.
+    if (ws !== undefined && ws !== this.ws) {return;}
     this.ws = null;
     for (const rec of this.channels.values()) {rec.subscribed = false;}
     for (const [, p] of this.pendingAcks) {p.reject(new Error('connection closed'));}
@@ -272,7 +279,7 @@ export class RealtimeClient {
     const p = (async () => {
       await this.ensureConnected();
       await this.requestAck(name, (requestId) => ({ type: 'subscribe', requestId, channel: name }));
-      rec.subscribed = true;
+      rec.subscribed = rec.wanted;
     })();
     this.pendingSubscribes.set(name, p);
     try { await p; } finally { this.pendingSubscribes.delete(name); }
@@ -318,6 +325,8 @@ export class RealtimeClient {
     const ws = this.ws;
     this.ws = null;
     try { ws?.close(1000, 'client disconnect'); } catch { /* ignore */ }
+    for (const [, p] of this.pendingAcks) {p.reject(new Error('connection closed'));}
+    this.pendingAcks.clear();
     for (const rec of this.channels.values()) {rec.subscribed = false;}
     this.setState('disconnected');
   }
