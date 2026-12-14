@@ -5,4 +5,5 @@ dist/
 .env
 .verify-evidence/
 *.tsbuildinfo
+*.js.map
 apps/worker/test/.test-app.json
