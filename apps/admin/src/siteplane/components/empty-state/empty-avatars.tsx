@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { Avatar, AvatarImage, type AvatarShape } from "../avatar";
-import { EmptySizeContext } from "./empty-size-context";
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { Avatar, AvatarImage, type AvatarShape } from '../avatar';
+import { EmptySizeContext } from './empty-size-context';
 
 /** One picture of a decoration: the image and the text of its `alt`, empty by default. */
 export type EmptyAvatarSource = {
@@ -13,10 +13,7 @@ export type EmptyAvatarSource = {
   src: string;
 };
 
-export type EmptyAvatarDecorationProps = Omit<
-  React.ComponentProps<"div">,
-  "children"
-> & {
+export type EmptyAvatarDecorationProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   /** The pictures, in the order the decoration places them. */
   avatars?: readonly EmptyAvatarSource[] | undefined;
 };
@@ -39,7 +36,7 @@ function Picture({
 }) {
   return (
     <Avatar bordered={bordered} data-step={step} shape={shape}>
-      <AvatarImage alt={avatar.alt ?? ""} src={avatar.src} />
+      <AvatarImage alt={avatar.alt ?? ''} src={avatar.src} />
     </Avatar>
   );
 }
@@ -59,7 +56,7 @@ export function EmptyAvatarRadius({
   return (
     <div
       aria-hidden="true"
-      className={cn(slotClass("empty-avatar-radius", props), className)}
+      className={cn(slotClass('empty-avatar-radius', props), className)}
       data-slot="empty-avatar-radius"
       {...props}
     >
@@ -104,31 +101,23 @@ export function EmptyAvatarRow({
   children?: React.ReactNode;
 }): React.ReactElement {
   const size = React.useContext(EmptySizeContext);
-  const count = size === "sm" ? 4 : 3;
+  const count = size === 'sm' ? 4 : 3;
   return (
     <div
       aria-hidden="true"
-      className={cn(slotClass("empty-avatar-row", props), className)}
+      className={cn(slotClass('empty-avatar-row', props), className)}
       data-slot="empty-avatar-row"
       {...props}
     >
       <div className="sp-empty-avatar-group" data-slot="empty-avatar-group">
         {avatars.slice(0, count).map((avatar, index) => (
-          <Picture
-            avatar={avatar}
-            key={`${avatar.src}-${index}`}
-            step={index}
-          />
+          <Picture avatar={avatar} key={`${avatar.src}-${index}`} step={index} />
         ))}
       </div>
       {children}
       <div className="sp-empty-avatar-group" data-slot="empty-avatar-group">
         {avatars.slice(count, count * 2).map((avatar, index) => (
-          <Picture
-            avatar={avatar}
-            key={`${avatar.src}-${index}`}
-            step={count - 1 - index}
-          />
+          <Picture avatar={avatar} key={`${avatar.src}-${index}`} step={count - 1 - index} />
         ))}
       </div>
     </div>
@@ -155,7 +144,7 @@ export function EmptyAvatarGrid({
   return (
     <div
       aria-hidden="true"
-      className={cn(slotClass("empty-avatar-grid", props), className)}
+      className={cn(slotClass('empty-avatar-grid', props), className)}
       data-slot="empty-avatar-grid"
       {...props}
     >
@@ -167,18 +156,9 @@ export function EmptyAvatarGrid({
           key={laneIndex}
         >
           {[0, 1].map((copy) => (
-            <div
-              className="sp-empty-avatar-strip"
-              data-slot="empty-avatar-strip"
-              key={copy}
-            >
+            <div className="sp-empty-avatar-strip" data-slot="empty-avatar-strip" key={copy}>
               {[...lane, ...lane, ...lane].map((avatar, index) => (
-                <Picture
-                  avatar={avatar}
-                  bordered
-                  key={`${avatar.src}-${index}`}
-                  shape="square"
-                />
+                <Picture avatar={avatar} bordered key={`${avatar.src}-${index}`} shape="square" />
               ))}
             </div>
           ))}

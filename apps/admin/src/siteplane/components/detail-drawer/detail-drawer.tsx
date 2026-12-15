@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import type * as React from "react";
+import type * as React from 'react';
 
 import {
   Drawer,
@@ -12,16 +12,14 @@ import {
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
-} from "../drawer";
-import { cn } from "../../system/utils/cn";
+} from '../drawer';
+import { cn } from '../../system/utils/cn';
 
 /**
  * A Drawer that opens from the right. Its content takes the side, and the swipe
  * direction, from this root, so `position` is set once, here.
  */
-export function DetailDrawer(
-  props: React.ComponentProps<typeof Drawer>,
-): React.ReactElement {
+export function DetailDrawer(props: React.ComponentProps<typeof Drawer>): React.ReactElement {
   return <Drawer position="right" {...props} />;
 }
 
@@ -42,7 +40,7 @@ export function DetailDrawerPopup({
 }: React.ComponentProps<typeof DrawerPopup>): React.ReactElement {
   return (
     <DrawerPopup
-      className={cn("max-w-100", className)}
+      className={cn('max-w-100', className)}
       data-pattern="detail-drawer-content"
       variant="straight"
       {...props}
@@ -56,18 +54,11 @@ export function DetailDrawerHeader({
   className,
   ...props
 }: React.ComponentProps<typeof DrawerHeader>): React.ReactElement {
-  return (
-    <DrawerHeader
-      className={className}
-      data-pattern="detail-drawer-header"
-      {...props}
-    />
-  );
+  return <DrawerHeader className={className} data-pattern="detail-drawer-header" {...props} />;
 }
 
 export const DetailDrawerTitle: typeof DrawerTitle = DrawerTitle;
-export const DetailDrawerDescription: typeof DrawerDescription =
-  DrawerDescription;
+export const DetailDrawerDescription: typeof DrawerDescription = DrawerDescription;
 
 export function DetailDrawerBody({
   className,
@@ -75,7 +66,7 @@ export function DetailDrawerBody({
 }: React.ComponentProps<typeof DrawerPanel>): React.ReactElement {
   return (
     <DrawerPanel
-      className={cn("min-h-0 flex-1", className)}
+      className={cn('min-h-0 flex-1', className)}
       data-pattern="detail-drawer-body"
       {...props}
     />

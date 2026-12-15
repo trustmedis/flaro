@@ -1,4 +1,4 @@
-import { extent, tickIncrement } from "d3-array";
+import { extent, tickIncrement } from 'd3-array';
 import {
   scaleBand,
   scaleLinear,
@@ -8,7 +8,7 @@ import {
   type ScaleLinear,
   type ScalePoint,
   type ScaleTime,
-} from "d3-scale";
+} from 'd3-scale';
 
 // One tick for about every 48 px of an axis, never fewer than two intervals and
 // never more than six (seven tick values), so that a tall chart does not read like
@@ -17,10 +17,7 @@ const tickSpacing = 48;
 const leastTickSpacing = 28;
 const mostIntervals = 6;
 const tickCount = (length: number) =>
-  Math.min(
-    mostIntervals,
-    Math.max(2, Math.round(Math.abs(length) / tickSpacing)),
-  );
+  Math.min(mostIntervals, Math.max(2, Math.round(Math.abs(length) / tickSpacing)));
 
 /**
  * [min, max] of the finite values. It includes 0 unless `includeZero` is false,
@@ -33,7 +30,7 @@ export function valueExtent(
 ): [number, number] {
   const finite: number[] = [];
   for (const value of values)
-    if (typeof value === "number" && Number.isFinite(value)) finite.push(value);
+    if (typeof value === 'number' && Number.isFinite(value)) finite.push(value);
   const [min, max] = extent(finite);
   if (min === undefined || max === undefined) return [0, 1];
   const low = includeZero ? Math.min(min, 0) : min;
@@ -65,17 +62,13 @@ function niceFor(low: number, high: number, hint: number): Nice | null {
   // A step below 1 is one over -increment; counting whole steps keeps the sums exact.
   const whole = Math.abs(increment);
   if (!Number.isFinite(whole) || whole === 0) return null;
-  const inSteps = (value: number) =>
-    increment > 0 ? value / whole : value * whole;
-  const inValues = (steps: number) =>
-    increment > 0 ? steps * whole : steps / whole;
+  const inSteps = (value: number) => (increment > 0 ? value / whole : value * whole);
+  const inValues = (steps: number) => (increment > 0 ? steps * whole : steps / whole);
   const first = Math.floor(inSteps(low) + 1e-9);
   const last = Math.max(first + 1, Math.ceil(inSteps(high) - 1e-9));
   return {
     domain: [inValues(first), inValues(last)],
-    ticks: Array.from({ length: last - first + 1 }, (_, index) =>
-      inValues(first + index),
-    ),
+    ticks: Array.from({ length: last - first + 1 }, (_, index) => inValues(first + index)),
   };
 }
 
@@ -104,8 +97,7 @@ function niceAxis(low: number, high: number, length: number): Nice | null {
       !best ||
       empty < best.empty - 1e-9 ||
       (Math.abs(empty - best.empty) <= 1e-9 &&
-        (far < best.far ||
-          (far === best.far && intervals > best.nice.ticks.length - 1)));
+        (far < best.far || (far === best.far && intervals > best.nice.ticks.length - 1)));
     if (better) best = { empty, far, nice };
   }
   return best ? best.nice : null;
@@ -152,14 +144,9 @@ export function valueScaleAt(
  * between them, seven values at most. For any other scale, about one tick for
  * every 48 px, at least two intervals and at most six.
  */
-export function valueTicks(
-  scale: ScaleLinear<number, number>,
-  length: number,
-): number[] {
+export function valueTicks(scale: ScaleLinear<number, number>, length: number): number[] {
   const own = niceTicks.get(scale);
-  return own
-    ? [...own]
-    : scale.ticks(tickCount(length)).filter(Number.isFinite);
+  return own ? [...own] : scale.ticks(tickCount(length)).filter(Number.isFinite);
 }
 
 export function bandScale(
@@ -167,17 +154,10 @@ export function bandScale(
   range: [number, number],
   { inner = 0.2, outer = 0.1 }: { inner?: number; outer?: number } = {},
 ): ScaleBand<string> {
-  return scaleBand<string>()
-    .domain(keys)
-    .range(range)
-    .paddingInner(inner)
-    .paddingOuter(outer);
+  return scaleBand<string>().domain(keys).range(range).paddingInner(inner).paddingOuter(outer);
 }
 
-export function pointScale(
-  keys: readonly string[],
-  range: [number, number],
-): ScalePoint<string> {
+export function pointScale(keys: readonly string[], range: [number, number]): ScalePoint<string> {
   return scalePoint<string>().domain(keys).range(range);
 }
 
@@ -200,12 +180,8 @@ export function timeScale(
 export const labelGap = 12;
 
 // Two labels clear each other when the space between their edges is the gap.
-const clear = (
-  distance: number,
-  width: number,
-  neighbour: number,
-  gap: number,
-) => distance >= (width + neighbour) / 2 + gap;
+const clear = (distance: number, width: number, neighbour: number, gap: number) =>
+  distance >= (width + neighbour) / 2 + gap;
 
 /**
  * The step of an axis that shows every k-th label: one k for the whole axis, the
@@ -226,12 +202,7 @@ export function labelStep(
     for (let index = 0; index < count && fits; index += step) {
       fits =
         previous < 0 ||
-        clear(
-          centres[index]! - centres[previous]!,
-          widths[index] ?? 0,
-          widths[previous] ?? 0,
-          gap,
-        );
+        clear(centres[index]! - centres[previous]!, widths[index] ?? 0, widths[previous] ?? 0, gap);
       previous = index;
     }
     if (fits) return step;
@@ -267,11 +238,7 @@ export function calendarTicks(
         ),
     );
   // From the most that could be drawn, one for every 24 px, down to one.
-  for (
-    let count = Math.max(1, Math.floor(Math.abs(to - from) / 24));
-    count >= 1;
-    count--
-  ) {
+  for (let count = Math.max(1, Math.floor(Math.abs(to - from) / 24)); count >= 1; count--) {
     const ticks = scale.ticks(count);
     if (ticks.length > 0 && fits(ticks)) return ticks;
   }
@@ -322,17 +289,13 @@ export function calendarLabels(
   size: (text: string) => number = estimateLabelWidth,
   gap = labelGap,
 ): CalendarLabel[] {
-  const labels = calendarTicks(scale, (date) => size(format(date)), gap).map(
-    (tick) => ({
-      id: tick.toISOString(),
-      position: Math.round(scale(tick) * 100) / 100,
-      text: format(tick),
-    }),
-  );
+  const labels = calendarTicks(scale, (date) => size(format(date)), gap).map((tick) => ({
+    id: tick.toISOString(),
+    position: Math.round(scale(tick) * 100) / 100,
+    text: format(tick),
+  }));
   // A calendar finer than the text, such as hours written as days, would repeat it.
-  return labels.filter(
-    (label, index) => index === 0 || label.text !== labels[index - 1]!.text,
-  );
+  return labels.filter((label, index) => index === 0 || label.text !== labels[index - 1]!.text);
 }
 
 /**
@@ -349,7 +312,7 @@ export function calendarLabels(
 export function readableLabels(
   centres: readonly number[],
   sizes: readonly number[],
-  presences: readonly ("entering" | "leaving" | undefined)[],
+  presences: readonly ('entering' | 'leaving' | undefined)[],
   gap = labelGap,
 ): boolean[] {
   return centres.map((centre, index) => {
@@ -360,12 +323,7 @@ export function readableLabels(
       return (
         neighbour === index ||
         (group !== undefined && group !== presence) ||
-        clear(
-          Math.abs(other - centre),
-          sizes[index] ?? 0,
-          sizes[neighbour] ?? 0,
-          gap,
-        )
+        clear(Math.abs(other - centre), sizes[index] ?? 0, sizes[neighbour] ?? 0, gap)
       );
     });
   });
@@ -394,7 +352,7 @@ export function estimateLabelWidth(text: string): number {
 }
 
 // The ellipsis that ends a cut label, reckoned on the wide side.
-const ellipsis = "…";
+const ellipsis = '…';
 const ellipsisWidth = 10;
 
 function characterWidth(character: string): number {
@@ -417,7 +375,7 @@ function characterWidth(character: string): number {
 export function truncateLabel(text: string, width: number): string {
   if (estimateLabelWidth(text) <= width) return text;
   let room = width - ellipsisWidth;
-  let kept = "";
+  let kept = '';
   for (const character of text) {
     room -= characterWidth(character);
     if (room < 0) break;

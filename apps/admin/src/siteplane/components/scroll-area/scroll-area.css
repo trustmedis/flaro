@@ -12,9 +12,7 @@
     transition-delay: calc(var(--motion-duration-micro) * 3);
   }
 
-  :where(
-    .sp-scroll-area-scrollbar-motion:is([data-hovering], [data-scrolling])
-  ) {
+  :where(.sp-scroll-area-scrollbar-motion:is([data-hovering], [data-scrolling])) {
     transition-duration: var(--motion-duration-micro);
     transition-delay: 0ms;
   }
@@ -26,8 +24,8 @@
     }
   }
 
-  html[data-motion-reduce="true"] .sp-scroll-area-scrollbar-motion,
-  [data-sp-motion="reduced"] .sp-scroll-area-scrollbar-motion {
+  html[data-motion-reduce='true'] .sp-scroll-area-scrollbar-motion,
+  [data-sp-motion='reduced'] .sp-scroll-area-scrollbar-motion {
     transition: none;
     transition-delay: 0s;
   }

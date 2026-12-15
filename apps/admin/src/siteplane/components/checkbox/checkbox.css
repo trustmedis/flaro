@@ -6,7 +6,7 @@
   }
 
   .dark .sp-checkbox-motion,
-  [data-theme="dark"] .sp-checkbox-motion {
+  [data-theme='dark'] .sp-checkbox-motion {
     color: rgb(242 242 243);
   }
 
@@ -49,8 +49,8 @@
    * document mode, the provider preset and the system setting. The system rule
    * leads with :root so the state rules above, which are as specific as the
    * indicator selector plus one attribute, do not outrank it. */
-  html[data-motion-reduce="true"] .sp-checkbox-motion .sp-checkbox-indicator,
-  [data-sp-motion="reduced"] .sp-checkbox-motion .sp-checkbox-indicator {
+  html[data-motion-reduce='true'] .sp-checkbox-motion .sp-checkbox-indicator,
+  [data-sp-motion='reduced'] .sp-checkbox-motion .sp-checkbox-indicator {
     animation: none;
     transform: none;
     transition-duration: 1ms;

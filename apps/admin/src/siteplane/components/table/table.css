@@ -24,7 +24,7 @@
     --table-selection-gap: var(--sp-rw-space-3);
   }
 
-  :where(.sp-table-container[data-size="xs"]) {
+  :where(.sp-table-container[data-size='xs']) {
     --table-cell-padding-block: var(--sp-rw-space-1);
     --table-cell-padding-inline: var(--sp-rw-space-2);
     --table-head-height: var(--sp-rw-space-8);
@@ -33,21 +33,21 @@
     --table-selection-gap: var(--sp-rw-space-2);
   }
 
-  :where(.sp-table-container[data-size="md"]) {
+  :where(.sp-table-container[data-size='md']) {
     --table-cell-padding-block: var(--sp-rw-space-4);
     --table-cell-padding-inline: var(--sp-rw-space-6);
     --table-head-height: var(--sp-rw-space-11);
     --table-row-height: calc(var(--sp-rw-space) * 18);
   }
 
-  :where(.sp-table-container[data-size="lg"]) {
+  :where(.sp-table-container[data-size='lg']) {
     --table-cell-padding-block: var(--sp-rw-space-4);
     --table-cell-padding-inline: var(--sp-rw-space-6);
     --table-head-height: var(--sp-rw-space-12);
     --table-row-height: calc(var(--sp-rw-space) * 20);
   }
 
-  :where(.sp-table-container[data-size="xl"]) {
+  :where(.sp-table-container[data-size='xl']) {
     --table-cell-padding-block: var(--sp-rw-space-4);
     --table-cell-padding-inline: var(--sp-rw-space-6);
     --table-head-height: var(--sp-rw-space-13);
@@ -93,10 +93,9 @@
 
   /* The hover tint is a layer over the opaque fill, so a sticky heading row
    * never turns see-through while it is hovered. */
-  :where(.sp-table[data-hoverable="true"]) > .sp-table-header:hover {
+  :where(.sp-table[data-hoverable='true']) > .sp-table-header:hover {
     background:
-      linear-gradient(var(--sp-rw-glow-hover), var(--sp-rw-glow-hover)),
-      var(--sp-rw-bg-secondary);
+      linear-gradient(var(--sp-rw-glow-hover), var(--sp-rw-glow-hover)), var(--sp-rw-bg-secondary);
   }
 
   /* The heading row's height and the cells' block padding follow the size: the
@@ -126,8 +125,7 @@
 
   /* The kit focus token, as on the rows and the sortable headings. */
   .sp-table-cell[data-focus-visible] {
-    box-shadow: inset 0 0 0 var(--sp-semantic-state-focus-width)
-      var(--sp-rw-border-focus);
+    box-shadow: inset 0 0 0 var(--sp-semantic-state-focus-width) var(--sp-rw-border-focus);
   }
 
   .sp-table .sp-table-head,
@@ -159,9 +157,7 @@
   }
 
   .sp-table .sp-table-head:has(.sp-table-selection-checkbox) + .sp-table-head,
-  .sp-table
-    .sp-table-cell:has(> .sp-table-selection-checkbox)
-    + .sp-table-cell {
+  .sp-table .sp-table-cell:has(> .sp-table-selection-checkbox) + .sp-table-cell {
     padding-inline-start: var(--table-selection-gap, var(--sp-rw-space-3));
   }
 
@@ -182,9 +178,8 @@
   .sp-table-footer > .sp-table-row:not(:last-child) > .sp-table-cell::after {
     position: absolute;
     inset: auto 0 0;
-    border-bottom: var(--sp-rw-border-default) solid
-      var(--sp-rw-border-translucent);
-    content: "";
+    border-bottom: var(--sp-rw-border-default) solid var(--sp-rw-border-translucent);
+    content: '';
     pointer-events: none;
   }
 
@@ -193,8 +188,7 @@
    * table's surface; the rows keep their lines. Table and NativeTable share
    * this rule. It weighs one class, so the hover, focus and selected fills
    * below and the row tones of NativeTable replace the tint. */
-  :where(.sp-table[data-striped] > .sp-table-body)
-    > .sp-table-row:where(:nth-child(odd)) {
+  :where(.sp-table[data-striped] > .sp-table-body) > .sp-table-row:where(:nth-child(odd)) {
     background: var(--sp-rw-bg-primary);
   }
 
@@ -204,24 +198,20 @@
    * the keyboard focus on it or on something inside it, take the hover step.
    * A selected row keeps its fill under the pointer and in focus: the stronger
    * state wins over hover, as it does for pressed and open elsewhere. */
-  :where(.sp-table[data-hoverable="true"])
+  :where(.sp-table[data-hoverable='true'])
     > .sp-table-body
-    > .sp-table-row[data-hoverable="true"]:not([data-selected]):hover,
-  :where(.sp-table[data-hoverable="true"])
+    > .sp-table-row[data-hoverable='true']:not([data-selected]):hover,
+  :where(.sp-table[data-hoverable='true'])
     > .sp-table-body
-    > .sp-table-row[data-interactive="true"]:not([data-selected]):is(
-      :hover,
-      [data-hovered]
-    ),
+    > .sp-table-row[data-interactive='true']:not([data-selected]):is(:hover, [data-hovered]),
   .sp-table-body
-    .sp-table-row[data-interactive="true"]:not([data-selected]):is(
+    .sp-table-row[data-interactive='true']:not([data-selected]):is(
       :focus-within,
       [data-focus-visible]
     ) {
     background: color-mix(
       in srgb,
-      var(--sp-rw-control-interaction)
-        calc(var(--sp-rw-interaction-hover) * 100%),
+      var(--sp-rw-control-interaction) calc(var(--sp-rw-interaction-hover) * 100%),
       transparent
     );
   }
@@ -229,15 +219,13 @@
   .sp-table-row[data-selected] {
     background: color-mix(
       in srgb,
-      var(--sp-rw-control-interaction)
-        calc(var(--sp-rw-interaction-selected) * 100%),
+      var(--sp-rw-control-interaction) calc(var(--sp-rw-interaction-selected) * 100%),
       transparent
     );
   }
 
   .sp-table-row[data-focus-visible] {
-    box-shadow: inset 0 0 0 var(--sp-semantic-state-focus-width)
-      var(--sp-rw-border-focus);
+    box-shadow: inset 0 0 0 var(--sp-semantic-state-focus-width) var(--sp-rw-border-focus);
   }
 
   .sp-table-row[data-disabled] {
@@ -245,7 +233,7 @@
     opacity: 64%;
   }
 
-  .sp-table-row[data-interactive="true"] {
+  .sp-table-row[data-interactive='true'] {
     cursor: pointer;
   }
 
@@ -273,8 +261,7 @@
   }
 
   .sp-table-head[data-focus-visible] .sp-table-head-content {
-    outline: var(--sp-semantic-state-focus-width) solid
-      var(--sp-rw-border-focus);
+    outline: var(--sp-semantic-state-focus-width) solid var(--sp-rw-border-focus);
     outline-offset: var(--sp-semantic-state-focus-offset);
   }
 
@@ -309,8 +296,8 @@
     justify-content: center;
   }
 
-  html[data-motion-reduce="true"] .sp-table-selection-checkbox,
-  [data-sp-motion="reduced"] .sp-table-selection-checkbox {
+  html[data-motion-reduce='true'] .sp-table-selection-checkbox,
+  [data-sp-motion='reduced'] .sp-table-selection-checkbox {
     transition-duration: 1ms;
   }
 }

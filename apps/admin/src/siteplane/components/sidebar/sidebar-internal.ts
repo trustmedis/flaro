@@ -1,6 +1,6 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { Sidebar, SidebarProvider } from "./sidebar";
+import { Sidebar, SidebarProvider } from './sidebar';
 
 /*
  * Kit-internal SidebarProvider and Sidebar. Not public API: the sidebar index
@@ -10,9 +10,7 @@ import { Sidebar, SidebarProvider } from "./sidebar";
  * opens under its bar. Dashboard Shell's aside is a second Sidebar whose state
  * the shell holds, so the button in the shell's header reaches it.
  */
-export type KitSidebarProviderProps = React.ComponentProps<
-  typeof SidebarProvider
-> & {
+export type KitSidebarProviderProps = React.ComponentProps<typeof SidebarProvider> & {
   /** Renders the Sidebar as its mobile sheet at every viewport width. */
   forceMobile?: boolean | undefined;
   /**
@@ -59,6 +57,4 @@ export type KitSidebarProps = React.ComponentProps<typeof Sidebar> & {
 };
 
 /** Sidebar with the kit's bar option for its mobile sheet; the same component. */
-export const KitSidebar = Sidebar as (
-  props: KitSidebarProps,
-) => React.ReactElement;
+export const KitSidebar = Sidebar as (props: KitSidebarProps) => React.ReactElement;

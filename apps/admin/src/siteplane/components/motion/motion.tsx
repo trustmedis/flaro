@@ -1,28 +1,28 @@
-"use client";
+'use client';
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import {
   AnimatePresence,
   MotionConfig,
   PresenceContext,
   useIsPresent,
   usePresence,
-} from "motion/react";
-import * as React from "react";
+} from 'motion/react';
+import * as React from 'react';
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { useSiteplaneNonce } from "../../system/provider/siteplane-ui-provider";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { swapContainerClassName, useHeightFollower } from "./motion-follow";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { useSiteplaneNonce } from '../../system/provider/siteplane-ui-provider';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { swapContainerClassName, useHeightFollower } from './motion-follow';
 import {
   GlideOnChange,
   leavingProps,
   useLeavingEntries,
   usePresenceMotion,
   type MotionLayout,
-} from "./motion-presence";
+} from './motion-presence';
 
 export type { MotionLayout };
 // Components whose panes stay mounted while they leave (Tabs) take their pin
@@ -30,10 +30,10 @@ export type { MotionLayout };
 // from panelSwitchClassName (motion-presence). Both are kit internals, imported
 // by file path, not part of the public Motion API.
 
-type NativeProps<Tag extends "div" | "li" | "ul"> = Omit<
+type NativeProps<Tag extends 'div' | 'li' | 'ul'> = Omit<
   React.ComponentPropsWithRef<Tag>,
   // Motion owns these handlers; React's versions have a different signature.
-  "onAnimationStart" | "onDrag" | "onDragEnd" | "onDragStart"
+  'onAnimationStart' | 'onDrag' | 'onDragEnd' | 'onDragStart'
 >;
 
 type MotionEntryValue = {
@@ -56,22 +56,14 @@ const MotionEntryContext = React.createContext<MotionEntryValue | null>(null);
  * any MotionConfig of the application around it, so its transition and
  * reduced-motion settings still apply.
  */
-function PopLayoutPresence({
-  children,
-}: {
-  children: React.ReactNode;
-}): React.ReactElement {
+function PopLayoutPresence({ children }: { children: React.ReactNode }): React.ReactElement {
   const nonce = useSiteplaneNonce();
   const presence = (
     <AnimatePresence initial={false} mode="popLayout">
       {children}
     </AnimatePresence>
   );
-  return nonce ? (
-    <MotionConfig nonce={nonce}>{presence}</MotionConfig>
-  ) : (
-    presence
-  );
+  return nonce ? <MotionConfig nonce={nonce}>{presence}</MotionConfig> : presence;
 }
 
 /**
@@ -107,11 +99,7 @@ function MotionEntry({
   React.useLayoutEffect(() => {
     if (leaving && !claimed.current) onGone(entryKey);
   }, [entryKey, leaving, onGone]);
-  return (
-    <MotionEntryContext.Provider value={value}>
-      {children}
-    </MotionEntryContext.Provider>
-  );
+  return <MotionEntryContext.Provider value={value}>{children}</MotionEntryContext.Provider>;
 }
 
 type MotionListContextValue = {
@@ -123,9 +111,7 @@ type MotionListContextValue = {
   separator: React.ReactNode;
 };
 
-const MotionListContext = React.createContext<MotionListContextValue | null>(
-  null,
-);
+const MotionListContext = React.createContext<MotionListContextValue | null>(null);
 
 function useMotionList(part: string): MotionListContextValue {
   const context = React.useContext(MotionListContext);
@@ -133,7 +119,7 @@ function useMotionList(part: string): MotionListContextValue {
   return context;
 }
 
-export interface MotionListProps extends useRender.ComponentProps<"ul"> {
+export interface MotionListProps extends useRender.ComponentProps<'ul'> {
   /**
    * `stack` (default) is for vertical lists: an item expands from height 0 and
    * fades in, leaves by fading and collapsing, and the items below glide.
@@ -176,24 +162,24 @@ export function MotionList({
   className,
   container,
   gap,
-  layout = "stack",
+  layout = 'stack',
   render,
   separator,
   ...props
 }: MotionListProps): React.ReactElement {
   const listRef = React.useRef<HTMLUListElement>(null);
   const reduced = useReducedMotionPreference();
-  const stack = layout === "stack";
+  const stack = layout === 'stack';
   const present = React.Children.toArray(children).filter(React.isValidElement);
   const { entries, remove } = useLeavingEntries(present, stack && !reduced);
   // Items glide to their new place when the set or the order of keys changes.
-  const layoutDependency = present.map((child) => String(child.key)).join("|");
+  const layoutDependency = present.map((child) => String(child.key)).join('|');
   // The items of the first frame are at rest; items that come later animate
   // in. A collection that renders its items one commit after the list, as
   // React Aria's do, renders them before that frame, so they are at rest too.
   const mounted = React.useRef(false);
   React.useEffect(() => {
-    if (typeof requestAnimationFrame === "undefined") {
+    if (typeof requestAnimationFrame === 'undefined') {
       mounted.current = true;
       return;
     }
@@ -257,43 +243,33 @@ export function MotionList({
         />
       </>
     ),
-    className: cn(
-      slotClass("motion-list", props, render),
-      !stack && "relative",
-      className,
-    ),
-    "data-layout": layout,
-    "data-slot": "motion-list",
+    className: cn(slotClass('motion-list', props, render), !stack && 'relative', className),
+    'data-layout': layout,
+    'data-slot': 'motion-list',
     style: hasGap
       ? ({
-          "--sp-motion-gap": `calc(var(--spacing) * ${gap})`,
+          '--sp-motion-gap': `calc(var(--spacing) * ${gap})`,
         } as React.CSSProperties)
       : undefined,
   };
   const element = useRender({
-    defaultTagName: "ul",
-    props: mergeProps<"ul">(defaultProps, props),
+    defaultTagName: 'ul',
+    props: mergeProps<'ul'>(defaultProps, props),
     ref: listRef,
     render,
   });
 
-  return (
-    <MotionListContext.Provider value={context}>
-      {element}
-    </MotionListContext.Provider>
-  );
+  return <MotionListContext.Provider value={context}>{element}</MotionListContext.Provider>;
 }
 
 /** The elements of a list's items: its children in the DOM. */
 function listItems(list: HTMLElement | null): HTMLElement[] {
   return list
-    ? [...list.children].filter(
-        (child): child is HTMLElement => child instanceof HTMLElement,
-      )
+    ? [...list.children].filter((child): child is HTMLElement => child instanceof HTMLElement)
     : [];
 }
 
-export interface MotionItemProps extends NativeProps<"li"> {
+export interface MotionItemProps extends NativeProps<'li'> {
   /**
    * Replaces the element, `li` by default. Pass an element (`<div />`) or a
    * component element (`<Row />`) that forwards its ref; it gains the motion
@@ -313,10 +289,10 @@ export function MotionItem({
   render,
   ...props
 }: MotionItemProps): React.ReactElement {
-  const list = useMotionList("MotionItem");
+  const list = useMotionList('MotionItem');
   const entry = React.useContext(MotionEntryContext);
   const ref = React.useRef<HTMLLIElement>(null);
-  const stack = list.layout === "stack";
+  const stack = list.layout === 'stack';
   // A stack keeps its leaving items itself (MotionEntry) and collapses them; a
   // flow list holds them in AnimatePresence, out of the flow, until their exit
   // has played. A stack item never holds the presence of a reveal around it,
@@ -332,7 +308,7 @@ export function MotionItem({
   React.useLayoutEffect(() => {
     claim?.();
   }, [claim]);
-  usePresenceMotion(ref, stack ? "height" : "scale", {
+  usePresenceMotion(ref, stack ? 'height' : 'scale', {
     appear,
     onGone: stack ? entry?.remove : (safeToRemove ?? undefined),
     present: shown,
@@ -357,24 +333,20 @@ export function MotionItem({
       ),
     // The render element keeps its own props as a motion element, a data-slot
     // among them.
-    className: cn(
-      slotClass("motion-item", props, render),
-      stack && "flow-root",
-      className,
-    ),
-    "data-layout": list.layout,
-    "data-slot": "motion-item",
+    className: cn(slotClass('motion-item', props, render), stack && 'flow-root', className),
+    'data-layout': list.layout,
+    'data-slot': 'motion-item',
   };
 
   return useRender({
-    defaultTagName: "li",
-    props: mergeProps<"li">(defaultProps, props),
+    defaultTagName: 'li',
+    props: mergeProps<'li'>(defaultProps, props),
     ref,
     render,
   });
 }
 
-export interface MotionRevealProps extends NativeProps<"div"> {
+export interface MotionRevealProps extends NativeProps<'div'> {
   /** Shows the block. It expands with a fade; hiding collapses it. */
   open: boolean;
   /**
@@ -389,11 +361,7 @@ export interface MotionRevealProps extends NativeProps<"div"> {
  * alerts and save bars. Nothing is rendered while it is closed, so it adds no
  * space to the layout around it.
  */
-export function MotionReveal({
-  children,
-  open,
-  ...props
-}: MotionRevealProps): React.ReactElement {
+export function MotionReveal({ children, open, ...props }: MotionRevealProps): React.ReactElement {
   return (
     <AnimatePresence initial={false}>
       {open ? (
@@ -410,13 +378,13 @@ function MotionRevealPanel({
   className,
   render,
   ...props
-}: Omit<MotionRevealProps, "open">): React.ReactElement {
+}: Omit<MotionRevealProps, 'open'>): React.ReactElement {
   const [present, safeToRemove] = usePresence();
   const reduced = useReducedMotionPreference();
   const ref = React.useRef<HTMLDivElement>(null);
   // A reveal that is open when it mounts (initial={false}) is at rest.
   const appear = React.useContext(PresenceContext)?.initial !== false;
-  usePresenceMotion(ref, "height", {
+  usePresenceMotion(ref, 'height', {
     appear,
     onGone: safeToRemove ?? undefined,
     present,
@@ -425,23 +393,19 @@ function MotionRevealPanel({
   const defaultProps = {
     ...leavingProps(present, reduced),
     children,
-    className: cn(
-      slotClass("motion-reveal", props, render),
-      "flow-root",
-      className,
-    ),
-    "data-slot": "motion-reveal",
+    className: cn(slotClass('motion-reveal', props, render), 'flow-root', className),
+    'data-slot': 'motion-reveal',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     ref,
     render,
   });
 }
 
-export interface MotionSwapProps extends useRender.ComponentProps<"div"> {
+export interface MotionSwapProps extends useRender.ComponentProps<'div'> {
   /**
    * Identifies the content. When it changes, the new content replaces the old
    * at once and the container's height follows it.
@@ -489,34 +453,31 @@ export function MotionSwap({
     children: <MotionSwapPane key={swapKey}>{children}</MotionSwapPane>,
     // Positioned, so that content placed absolutely inside stays against it.
     className: cn(
-      slotClass("motion-swap", props, render),
+      slotClass('motion-swap', props, render),
       swapContainerClassName,
-      "relative",
+      'relative',
       className,
     ),
-    "data-slot": "motion-swap",
+    'data-slot': 'motion-swap',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     ref: swapRef,
     render,
   });
 }
 
-function MotionSwapPane({
-  children,
-  ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+function MotionSwapPane({ children, ...props }: React.ComponentProps<'div'>): React.ReactElement {
   const defaultProps = {
     children,
-    className: cn(slotClass("motion-swap-pane", props), "flow-root"),
-    "data-slot": "motion-swap-pane",
+    className: cn(slotClass('motion-swap-pane', props), 'flow-root'),
+    'data-slot': 'motion-swap-pane',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
   });
 }

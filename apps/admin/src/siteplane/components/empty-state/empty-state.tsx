@@ -1,15 +1,15 @@
-import { cva, type VariantProps } from "class-variance-authority";
-import type React from "react";
+import { cva, type VariantProps } from 'class-variance-authority';
+import type React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 // A Server Component: the size reaches its parts through the root's
 // `data-size` and custom properties, and only the actions' control size, the
 // media's featured icon and the avatars a decoration counts read it in React,
 // from client leaves (EmptyScope, EmptyMediaScope).
-import { EmptyMediaScope, EmptyScope } from "./empty-scope";
+import { EmptyMediaScope, EmptyScope } from './empty-scope';
 
-import "./empty-state.css";
+import './empty-state.css';
 
 // The structure (Lukas, 2 November 2026): no
 // space of its own around it (the host gives that), 20 px under the media, 8 px
@@ -21,14 +21,14 @@ import "./empty-state.css";
 // fallbacks, so a part keeps the lg look wherever no size sets them. The
 // weights are the kit's role tokens.
 const emptyVariants = cva(
-  "flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center",
+  'flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center',
   {
-    defaultVariants: { size: "lg" },
+    defaultVariants: { size: 'lg' },
     variants: {
       size: {
-        lg: "gap-8",
-        md: "gap-8 [--empty-description-line:var(--sp-rw-line-20)] [--empty-description-size:var(--sp-rw-font-14)] [--empty-icon-size:--spacing(5)] [--empty-illustration-gap:--spacing(3)] [--empty-illustration-height:--spacing(32)] [--empty-title-line:calc(var(--sp-rw-space)*7)] [--empty-title-size:var(--sp-rw-font-18)]",
-        sm: "gap-6 [--empty-description-line:var(--sp-rw-line-20)] [--empty-description-size:var(--sp-rw-font-14)] [--empty-header-gap:--spacing(1)] [--empty-icon-size:--spacing(5)] [--empty-illustration-gap:--spacing(3)] [--empty-illustration-height:--spacing(30)] [--empty-title-line:var(--sp-rw-line-24)] [--empty-title-size:var(--sp-rw-font-16)]",
+        lg: 'gap-8',
+        md: 'gap-8 [--empty-description-line:var(--sp-rw-line-20)] [--empty-description-size:var(--sp-rw-font-14)] [--empty-icon-size:--spacing(5)] [--empty-illustration-gap:--spacing(3)] [--empty-illustration-height:--spacing(32)] [--empty-title-line:calc(var(--sp-rw-space)*7)] [--empty-title-size:var(--sp-rw-font-18)]',
+        sm: 'gap-6 [--empty-description-line:var(--sp-rw-line-20)] [--empty-description-size:var(--sp-rw-font-14)] [--empty-header-gap:--spacing(1)] [--empty-icon-size:--spacing(5)] [--empty-illustration-gap:--spacing(3)] [--empty-illustration-height:--spacing(30)] [--empty-title-line:var(--sp-rw-line-24)] [--empty-title-size:var(--sp-rw-font-16)]',
       },
     },
   },
@@ -39,15 +39,15 @@ const emptyVariants = cva(
 // size the step of the Empty). The illustration fills the height of its size
 // and keeps its proportions.
 const emptyMediaVariants = cva(
-  "flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  'flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
-    defaultVariants: { variant: "default" },
+    defaultVariants: { variant: 'default' },
     variants: {
       variant: {
-        default: "bg-transparent not-last:mb-3",
+        default: 'bg-transparent not-last:mb-3',
         icon: "text-muted-foreground not-last:mb-3 [&>svg:not([class*='size-'])]:size-[var(--empty-icon-size,--spacing(6))]",
         illustration:
-          "h-[var(--empty-illustration-height,--spacing(40))] text-muted-foreground not-last:mb-[var(--empty-illustration-gap,--spacing(4))] *:h-full *:w-auto",
+          'h-[var(--empty-illustration-height,--spacing(40))] text-muted-foreground not-last:mb-[var(--empty-illustration-gap,--spacing(4))] *:h-full *:w-auto',
       },
     },
   },
@@ -56,9 +56,9 @@ const emptyMediaVariants = cva(
 export function Empty({
   children,
   className,
-  size = "lg",
+  size = 'lg',
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   /**
    * The scale of the empty state: lg for a page or a large section, md for a
    * card or a table, sm for a compact surface such as a popover or a side
@@ -68,15 +68,11 @@ export function Empty({
    * provider's control size. Empty adds no space around itself: the host gives
    * that. Default `lg`.
    */
-  size?: "sm" | "md" | "lg" | undefined;
+  size?: 'sm' | 'md' | 'lg' | undefined;
 }): React.ReactElement {
   return (
     <div
-      className={cn(
-        slotClass("empty", props),
-        emptyVariants({ size }),
-        className,
-      )}
+      className={cn(slotClass('empty', props), emptyVariants({ size }), className)}
       data-size={size}
       data-slot="empty"
       {...props}
@@ -89,12 +85,12 @@ export function Empty({
 export function EmptyHeader({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("empty-header", props),
-        "flex max-w-88 flex-col items-center gap-[var(--empty-header-gap,--spacing(2))] text-center",
+        slotClass('empty-header', props),
+        'flex max-w-88 flex-col items-center gap-[var(--empty-header-gap,--spacing(2))] text-center',
         className,
       )}
       data-slot="empty-header"
@@ -111,11 +107,11 @@ export function EmptyHeader({
 export function EmptyMedia({
   children,
   className,
-  pattern = "none",
-  patternSize = "md",
-  variant = "default",
+  pattern = 'none',
+  patternSize = 'md',
+  variant = 'default',
   ...props
-}: React.ComponentProps<"div"> &
+}: React.ComponentProps<'div'> &
   VariantProps<typeof emptyMediaVariants> & {
     /**
      * A pattern drawn behind the media, centred on it: `circle`, concentric
@@ -123,12 +119,12 @@ export function EmptyMedia({
      * rings are decoration, hidden from
      * assistive technology, and take no space. `none` by default.
      */
-    pattern?: "none" | "circle" | undefined;
+    pattern?: 'none' | 'circle' | undefined;
     /**
      * How far the pattern reaches: `sm` 336 px, `md` 480 px or `lg` 768 px
      * across. `md` by default.
      */
-    patternSize?: "sm" | "md" | "lg" | undefined;
+    patternSize?: 'sm' | 'md' | 'lg' | undefined;
   }): React.ReactElement {
   return (
     // The header's gap spaces the text; the media is set apart from it by 20
@@ -137,16 +133,12 @@ export function EmptyMedia({
     // 4 px, so the media sits 16 px from the text. An illustration at lg sits
     // 24 px from it.
     <div
-      className={cn(
-        slotClass("empty-media", props),
-        emptyMediaVariants({ variant }),
-        className,
-      )}
+      className={cn(slotClass('empty-media', props), emptyMediaVariants({ variant }), className)}
       data-slot="empty-media"
       data-variant={variant}
       {...props}
     >
-      {pattern === "circle" ? (
+      {pattern === 'circle' ? (
         <span
           aria-hidden="true"
           className="sp-empty-pattern"
@@ -164,7 +156,7 @@ export function EmptyTitle({
   className,
   level,
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   /**
    * The heading level, 1 to 6, so the title takes its place in the page
    * outline as `h1` to `h6`. Without it the title is a div. The look stays the
@@ -174,12 +166,12 @@ export function EmptyTitle({
 }): React.ReactElement {
   // A heading takes the same attributes as the div; only the element type
   // names a different interface, so the props are passed on as they are.
-  const Title = (level ? `h${level}` : "div") as "div";
+  const Title = (level ? `h${level}` : 'div') as 'div';
   return (
     <Title
       className={cn(
-        slotClass("empty-title", props),
-        "font-(--sp-rw-font-weight-label) text-[length:var(--empty-title-size,var(--sp-rw-font-20))] leading-[var(--empty-title-line,var(--sp-rw-line-30))] wrap-anywhere",
+        slotClass('empty-title', props),
+        'font-(--sp-rw-font-weight-label) text-[length:var(--empty-title-size,var(--sp-rw-font-20))] leading-[var(--empty-title-line,var(--sp-rw-line-30))] wrap-anywhere',
         className,
       )}
       data-slot="empty-title"
@@ -197,12 +189,12 @@ export function EmptyTitle({
 export function EmptyDescription({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("empty-description", props),
-        "text-[length:var(--empty-description-size,var(--sp-rw-font-16))] leading-[var(--empty-description-line,var(--sp-rw-line-24))] text-muted-foreground wrap-anywhere",
+        slotClass('empty-description', props),
+        'text-[length:var(--empty-description-size,var(--sp-rw-font-16))] leading-[var(--empty-description-line,var(--sp-rw-line-24))] text-muted-foreground wrap-anywhere',
         className,
       )}
       data-slot="empty-description"
@@ -214,12 +206,12 @@ export function EmptyDescription({
 export function EmptyContent({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
-        slotClass("empty-content", props),
-        "flex w-full min-w-0 flex-wrap items-center justify-center gap-3 text-sm",
+        slotClass('empty-content', props),
+        'flex w-full min-w-0 flex-wrap items-center justify-center gap-3 text-sm',
         className,
       )}
       data-slot="empty-content"

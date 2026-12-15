@@ -1,6 +1,6 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { Badge, type BadgeProfile, type BadgeProps } from "./badge";
+import { Badge, type BadgeProfile, type BadgeProps } from './badge';
 
 /*
  * Kit-internal Badge. Not public API: the badge index does not export this
@@ -12,10 +12,9 @@ import { Badge, type BadgeProfile, type BadgeProps } from "./badge";
  * `tag-count` is the count after the label of a Tag (`Tag count`), a badge of
  * its own that is as high as its line. Tag renders it and sets its geometry.
  */
-export type KitBadgeProfile =
-  BadgeProfile | "group-overflow-count" | "tag-count";
+export type KitBadgeProfile = BadgeProfile | 'group-overflow-count' | 'tag-count';
 
-export type KitBadgeProps = Omit<BadgeProps, "profile"> & {
+export type KitBadgeProps = Omit<BadgeProps, 'profile'> & {
   profile?: KitBadgeProfile;
 };
 

@@ -1,26 +1,25 @@
-"use client";
+'use client';
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import * as React from 'react';
 
-import { SiteplaneUIPortalScope } from "../../system/provider/siteplane-ui-provider";
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { baseClass, slotClass } from "../../system/utils/slot-class";
-import { CloseButton } from "../button";
-import { ScrollArea } from "../scroll-area";
-import type { KitDialogPopupProps } from "./dialog-internal";
+import { SiteplaneUIPortalScope } from '../../system/provider/siteplane-ui-provider';
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { baseClass, slotClass } from '../../system/utils/slot-class';
+import { CloseButton } from '../button';
+import { ScrollArea } from '../scroll-area';
+import type { KitDialogPopupProps } from './dialog-internal';
 
-import "./dialog.css";
+import './dialog.css';
 
-export const DialogCreateHandle: typeof DialogPrimitive.createHandle =
-  DialogPrimitive.createHandle;
+export const DialogCreateHandle: typeof DialogPrimitive.createHandle = DialogPrimitive.createHandle;
 export const Dialog: typeof DialogPrimitive.Root = DialogPrimitive.Root;
 // Base UI's own Portal type, with className narrowed to a string.
 export const DialogPortal: React.ForwardRefExoticComponent<
-  WithStringClassName<Omit<DialogPrimitive.Portal.Props, "ref">> &
+  WithStringClassName<Omit<DialogPrimitive.Portal.Props, 'ref'>> &
     React.RefAttributes<HTMLDivElement>
 > = DialogPrimitive.Portal;
 
@@ -31,7 +30,7 @@ export function DialogTrigger(
     <DialogPrimitive.Trigger
       data-slot="dialog-trigger"
       {...props}
-      className={cn(slotClass("dialog-trigger", props), props.className)}
+      className={cn(slotClass('dialog-trigger', props), props.className)}
     />
   );
 }
@@ -43,7 +42,7 @@ export function DialogClose(
     <DialogPrimitive.Close
       data-slot="dialog-close"
       {...props}
-      className={cn(slotClass("dialog-close", props), props.className)}
+      className={cn(slotClass('dialog-close', props), props.className)}
     />
   );
 }
@@ -55,7 +54,7 @@ export function DialogBackdrop({
   return (
     <DialogPrimitive.Backdrop
       className={cn(
-        slotClass("dialog-backdrop", props),
+        slotClass('dialog-backdrop', props),
         surfaceClassNames.overlayBackdrop,
         className,
       )}
@@ -72,7 +71,7 @@ export function DialogViewport({
   return (
     <DialogPrimitive.Viewport
       className={cn(
-        slotClass("dialog-viewport", props),
+        slotClass('dialog-viewport', props),
         surfaceClassNames.dialogOverlayViewport,
         className,
       )}
@@ -88,7 +87,7 @@ export function DialogViewport({
  * `sm` breakpoint up; a smaller screen shows the full-width bottom sheet at
  * every size.
  */
-export type DialogSize = "xs" | "sm" | "md" | "lg";
+export type DialogSize = 'xs' | 'sm' | 'md' | 'lg';
 
 type DialogPopupProps = WithStringClassName<DialogPrimitive.Popup.Props> & {
   showCloseButton?: boolean;
@@ -109,16 +108,14 @@ const tabbableCandidates =
   'a[href],button,input,select,textarea,summary,details,iframe,object,embed,[tabindex],[contenteditable]:not([contenteditable="false"]),audio[controls],video[controls]';
 
 function firstTabbable(popup: HTMLElement): HTMLElement | null {
-  for (const element of popup.querySelectorAll<HTMLElement>(
-    tabbableCandidates,
-  )) {
+  for (const element of popup.querySelectorAll<HTMLElement>(tabbableCandidates)) {
     if (
       element.tabIndex < 0 ||
-      element.matches(":disabled") ||
-      (element instanceof HTMLInputElement && element.type === "hidden") ||
-      element.closest("[inert], [hidden]") ||
+      element.matches(':disabled') ||
+      (element instanceof HTMLInputElement && element.type === 'hidden') ||
+      element.closest('[inert], [hidden]') ||
       element.getClientRects().length === 0 ||
-      getComputedStyle(element).visibility === "hidden"
+      getComputedStyle(element).visibility === 'hidden'
     )
       continue;
     return element;
@@ -134,14 +131,11 @@ function startsInView(element: HTMLElement, popup: HTMLElement): boolean {
     parent && popup.contains(parent);
     parent = parent.parentElement
   ) {
-    if (
-      parent.scrollHeight <= parent.clientHeight &&
-      parent.scrollWidth <= parent.clientWidth
-    )
+    if (parent.scrollHeight <= parent.clientHeight && parent.scrollWidth <= parent.clientWidth)
       continue;
     // Content that overflows a box which does not clip it stays in view.
     const { overflowX, overflowY } = getComputedStyle(parent);
-    if (overflowX === "visible" && overflowY === "visible") continue;
+    if (overflowX === 'visible' && overflowY === 'visible') continue;
     const area = parent.getBoundingClientRect();
     if (
       box.top < area.top ||
@@ -164,12 +158,9 @@ function startsInView(element: HTMLElement, popup: HTMLElement): boolean {
  * top, a screen reader reads its title, and Tab moves on to that element. A
  * dialog whose first tabbable element shows keeps Base UI's default.
  */
-function kitInitialFocus(
-  popup: HTMLElement | null,
-  openType: string,
-): HTMLElement | true {
+function kitInitialFocus(popup: HTMLElement | null, openType: string): HTMLElement | true {
   if (!popup) return true;
-  if (openType === "touch") return popup;
+  if (openType === 'touch') return popup;
   const first = firstTabbable(popup);
   return first && !startsInView(first, popup) ? popup : true;
 }
@@ -182,8 +173,8 @@ export function DialogPopup(popupProps: DialogPopupProps): React.ReactElement {
     className,
     children,
     showCloseButton = true,
-    profile = "default",
-    size = "sm",
+    profile = 'default',
+    size = 'sm',
     closeProps,
     portalProps,
     initialFocus,
@@ -194,7 +185,7 @@ export function DialogPopup(popupProps: DialogPopupProps): React.ReactElement {
   const ref = React.useCallback(
     (node: HTMLDivElement | null) => {
       popupRef.current = node;
-      if (typeof givenRef === "function") givenRef(node);
+      if (typeof givenRef === 'function') givenRef(node);
       else if (givenRef) givenRef.current = node;
     },
     [givenRef],
@@ -203,40 +194,34 @@ export function DialogPopup(popupProps: DialogPopupProps): React.ReactElement {
     <DialogPortal {...portalProps}>
       <SiteplaneUIPortalScope>
         <DialogBackdrop />
-        <DialogViewport
-          className={cn(profile === "command" && "sp-command-viewport")}
-        >
+        <DialogViewport className={cn(profile === 'command' && 'sp-command-viewport')}>
           <DialogPrimitive.Popup
             className={cn(
-              slotClass("dialog-popup", props),
-              baseClass("dialog", props),
-              profile === "command"
+              slotClass('dialog-popup', props),
+              baseClass('dialog', props),
+              profile === 'command'
                 ? cn(
                     surfaceClassNames.overlayBorderless,
-                    "sp-command-popup relative flex min-h-0 min-w-0 flex-col",
+                    'sp-command-popup relative flex min-h-0 min-w-0 flex-col',
                   )
-                : profile === "composite"
+                : profile === 'composite'
                   ? surfaceClassNames.dialogOverlayCompositePopup
                   : surfaceClassNames.dialogOverlayPopup,
-              "outline-none *:data-[slot=form]:contents",
+              'outline-none *:data-[slot=form]:contents',
               // AlertDialog shares the popup surface; its own rule lays out
               // its popup as a grid. Small screens show it at the bottom
               // edge, full width, where it slides in. The width of each size
               // is a design-rework.css rule.
-              profile === "default" &&
-                cn(
-                  "flex max-h-full w-full",
-                  surfaceClassNames.dialogOverlayPopupMobileStick,
-                ),
+              profile === 'default' &&
+                cn('flex max-h-full w-full', surfaceClassNames.dialogOverlayPopupMobileStick),
               className,
             )}
             data-foundation="dialog"
             data-slot="dialog-popup"
             data-profile={profile}
-            data-width={profile === "default" ? size : undefined}
+            data-width={profile === 'default' ? size : undefined}
             initialFocus={
-              initialFocus ??
-              ((openType) => kitInitialFocus(popupRef.current, openType))
+              initialFocus ?? ((openType) => kitInitialFocus(popupRef.current, openType))
             }
             ref={ref}
             {...props}
@@ -265,18 +250,14 @@ export function DialogHeader({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   const defaultProps = {
-    className: cn(
-      slotClass("dialog-header", props, render),
-      "flex flex-col",
-      className,
-    ),
-    "data-slot": "dialog-header",
+    className: cn(slotClass('dialog-header', props, render), 'flex flex-col', className),
+    'data-slot': 'dialog-header',
   };
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -287,7 +268,7 @@ export function DialogFooter({
   divider = false,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   /**
    * `fill` lets the Buttons of the footer share its row in equal widths, as
    * the actions of a Card footer do; a link keeps its own width. No Button
@@ -295,7 +276,7 @@ export function DialogFooter({
    * side, and a label wider than the row wraps. Left unset the actions end
    * the row at their own widths.
    */
-  actionLayout?: "fill" | undefined;
+  actionLayout?: 'fill' | undefined;
   /**
    * The hairline above the footer. `true` draws it, and `"scroll"` draws it
    * while the content of the `DialogPanel` before the footer lies under it,
@@ -304,25 +285,25 @@ export function DialogFooter({
    * gives up its 16 px below its content, so the content still ends 16 px
    * above the actions. `false`, the default, draws none.
    */
-  divider?: boolean | "scroll" | undefined;
+  divider?: boolean | 'scroll' | undefined;
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
       // Actions that do not fit wrap onto another row with the same gap instead
       // of overflowing a narrow popup. A dialog without content puts 16 px
       // between its text and its actions, the footer's own top padding (S12).
-      slotClass("dialog-footer", props, render),
-      "flex flex-wrap",
+      slotClass('dialog-footer', props, render),
+      'flex flex-wrap',
       className,
     ),
-    "data-action-layout": actionLayout,
+    'data-action-layout': actionLayout,
     // The footer line's rules (design-rework.css, rulebook S15).
-    "data-divider": String(divider),
-    "data-slot": "dialog-footer",
+    'data-divider': String(divider),
+    'data-slot': 'dialog-footer',
   };
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -333,11 +314,7 @@ export function DialogTitle({
 }: WithStringClassName<DialogPrimitive.Title.Props>): React.ReactElement {
   return (
     <DialogPrimitive.Title
-      className={cn(
-        slotClass("dialog-title", props),
-        "font-heading wrap-anywhere",
-        className,
-      )}
+      className={cn(slotClass('dialog-title', props), 'font-heading wrap-anywhere', className)}
       data-slot="dialog-title"
       {...props}
     />
@@ -350,11 +327,7 @@ export function DialogDescription({
 }: WithStringClassName<DialogPrimitive.Description.Props>): React.ReactElement {
   return (
     <DialogPrimitive.Description
-      className={cn(
-        slotClass("dialog-description", props),
-        "wrap-anywhere",
-        className,
-      )}
+      className={cn(slotClass('dialog-description', props), 'wrap-anywhere', className)}
       data-slot="dialog-description"
       {...props}
     />
@@ -366,18 +339,18 @@ export function DialogPanel({
   scrollFade = true,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   scrollFade?: boolean;
 }): React.ReactElement {
   const defaultProps = {
-    className: cn(slotClass("dialog-panel", props, render), className),
-    "data-slot": "dialog-panel",
+    className: cn(slotClass('dialog-panel', props, render), className),
+    'data-slot': 'dialog-panel',
   };
   return (
     <ScrollArea scrollFade={scrollFade}>
       {useRender({
-        defaultTagName: "div",
-        props: mergeProps<"div">(defaultProps, props),
+        defaultTagName: 'div',
+        props: mergeProps<'div'>(defaultProps, props),
         render,
       })}
     </ScrollArea>
@@ -386,8 +359,4 @@ export function DialogPanel({
 
 // DialogOverlay and DialogContent are aliases of DialogBackdrop and
 // DialogPopup.
-export {
-  DialogPrimitive,
-  DialogBackdrop as DialogOverlay,
-  DialogPopup as DialogContent,
-};
+export { DialogPrimitive, DialogBackdrop as DialogOverlay, DialogPopup as DialogContent };

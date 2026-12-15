@@ -1,36 +1,33 @@
-"use client";
+'use client';
 
-import {
-  isGroupedItems,
-  resolveSelectedLabel,
-} from "@base-ui/react/internals/resolveValueLabel";
-import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { useRender } from "@base-ui/react/use-render";
-import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react/dist/ssr";
-import * as React from "react";
-import { useFormReset } from "../../system/form/use-form-reset";
+import { isGroupedItems, resolveSelectedLabel } from '@base-ui/react/internals/resolveValueLabel';
+import { Select as SelectPrimitive } from '@base-ui/react/select';
+import { useRender } from '@base-ui/react/use-render';
+import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react/dist/ssr';
+import * as React from 'react';
+import { useFormReset } from '../../system/form/use-form-reset';
 import {
   SiteplaneUIPortalScope,
   useResolvedControlSize,
   type SiteplaneControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { CheckboxGlyph } from "../../system/styles/checkbox-glyph";
+} from '../../system/provider/siteplane-ui-provider';
+import { CheckboxGlyph } from '../../system/styles/checkbox-glyph';
 import {
   type ChoiceIndicatorPosition,
   ChoiceMenuItemCheck,
   choiceIndicatorPosition,
   choiceMenuItemBoxSize,
   menuRowLabel,
-} from "../../system/styles/choice-menu-item";
-import { SelectCaretIcon } from "../../system/styles/select-caret";
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { dropSlotClass, slotClass } from "../../system/utils/slot-class";
-import { KitButton } from "../button/button-internal";
-import { useFieldLabelPlacement } from "../field";
-import { FieldHelp, hasFieldHelp } from "../input-group/field-status";
-import { Separator } from "../separator";
-import { Input } from "../input";
+} from '../../system/styles/choice-menu-item';
+import { SelectCaretIcon } from '../../system/styles/select-caret';
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { dropSlotClass, slotClass } from '../../system/utils/slot-class';
+import { KitButton } from '../button/button-internal';
+import { useFieldLabelPlacement } from '../field';
+import { FieldHelp, hasFieldHelp } from '../input-group/field-status';
+import { Separator } from '../separator';
+import { Input } from '../input';
 
 /**
  * What the parts of a Select read from its root: the `items`, the function
@@ -38,7 +35,7 @@ import { Input } from "../input";
  * the size of the trigger, which the box of an option follows.
  */
 type SelectItemsSource = {
-  items: SelectPrimitive.Root.Props<unknown>["items"];
+  items: SelectPrimitive.Root.Props<unknown>['items'];
   itemToStringLabel: ((itemValue: never) => string) | undefined;
   multiple: boolean;
   triggerSize: SiteplaneControlSize | undefined;
@@ -57,34 +54,26 @@ const SelectItemsContext = React.createContext<SelectItemsSource>({
  * The label of every option of a segment trigger, which SelectValue stacks
  * under the label it shows; null outside a segment.
  */
-const SelectOptionLabelsContext = React.createContext<
-  readonly React.ReactNode[] | null
->(null);
+const SelectOptionLabelsContext = React.createContext<readonly React.ReactNode[] | null>(null);
 
 /**
  * The label SelectValue shows for each option, resolved from the Select's
  * `items` as Base UI resolves the selected one. Empty when the options are
  * known only from the SelectItems in the popup.
  */
-function selectOptionLabels({
-  items,
-  itemToStringLabel,
-}: SelectItemsSource): React.ReactNode[] {
+function selectOptionLabels({ items, itemToStringLabel }: SelectItemsSource): React.ReactNode[] {
   if (items == null) return [];
-  const toLabel = itemToStringLabel as
-    ((itemValue: unknown) => string) | undefined;
+  const toLabel = itemToStringLabel as ((itemValue: unknown) => string) | undefined;
   if (!Array.isArray(items))
     return Object.keys(items).map((key) =>
-      resolveSelectedLabel(key === "null" ? null : key, items, toLabel),
+      resolveSelectedLabel(key === 'null' ? null : key, items, toLabel),
     );
   const options: readonly unknown[] = isGroupedItems(items)
     ? items.flatMap((group) => group.items)
     : items;
   return options.map((option) =>
     resolveSelectedLabel(
-      option !== null && typeof option === "object" && "value" in option
-        ? option.value
-        : option,
+      option !== null && typeof option === 'object' && 'value' in option ? option.value : option,
       items,
       toLabel,
     ),
@@ -100,9 +89,7 @@ export function Select<Value, Multiple extends boolean | undefined = false>(
   });
   const { children, items, itemToStringLabel } = props;
   const multiple = props.multiple === true;
-  const [triggerSize, setTriggerSize] = React.useState<
-    SiteplaneControlSize | undefined
-  >(undefined);
+  const [triggerSize, setTriggerSize] = React.useState<SiteplaneControlSize | undefined>(undefined);
   const itemsSource = React.useMemo<SelectItemsSource>(
     () => ({ items, itemToStringLabel, multiple, setTriggerSize, triggerSize }),
     [items, itemToStringLabel, multiple, triggerSize],
@@ -110,17 +97,9 @@ export function Select<Value, Multiple extends boolean | undefined = false>(
   return (
     <>
       <SelectPrimitive.Root data-slot="select" {...props} key={resetKey}>
-        <SelectItemsContext.Provider value={itemsSource}>
-          {children}
-        </SelectItemsContext.Provider>
+        <SelectItemsContext.Provider value={itemsSource}>{children}</SelectItemsContext.Provider>
       </SelectPrimitive.Root>
-      <Input
-        aria-hidden="true"
-        disabled
-        form={props.form}
-        ref={markerRef}
-        type="hidden"
-      />
+      <Input aria-hidden="true" disabled form={props.form} ref={markerRef} type="hidden" />
     </>
   );
 }
@@ -140,7 +119,7 @@ export type SelectTriggerSize = SiteplaneControlSize;
  * to its controls. The inset and elevated surfaces are gone (Lukas, 4
  * November 2026: "nur Standard und soft").
  */
-export type SelectTriggerMode = "default" | "ghost" | "outline" | "segment";
+export type SelectTriggerMode = 'default' | 'ghost' | 'outline' | 'segment';
 
 /**
  * The width of a trigger, as in the other fields: `full` fills the container,
@@ -148,18 +127,18 @@ export type SelectTriggerMode = "default" | "ghost" | "outline" | "segment";
  * that sits in a row, such as a page size beside a pagination. A segment keeps
  * its own width either way.
  */
-export type SelectTriggerWidth = "fit" | "full";
+export type SelectTriggerWidth = 'fit' | 'full';
 
 /** The Button width of a trigger: a segment and a fit trigger take their content's. */
 function selectTriggerButtonWidth(
   mode: SelectTriggerMode,
   width: SelectTriggerWidth | undefined,
-): "auto" | "fit" | "full" {
-  if (mode === "segment") return "auto";
-  return width === "fit" ? "fit" : "full";
+): 'auto' | 'fit' | 'full' {
+  if (mode === 'segment') return 'auto';
+  return width === 'fit' ? 'fit' : 'full';
 }
 
-export interface SelectButtonProps extends useRender.ComponentProps<"button"> {
+export interface SelectButtonProps extends useRender.ComponentProps<'button'> {
   size?: SelectTriggerSize;
   /**
    * An icon, avatar or status dot before the value. It sits where an element
@@ -186,13 +165,13 @@ export function SelectButton({
   ...props
 }: SelectButtonProps): React.ReactElement {
   const resolvedSize = useResolvedControlSize(size);
-  const resolvedMode = variant ?? "default";
+  const resolvedMode = variant ?? 'default';
   return (
     <KitButton
       align="between"
       // The trigger is a field of its size (the field scale,
       // design-rework.css).
-      className={cn("sp-field-scale min-w-0", className)}
+      className={cn('sp-field-scale min-w-0', className)}
       data-select-trigger=""
       data-slot="select-button"
       {...props}
@@ -240,12 +219,12 @@ export function SelectTrigger({
   width?: SelectTriggerWidth | undefined;
 }): React.ReactElement {
   const resolvedSize = useResolvedControlSize(size);
-  const resolvedMode = variant ?? "default";
+  const resolvedMode = variant ?? 'default';
   // A segment of an InputGroup is as wide as its widest option and caret, as
   // a native select is (Lukas, 31 October 2026):
   // SelectValue stacks every option's label under the one it shows.
   // Without `items` it is as wide as its value and caret.
-  const segment = resolvedMode === "segment";
+  const segment = resolvedMode === 'segment';
   const itemsSource = React.useContext(SelectItemsContext);
   const { setTriggerSize } = itemsSource;
   // The box of a multiple Select's option follows the trigger's size.
@@ -260,10 +239,7 @@ export function SelectTrigger({
   // A floating Field lays out the trigger it holds (design-rework.css,
   // "Floating label fields"); the ghost and segment modes draw no field to
   // hold a label.
-  const floating =
-    useFieldLabelPlacement() === "floating" &&
-    resolvedMode !== "ghost" &&
-    !segment;
+  const floating = useFieldLabelPlacement() === 'floating' && resolvedMode !== 'ghost' && !segment;
 
   return (
     <SelectPrimitive.Trigger
@@ -271,17 +247,17 @@ export function SelectTrigger({
       // The trigger keeps its own slot, so a host's slot class goes (a
       // Tooltip trigger that renders it).
       className={cn(
-        slotClass("select-trigger", undefined, render),
+        slotClass('select-trigger', undefined, render),
         // The trigger is a field of its size: its height, the value's padding,
         // the leading icon, the caret's place and the text follow it (the
         // field scale, design-rework.css), and a Field reads it for its hint.
-        "sp-field-scale",
+        'sp-field-scale',
         // A full trigger is at least 144 px wide; a segment and a fit trigger
         // are as wide as what they show.
-        !segment && width !== "fit" && "min-w-36",
+        !segment && width !== 'fit' && 'min-w-36',
         dropSlotClass(className, props),
       )}
-      data-label-placement={floating ? "floating" : undefined}
+      data-label-placement={floating ? 'floating' : undefined}
       data-profile="select-trigger"
       data-profile-mode={resolvedMode}
       data-select-trigger=""
@@ -303,11 +279,7 @@ export function SelectTrigger({
       <SelectOptionLabelsContext.Provider value={optionLabels}>
         {children}
       </SelectOptionLabelsContext.Provider>
-      <SelectPrimitive.Icon
-        aria-hidden="true"
-        className="sp-select-icon"
-        data-slot="select-icon"
-      >
+      <SelectPrimitive.Icon aria-hidden="true" className="sp-select-icon" data-slot="select-icon">
         <SelectCaretIcon />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
@@ -328,9 +300,9 @@ export function SelectValue({
   return (
     <SelectPrimitive.Value
       className={cn(
-        slotClass("select-value", props),
-        "flex-1 truncate",
-        stacked && "grid",
+        slotClass('select-value', props),
+        'flex-1 truncate',
+        stacked && 'grid',
         className,
       )}
       data-slot="select-value"
@@ -338,9 +310,7 @@ export function SelectValue({
         stacked
           ? (valueProps) => (
               <span {...valueProps}>
-                <span className="col-start-1 row-start-1 truncate">
-                  {valueProps.children}
-                </span>
+                <span className="col-start-1 row-start-1 truncate">{valueProps.children}</span>
                 <span
                   aria-hidden="true"
                   className="sp-select-value-options invisible col-start-1 row-start-1 grid"
@@ -364,11 +334,11 @@ export function SelectValue({
 export function SelectPopup({
   className,
   children,
-  side = "bottom",
+  side = 'bottom',
   // 4 px (Lukas, 30 October 2026), as the
   // Combobox and Autocomplete popups keep it; it was 8 px.
   sideOffset = 4,
-  align = "start",
+  align = 'start',
   alignOffset = 0,
   alignItemWithTrigger = false,
   anchor,
@@ -376,12 +346,12 @@ export function SelectPopup({
   ...props
 }: WithStringClassName<SelectPrimitive.Popup.Props> & {
   portalProps?: WithStringClassName<SelectPrimitive.Portal.Props>;
-  side?: SelectPrimitive.Positioner.Props["side"];
-  sideOffset?: SelectPrimitive.Positioner.Props["sideOffset"];
-  align?: SelectPrimitive.Positioner.Props["align"];
-  alignOffset?: SelectPrimitive.Positioner.Props["alignOffset"];
-  alignItemWithTrigger?: SelectPrimitive.Positioner.Props["alignItemWithTrigger"];
-  anchor?: SelectPrimitive.Positioner.Props["anchor"];
+  side?: SelectPrimitive.Positioner.Props['side'];
+  sideOffset?: SelectPrimitive.Positioner.Props['sideOffset'];
+  align?: SelectPrimitive.Positioner.Props['align'];
+  alignOffset?: SelectPrimitive.Positioner.Props['alignOffset'];
+  alignItemWithTrigger?: SelectPrimitive.Positioner.Props['alignItemWithTrigger'];
+  anchor?: SelectPrimitive.Positioner.Props['anchor'];
 }): React.ReactElement {
   return (
     <SelectPrimitive.Portal {...portalProps}>
@@ -398,8 +368,8 @@ export function SelectPopup({
         >
           <SelectPrimitive.Popup
             className={cn(
-              slotClass("select-popup", props),
-              "sp-floating-panel origin-(--transform-origin) text-foreground outline-none",
+              slotClass('select-popup', props),
+              'sp-floating-panel origin-(--transform-origin) text-foreground outline-none',
               className,
             )}
             data-slot="select-popup"
@@ -411,18 +381,15 @@ export function SelectPopup({
               className="sp-select-scroll-up-arrow top-0 z-50 hidden h-6 w-full cursor-pointer items-center justify-center data-[visible]:flex"
               data-slot="select-scroll-up-arrow"
             >
-              <CaretUpIcon
-                aria-hidden="true"
-                className="relative size-4.5 sm:size-4"
-              />
+              <CaretUpIcon aria-hidden="true" className="relative size-4.5 sm:size-4" />
             </SelectPrimitive.ScrollUpArrow>
             {/* The panel: its surface rule names this element alone, so the
                 arrows beside it keep their own look (design-rework.css). */}
             <div
               className={cn(
-                "sp-select-surface",
+                'sp-select-surface',
                 surfaceClassNames.overlay,
-                "h-full min-w-(--anchor-width) w-max max-w-(--available-width) before:rounded-[inherit]",
+                'h-full min-w-(--anchor-width) w-max max-w-(--available-width) before:rounded-[inherit]',
               )}
             >
               <SelectPrimitive.List
@@ -436,10 +403,7 @@ export function SelectPopup({
               className="sp-select-scroll-down-arrow bottom-0 z-50 hidden h-6 w-full cursor-pointer items-center justify-center data-[visible]:flex"
               data-slot="select-scroll-down-arrow"
             >
-              <CaretDownIcon
-                aria-hidden="true"
-                className="relative size-4.5 sm:size-4"
-              />
+              <CaretDownIcon aria-hidden="true" className="relative size-4.5 sm:size-4" />
             </SelectPrimitive.ScrollDownArrow>
           </SelectPrimitive.Popup>
         </SelectPrimitive.Positioner>
@@ -449,22 +413,21 @@ export function SelectPopup({
 }
 
 /** How an option shows that it is selected. */
-export type SelectItemIndicator = "check" | "checkbox" | "none";
+export type SelectItemIndicator = 'check' | 'checkbox' | 'none';
 
-export type SelectItemProps =
-  WithStringClassName<SelectPrimitive.Item.Props> & {
-    /**
-     * The mark of a selected option: the check, the Checkbox's box, which shows
-     * on every option and fills on a selected one, or none. A multiple Select
-     * takes the box and any other the check.
-     */
-    indicator?: SelectItemIndicator | undefined;
-    /**
-     * Where the mark sits: at the end of the row, the check's default in every
-     * list of the kit, or at the start, the box's default.
-     */
-    indicatorPosition?: ChoiceIndicatorPosition | undefined;
-  };
+export type SelectItemProps = WithStringClassName<SelectPrimitive.Item.Props> & {
+  /**
+   * The mark of a selected option: the check, the Checkbox's box, which shows
+   * on every option and fills on a selected one, or none. A multiple Select
+   * takes the box and any other the check.
+   */
+  indicator?: SelectItemIndicator | undefined;
+  /**
+   * Where the mark sits: at the end of the row, the check's default in every
+   * list of the kit, or at the start, the box's default.
+   */
+  indicatorPosition?: ChoiceIndicatorPosition | undefined;
+};
 
 /**
  * The supporting text of an option, such as a handle beside a name or a count
@@ -477,7 +440,7 @@ export function SelectItemDescription({
   className,
   stacked,
   ...props
-}: React.ComponentProps<"span"> & {
+}: React.ComponentProps<'span'> & {
   /**
    * Puts the description under the name instead of after it, in one column
    * beside the option's icon, avatar or dot, as a stacked Menu row shows an
@@ -488,12 +451,8 @@ export function SelectItemDescription({
 }): React.ReactElement {
   return (
     <span
-      className={cn(
-        slotClass("select-item-description", props),
-        "min-w-0 truncate",
-        className,
-      )}
-      data-layout={stacked ? "stacked" : undefined}
+      className={cn(slotClass('select-item-description', props), 'min-w-0 truncate', className)}
+      data-layout={stacked ? 'stacked' : undefined}
       data-slot="select-item-description"
       {...props}
     />
@@ -509,10 +468,10 @@ export function SelectItemDescription({
 export function SelectValueDescription({
   className,
   ...props
-}: React.ComponentProps<"span">): React.ReactElement {
+}: React.ComponentProps<'span'>): React.ReactElement {
   return (
     <span
-      className={cn(slotClass("select-value-description", props), className)}
+      className={cn(slotClass('select-value-description', props), className)}
       data-slot="select-value-description"
       {...props}
     />
@@ -550,23 +509,19 @@ export function SelectItem({
   ...props
 }: SelectItemProps): React.ReactElement {
   const { multiple, triggerSize } = React.useContext(SelectItemsContext);
-  const mark = indicator ?? (multiple ? "checkbox" : "check");
+  const mark = indicator ?? (multiple ? 'checkbox' : 'check');
   // The box in its rows is the Checkbox's sm box beside an sm
   // or md trigger and its md box beside a larger one, as in a Combobox.
   const boxSize = choiceMenuItemBoxSize(useResolvedControlSize(triggerSize));
   // The kit's one default: the check ends the row and the box leads it.
-  const position =
-    mark === "none"
-      ? undefined
-      : choiceIndicatorPosition(indicatorPosition, mark);
-  const end = position === "end";
+  const position = mark === 'none' ? undefined : choiceIndicatorPosition(indicatorPosition, mark);
+  const end = position === 'end';
   // The descriptions follow the option's text; everything else, a leading
   // icon, avatar or status dot and the name, is the text Base UI shows and
   // types to.
   const content = React.Children.toArray(children);
   const descriptions = content.filter(
-    (child) =>
-      React.isValidElement(child) && child.type === SelectItemDescription,
+    (child) => React.isValidElement(child) && child.type === SelectItemDescription,
   );
   const text = content.filter((child) => !descriptions.includes(child));
   // A stacked description stands under the name, outside the text: the
@@ -575,46 +530,38 @@ export function SelectItem({
   // column on the second line (design-rework.css). The text stays one box,
   // which Base UI measures. An option without one keeps its flex row.
   const stacked = descriptions.some(
-    (child) =>
-      React.isValidElement<{ stacked?: unknown }>(child) &&
-      child.props.stacked === true,
+    (child) => React.isValidElement<{ stacked?: unknown }>(child) && child.props.stacked === true,
   );
   const selection =
-    mark === "none" ? null : (
+    mark === 'none' ? null : (
       <SelectPrimitive.ItemIndicator
         className={cn(
-          mark === "checkbox"
-            ? "sp-select-item-checkbox inline-flex shrink-0 items-center justify-center"
-            : "sp-select-item-indicator",
-          end && "ms-auto",
+          mark === 'checkbox'
+            ? 'sp-select-item-checkbox inline-flex shrink-0 items-center justify-center'
+            : 'sp-select-item-indicator',
+          end && 'ms-auto',
         )}
-        data-size={mark === "checkbox" ? boxSize : undefined}
-        data-slot={
-          mark === "checkbox" ? "select-item-checkbox" : "select-item-indicator"
-        }
+        data-size={mark === 'checkbox' ? boxSize : undefined}
+        data-slot={mark === 'checkbox' ? 'select-item-checkbox' : 'select-item-indicator'}
         keepMounted
       >
-        {mark === "checkbox" ? (
-          <CheckboxGlyph size={boxSize} />
-        ) : (
-          <ChoiceMenuItemCheck />
-        )}
+        {mark === 'checkbox' ? <CheckboxGlyph size={boxSize} /> : <ChoiceMenuItemCheck />}
       </SelectPrimitive.ItemIndicator>
     );
 
   return (
     <SelectPrimitive.Item
       className={cn(
-        slotClass("select-item", props),
+        slotClass('select-item', props),
         // Its height, padding, gap, corners, text and state, the cursor and
         // the fade of a disabled option included, are the option rule's that
         // Combobox and Autocomplete options share (design-rework.css).
-        stacked ? "grid" : "flex",
-        "items-center outline-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        stacked ? 'grid' : 'flex',
+        'items-center outline-none [&_svg]:pointer-events-none [&_svg]:shrink-0',
         className,
       )}
       data-indicator-position={position}
-      data-layout={stacked ? "stacked" : undefined}
+      data-layout={stacked ? 'stacked' : undefined}
       data-slot="select-item"
       {...props}
     >
@@ -626,8 +573,8 @@ export function SelectItem({
       <SelectPrimitive.ItemText
         className={
           stacked
-            ? "sp-select-item-text grid min-w-0 items-center"
-            : "sp-select-item-text flex min-w-0 items-center gap-2"
+            ? 'sp-select-item-text grid min-w-0 items-center'
+            : 'sp-select-item-text flex min-w-0 items-center gap-2'
         }
         data-slot="select-item-text"
       >
@@ -645,7 +592,7 @@ export function SelectSeparator({
 }: WithStringClassName<SelectPrimitive.Separator.Props>): React.ReactElement {
   return (
     <SelectPrimitive.Separator
-      className={cn(slotClass("select-separator", props), className)}
+      className={cn(slotClass('select-separator', props), className)}
       data-slot="select-separator"
       render={<Separator />}
       {...props}
@@ -660,7 +607,7 @@ export function SelectGroup(
     <SelectPrimitive.Group
       data-slot="select-group"
       {...props}
-      className={cn(slotClass("select-group", props), props.className)}
+      className={cn(slotClass('select-group', props), props.className)}
     />
   );
 }
@@ -692,11 +639,7 @@ export function SelectLabel({
 }): React.ReactElement {
   const label = (
     <SelectPrimitive.Label
-      className={cn(
-        slotClass("select-label", props),
-        "items-center gap-2",
-        className,
-      )}
+      className={cn(slotClass('select-label', props), 'items-center gap-2', className)}
       data-slot="select-label"
       {...props}
     />
@@ -718,7 +661,7 @@ export function SelectGroupLabel({
 }: WithStringClassName<SelectPrimitive.GroupLabel.Props>): React.ReactElement {
   return (
     <SelectPrimitive.GroupLabel
-      className={cn(slotClass("select-group-label", props), className)}
+      className={cn(slotClass('select-group-label', props), className)}
       data-slot="select-group-label"
       {...props}
     />

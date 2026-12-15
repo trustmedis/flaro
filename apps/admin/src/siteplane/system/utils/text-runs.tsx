@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from "react";
+import { Children, type ReactNode } from 'react';
 
 /**
  * Wraps each run of text children, the strings and numbers between elements,
@@ -14,13 +14,13 @@ export function wrapTextRuns(
   const parts: ReactNode[] = [];
   let run: (string | number)[] = [];
   const flush = () => {
-    const text = run.join("");
-    if (text.trim() !== "") parts.push(wrap(text, parts.length));
+    const text = run.join('');
+    if (text.trim() !== '') parts.push(wrap(text, parts.length));
     else parts.push(...run);
     run = [];
   };
   for (const child of Children.toArray(children)) {
-    if (typeof child === "string" || typeof child === "number") {
+    if (typeof child === 'string' || typeof child === 'number') {
       run.push(child);
     } else {
       flush();

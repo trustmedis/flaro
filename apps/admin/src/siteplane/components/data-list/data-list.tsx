@@ -1,11 +1,11 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 
-export type DataListOrientation = "horizontal" | "vertical";
+export type DataListOrientation = 'horizontal' | 'vertical';
 
-export interface DataListProps extends React.ComponentProps<"dl"> {
+export interface DataListProps extends React.ComponentProps<'dl'> {
   /**
    * Draws the kit's hairline between two items, with 12 px above and below
    * it. The first and the last item keep no space outside their content.
@@ -28,12 +28,12 @@ export interface DataListProps extends React.ComponentProps<"dl"> {
 export function DataList({
   className,
   dividers = false,
-  orientation = "horizontal",
+  orientation = 'horizontal',
   ...props
 }: DataListProps): React.ReactElement {
   return (
     <dl
-      className={cn(slotClass("data-list", props), className)}
+      className={cn(slotClass('data-list', props), className)}
       data-dividers={dividers || undefined}
       data-orientation={orientation}
       data-slot="data-list"
@@ -46,10 +46,10 @@ export function DataList({
 export function DataListItem({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
-      className={cn(slotClass("data-list-item", props), className)}
+      className={cn(slotClass('data-list-item', props), className)}
       data-slot="data-list-item"
       {...props}
     />
@@ -60,10 +60,10 @@ export function DataListItem({
 export function DataListLabel({
   className,
   ...props
-}: React.ComponentProps<"dt">): React.ReactElement {
+}: React.ComponentProps<'dt'>): React.ReactElement {
   return (
     <dt
-      className={cn(slotClass("data-list-label", props), className)}
+      className={cn(slotClass('data-list-label', props), className)}
       data-slot="data-list-label"
       {...props}
     />
@@ -77,10 +77,10 @@ export function DataListLabel({
 export function DataListValue({
   className,
   ...props
-}: React.ComponentProps<"dd">): React.ReactElement {
+}: React.ComponentProps<'dd'>): React.ReactElement {
   return (
     <dd
-      className={cn(slotClass("data-list-value", props), className)}
+      className={cn(slotClass('data-list-value', props), className)}
       data-slot="data-list-value"
       {...props}
     />

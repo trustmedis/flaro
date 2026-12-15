@@ -1,10 +1,6 @@
-"use client";
+'use client';
 
-import {
-  CaretDownIcon,
-  CaretUpDownIcon,
-  CaretUpIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from '@phosphor-icons/react/dist/ssr';
 import {
   Cell as AriaCell,
   Checkbox as AriaCheckbox,
@@ -29,7 +25,7 @@ import {
   type TableFooterProps as AriaTableFooterProps,
   type TableHeaderProps as AriaTableHeaderProps,
   type TableProps as AriaTableProps,
-} from "react-aria-components";
+} from 'react-aria-components';
 import {
   Children,
   type ComponentProps,
@@ -45,28 +41,28 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { CheckboxGlyph } from "../../system/styles/checkbox-glyph";
-import { cn } from "../../system/utils/cn";
+} from '../../system/provider/siteplane-ui-provider';
+import { CheckboxGlyph } from '../../system/styles/checkbox-glyph';
+import { cn } from '../../system/utils/cn';
 import {
   tableAlignmentClassName,
   tableFooterClassName,
   useResolvedTableSize,
   type TableAlign,
   type TableSize,
-} from "./table-shared";
+} from './table-shared';
 
-import "./table.css";
+import './table.css';
 
-export type { SortDescriptor } from "react-aria-components";
+export type { SortDescriptor } from 'react-aria-components';
 
 export type { TableAlign, TableSize };
-export type TableSelectionTrigger = "checkbox" | "row";
+export type TableSelectionTrigger = 'checkbox' | 'row';
 
 /**
  * The size of the Checkbox of the table's selection column. The md
@@ -74,9 +70,7 @@ export type TableSelectionTrigger = "checkbox" | "row";
  * table takes md and the larger tables take their own size. The Checkbox has
  * no step below sm, so a compact xs table takes sm.
  */
-const TableSizeContext = createContext<SiteplaneControlSize | undefined>(
-  undefined,
-);
+const TableSizeContext = createContext<SiteplaneControlSize | undefined>(undefined);
 
 /**
  * What a row needs from its table to run its action under
@@ -99,10 +93,7 @@ const TableRowActionsContext = createContext<TableRowActions>({
   ran: { current: 0 },
 });
 
-export interface TableProps extends Omit<
-  AriaTableProps,
-  "className" | "sortDescriptor"
-> {
+export interface TableProps extends Omit<AriaTableProps, 'className' | 'sortDescriptor'> {
   className?: string | undefined;
   /**
    * Classes for the scrolling container, such as a height limit (`max-h-80`)
@@ -132,49 +123,47 @@ export interface TableCaptionProps {
   className?: string;
 }
 
-export type TableHeaderProps<T> = Omit<AriaTableHeaderProps<T>, "className"> & {
+export type TableHeaderProps<T> = Omit<AriaTableHeaderProps<T>, 'className'> & {
   className?: string;
 };
 
-export interface TableHeadProps extends Omit<AriaColumnProps, "className"> {
+export interface TableHeadProps extends Omit<AriaColumnProps, 'className'> {
   align?: TableAlign;
   className?: string;
 }
 
-export type TableBodyProps<T> = Omit<AriaTableBodyProps<T>, "className"> & {
+export type TableBodyProps<T> = Omit<AriaTableBodyProps<T>, 'className'> & {
   className?: string;
 };
 
-export type TableFooterProps<T> = Omit<AriaTableFooterProps<T>, "className"> & {
+export type TableFooterProps<T> = Omit<AriaTableFooterProps<T>, 'className'> & {
   className?: string;
 };
 
-export interface TableRowProps<T> extends Omit<AriaRowProps<T>, "className"> {
+export interface TableRowProps<T> extends Omit<AriaRowProps<T>, 'className'> {
   className?: string | undefined;
   hoverable?: boolean | undefined;
   inactive?: boolean | undefined;
 }
 
-export interface TableCellProps extends Omit<AriaCellProps, "className"> {
+export interface TableCellProps extends Omit<AriaCellProps, 'className'> {
   align?: TableAlign;
   className?: string;
 }
 
 export interface TableSelectionCheckboxProps extends Omit<
   AriaCheckboxProps,
-  "children" | "className" | "slot"
+  'children' | 'className' | 'slot'
 > {
   className?: string;
 }
 
-function isTableCaption(
-  child: ReactNode,
-): child is ReactElement<TableCaptionProps> {
+function isTableCaption(child: ReactNode): child is ReactElement<TableCaptionProps> {
   return isValidElement(child) && child.type === TableCaption;
 }
 
 export function Table({
-  "aria-labelledby": ariaLabelledBy,
+  'aria-labelledby': ariaLabelledBy,
   children,
   className,
   containerClassName,
@@ -184,7 +173,7 @@ export function Table({
   onSelectionChange,
   selectedKeys,
   selectionBehavior,
-  selectionTrigger = "row",
+  selectionTrigger = 'row',
   size,
   sortDescriptor,
   stickyHeader = false,
@@ -193,8 +182,8 @@ export function Table({
 }: TableProps): ReactElement {
   const resolvedSize = useResolvedTableSize(size);
   const choiceSize: SiteplaneControlSize =
-    resolvedSize === "xs" ? "sm" : resolvedSize === "sm" ? "md" : resolvedSize;
-  const checkboxTrigger = selectionTrigger === "checkbox";
+    resolvedSize === 'xs' ? 'sm' : resolvedSize === 'sm' ? 'md' : resolvedSize;
+  const checkboxTrigger = selectionTrigger === 'checkbox';
   const actionsRan = useRef(0);
   const rowActions = useMemo<TableRowActions>(
     () => ({
@@ -212,25 +201,18 @@ export function Table({
   const caption = childArray.find(isTableCaption);
   const tableChildren = childArray.filter((child) => !isTableCaption(child));
   const captionId = caption ? generatedCaptionId : undefined;
-  const selectionOriginRef = useRef<TableSelectionTrigger>("row");
-  const [internalSelectedKeys, setInternalSelectedKeys] =
-    useState<AriaSelection>(() =>
-      defaultSelectedKeys === "all"
-        ? "all"
-        : new Set(defaultSelectedKeys ?? []),
-    );
+  const selectionOriginRef = useRef<TableSelectionTrigger>('row');
+  const [internalSelectedKeys, setInternalSelectedKeys] = useState<AriaSelection>(() =>
+    defaultSelectedKeys === 'all' ? 'all' : new Set(defaultSelectedKeys ?? []),
+  );
   const markSelectionOrigin = (target: EventTarget | null) => {
     selectionOriginRef.current =
-      target instanceof Element &&
-      target.closest('[data-slot="table-selection-checkbox"]')
-        ? "checkbox"
-        : "row";
+      target instanceof Element && target.closest('[data-slot="table-selection-checkbox"]')
+        ? 'checkbox'
+        : 'row';
   };
   const handleSelectionChange = (keys: AriaSelection) => {
-    if (
-      selectionTrigger === "checkbox" &&
-      selectionOriginRef.current !== "checkbox"
-    ) {
+    if (selectionTrigger === 'checkbox' && selectionOriginRef.current !== 'checkbox') {
       return;
     }
 
@@ -241,18 +223,12 @@ export function Table({
 
   return (
     <div
-      className={cn(
-        "sp-table-container",
-        "relative w-full overflow-x-auto",
-        containerClassName,
-      )}
+      className={cn('sp-table-container', 'relative w-full overflow-x-auto', containerClassName)}
       data-size={resolvedSize}
       data-slot="table-container"
       data-sticky-header={stickyHeader || undefined}
       onClickCapture={(event) => markSelectionOrigin(event.target)}
-      onKeyDownCapture={(event: KeyboardEvent<HTMLDivElement>) =>
-        markSelectionOrigin(event.target)
-      }
+      onKeyDownCapture={(event: KeyboardEvent<HTMLDivElement>) => markSelectionOrigin(event.target)}
       onPointerDownCapture={(event: PointerEvent<HTMLDivElement>) =>
         markSelectionOrigin(event.target)
       }
@@ -261,9 +237,7 @@ export function Table({
         <TableRowActionsContext.Provider value={rowActions}>
           <AriaTable
             {...props}
-            {...(labelledBy === undefined
-              ? {}
-              : { "aria-labelledby": labelledBy })}
+            {...(labelledBy === undefined ? {} : { 'aria-labelledby': labelledBy })}
             {...(onRowAction === undefined
               ? {}
               : {
@@ -275,15 +249,11 @@ export function Table({
             // Only the checkboxes select, so a press on a row never selects
             // it and there is no double click that runs the action instead.
             {...(checkboxTrigger
-              ? { selectionBehavior: "toggle" as const }
+              ? { selectionBehavior: 'toggle' as const }
               : selectionBehavior === undefined
                 ? {}
                 : { selectionBehavior })}
-            className={cn(
-              "sp-table",
-              "w-full caption-bottom text-sm",
-              className,
-            )}
+            className={cn('sp-table', 'w-full caption-bottom text-sm', className)}
             data-hoverable={hoverable}
             data-selection-trigger={selectionTrigger}
             data-slot="table"
@@ -299,8 +269,8 @@ export function Table({
       {caption ? (
         <div
           className={cn(
-            "sp-table-caption",
-            "mt-4 text-muted-foreground text-sm",
+            'sp-table-caption',
+            'mt-4 text-muted-foreground text-sm',
             caption.props.className,
           )}
           data-slot="table-caption"
@@ -318,16 +288,11 @@ export function TableCaption(props: TableCaptionProps): null {
   return null;
 }
 
-export function TableHeader<T>({
-  className,
-  ...props
-}: TableHeaderProps<T>): ReactElement {
+export function TableHeader<T>({ className, ...props }: TableHeaderProps<T>): ReactElement {
   return (
     <AriaTableHeader
       {...props}
-      className={composeRenderProps(className, (value) =>
-        cn("sp-table-header", value),
-      )}
+      className={composeRenderProps(className, (value) => cn('sp-table-header', value))}
       data-slot="table-header"
     />
   );
@@ -339,7 +304,7 @@ export function TableHeader<T>({
  * column nor reach React Aria's heading, as in a cell (TableCell).
  */
 export function TableHead({
-  align = "start",
+  align = 'start',
   allowsSorting,
   children,
   className,
@@ -355,8 +320,8 @@ export function TableHead({
       {...(allowsSorting === undefined ? {} : { allowsSorting })}
       className={composeRenderProps(className, (value) =>
         cn(
-          "sp-table-head",
-          "whitespace-nowrap align-middle",
+          'sp-table-head',
+          'whitespace-nowrap align-middle',
           tableAlignmentClassName(align),
           value,
         ),
@@ -368,8 +333,8 @@ export function TableHead({
       // heading: a press or a key that starts in a control inside it stays
       // with the control.
       render={(elementProps, renderProps) => {
-        const headProps = elementProps as ComponentProps<"th">;
-        const guarded: ComponentProps<"th"> = {
+        const headProps = elementProps as ComponentProps<'th'>;
+        const guarded: ComponentProps<'th'> = {
           ...headProps,
           onClick: leaveControlsOut(headProps.onClick),
           onKeyDown: leaveControlsOut(headProps.onKeyDown, true),
@@ -384,7 +349,7 @@ export function TableHead({
         if (render) return render(guarded, renderProps);
 
         return isVirtualized ? (
-          <div {...(guarded as ComponentProps<"div">)} />
+          <div {...(guarded as ComponentProps<'div'>)} />
         ) : (
           <th {...guarded} />
         );
@@ -393,18 +358,18 @@ export function TableHead({
       {(renderProps) => (
         <span
           className={cn(
-            "sp-table-head-content",
-            "inline-flex items-center",
-            align === "center" && "justify-center",
-            align === "end" && "justify-end",
+            'sp-table-head-content',
+            'inline-flex items-center',
+            align === 'center' && 'justify-center',
+            align === 'end' && 'justify-end',
           )}
           data-slot="table-head-content"
         >
-          {typeof children === "function" ? children(renderProps) : children}
+          {typeof children === 'function' ? children(renderProps) : children}
           {allowsSorting ? (
-            renderProps.sortDirection === "ascending" ? (
+            renderProps.sortDirection === 'ascending' ? (
               <CaretUpIcon aria-hidden="true" data-default-size="" />
-            ) : renderProps.sortDirection === "descending" ? (
+            ) : renderProps.sortDirection === 'descending' ? (
               <CaretDownIcon aria-hidden="true" data-default-size="" />
             ) : (
               <CaretUpDownIcon aria-hidden="true" data-default-size="" />
@@ -416,29 +381,21 @@ export function TableHead({
   );
 }
 
-export function TableBody<T>({
-  className,
-  ...props
-}: TableBodyProps<T>): ReactElement {
+export function TableBody<T>({ className, ...props }: TableBodyProps<T>): ReactElement {
   return (
     <AriaTableBody
       {...props}
-      className={composeRenderProps(className, (value) =>
-        cn("sp-table-body", value),
-      )}
+      className={composeRenderProps(className, (value) => cn('sp-table-body', value))}
       data-slot="table-body"
     />
   );
 }
 
-export function TableFooter<T>({
-  className,
-  ...props
-}: TableFooterProps<T>): ReactElement {
+export function TableFooter<T>({ className, ...props }: TableFooterProps<T>): ReactElement {
   return (
     <AriaTableFooter
       {...props}
-      className={cn("sp-table-footer", tableFooterClassName, className)}
+      className={cn('sp-table-footer', tableFooterClassName, className)}
       data-slot="table-footer"
     />
   );
@@ -466,8 +423,7 @@ export function TableRow<T>({
   const actionsAtPressStart = useRef(0);
   const { id } = props;
   const runsOwnAction =
-    actions.checkboxTrigger &&
-    (onAction !== undefined || actions.onRowAction !== undefined);
+    actions.checkboxTrigger && (onAction !== undefined || actions.onRowAction !== undefined);
   const pressProps = runsOwnAction
     ? {
         ...(onAction === undefined
@@ -481,7 +437,7 @@ export function TableRow<T>({
         onPress: (event: PressEvent) => {
           onPress?.(event);
           if (actions.ran.current !== actionsAtPressStart.current) return;
-          if (event.pointerType === "keyboard" && event.key !== "Enter") return;
+          if (event.pointerType === 'keyboard' && event.key !== 'Enter') return;
           onAction?.();
           if (id !== undefined) actions.onRowAction?.(id);
         },
@@ -501,7 +457,7 @@ export function TableRow<T>({
       {...props}
       {...pressProps}
       className={composeRenderProps(className, (value) =>
-        cn("sp-table-row", "relative outline-none", value),
+        cn('sp-table-row', 'relative outline-none', value),
       )}
       data-hoverable={hoverable}
       data-inactive={inactive || undefined}
@@ -515,31 +471,29 @@ export function TableRow<T>({
 // element the browser activates or focuses, a label that passes a click on to
 // its control, and an item of another React Aria collection, such as a tag.
 const cellControlSelector = [
-  "a[href]",
-  "area[href]",
-  "audio[controls]",
-  "button",
-  "embed",
-  "iframe",
-  "input",
-  "label",
-  "object",
-  "select",
-  "summary",
-  "textarea",
-  "video[controls]",
+  'a[href]',
+  'area[href]',
+  'audio[controls]',
+  'button',
+  'embed',
+  'iframe',
+  'input',
+  'label',
+  'object',
+  'select',
+  'summary',
+  'textarea',
+  'video[controls]',
   "[contenteditable]:not([contenteditable='false'])",
-  "[data-collection]",
-  "[tabindex]",
-].join(", ");
+  '[data-collection]',
+  '[tabindex]',
+].join(', ');
 
 /** Whether the event started on a control inside the cell, not the cell. */
 function startsOnCellControl(event: SyntheticEvent): boolean {
   const cell = event.currentTarget;
   const control =
-    event.target instanceof Element
-      ? event.target.closest(cellControlSelector)
-      : null;
+    event.target instanceof Element ? event.target.closest(cellControlSelector) : null;
 
   return control !== null && control !== cell && cell.contains(control);
 }
@@ -558,10 +512,7 @@ function keepPressInControl(event: SyntheticEvent): void {
 }
 
 function keepKeyInControl(event: KeyboardEvent): void {
-  if (
-    (event.key === "Enter" || event.key === " ") &&
-    startsOnCellControl(event)
-  )
+  if ((event.key === 'Enter' || event.key === ' ') && startsOnCellControl(event))
     event.stopPropagation();
 }
 
@@ -588,8 +539,7 @@ function leaveControlsOut<E extends SyntheticEvent>(
   if (given === undefined) return undefined;
   return (event) => {
     const key = keys ? (event as unknown as KeyboardEvent).key : undefined;
-    const ownedByControl =
-      startsOnCellControl(event) && (!keys || key === "Enter" || key === " ");
+    const ownedByControl = startsOnCellControl(event) && (!keys || key === 'Enter' || key === ' ');
     if (ownedByControl) {
       event.stopPropagation();
       return;
@@ -599,7 +549,7 @@ function leaveControlsOut<E extends SyntheticEvent>(
 }
 
 export function TableCell({
-  align = "start",
+  align = 'start',
   className,
   render,
   ...props
@@ -612,8 +562,8 @@ export function TableCell({
       {...props}
       className={composeRenderProps(className, (value) =>
         cn(
-          "sp-table-cell",
-          "whitespace-nowrap bg-clip-padding align-middle outline-none",
+          'sp-table-cell',
+          'whitespace-nowrap bg-clip-padding align-middle outline-none',
           tableAlignmentClassName(align),
           value,
         ),
@@ -623,8 +573,8 @@ export function TableCell({
       // React Aria takes no key handlers on a cell, so the cell element is
       // rendered here, with the handlers React Aria gives it kept.
       render={(elementProps, renderProps) => {
-        const cellProps = elementProps as ComponentProps<"td">;
-        const guarded: ComponentProps<"td"> = {
+        const cellProps = elementProps as ComponentProps<'td'>;
+        const guarded: ComponentProps<'td'> = {
           ...cellProps,
           onClick: chain(keepPressInControl, cellProps.onClick),
           onDoubleClick: chain(keepPressInControl, cellProps.onDoubleClick),
@@ -637,7 +587,7 @@ export function TableCell({
         if (render) return render(guarded, renderProps);
 
         return isVirtualized ? (
-          <div {...(guarded as ComponentProps<"div">)} />
+          <div {...(guarded as ComponentProps<'div'>)} />
         ) : (
           <td {...guarded} />
         );
@@ -663,9 +613,7 @@ export function TableSelectionCheckbox({
     <AriaCheckbox
       {...props}
       {...(noRows ? { isIndeterminate: false, isSelected: false } : {})}
-      className={composeRenderProps(className, (value) =>
-        cn("sp-table-selection-checkbox", value),
-      )}
+      className={composeRenderProps(className, (value) => cn('sp-table-selection-checkbox', value))}
       data-size={size}
       data-slot="table-selection-checkbox"
       slot="selection"

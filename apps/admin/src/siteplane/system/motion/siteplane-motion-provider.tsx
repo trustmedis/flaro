@@ -1,21 +1,13 @@
-"use client";
+'use client';
 
-import {
-  createContext,
-  type HTMLAttributes,
-  type ReactNode,
-  useContext,
-  useRef,
-} from "react";
+import { createContext, type HTMLAttributes, type ReactNode, useContext, useRef } from 'react';
 
-import { cn } from "../utils/cn";
-import { VisualScopeBoundary } from "../provider/visual-scope-context";
+import { cn } from '../utils/cn';
+import { VisualScopeBoundary } from '../provider/visual-scope-context';
 
-export type SiteplaneMotionPreset = "standard" | "reduced";
+export type SiteplaneMotionPreset = 'standard' | 'reduced';
 
-const SiteplaneMotionContext = createContext<SiteplaneMotionPreset | undefined>(
-  undefined,
-);
+const SiteplaneMotionContext = createContext<SiteplaneMotionPreset | undefined>(undefined);
 
 export type SiteplaneMotionProviderProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
@@ -35,7 +27,7 @@ export function SiteplaneMotionProvider({
       <VisualScopeBoundary scopeRef={scopeRef}>
         <div
           {...props}
-          className={cn("sp-motion-scope", className)}
+          className={cn('sp-motion-scope', className)}
           data-sp-motion={preset}
           data-sp-scope="motion"
           ref={scopeRef}

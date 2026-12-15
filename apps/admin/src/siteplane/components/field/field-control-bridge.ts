@@ -1,17 +1,14 @@
 import {
   DEFAULT_FIELD_ROOT_STATE,
   DEFAULT_VALIDITY_STATE,
-} from "@base-ui/react/internals/field-constants";
-import { useFieldRootContext } from "@base-ui/react/internals/field-root-context";
-import { useRegisterFieldControl } from "@base-ui/react/internals/field-register-control";
-import { useFormContext } from "@base-ui/react/internals/form-context";
-import {
-  useLabelableContext,
-  useLabelableId,
-} from "@base-ui/react/internals/labelable-provider";
-import * as React from "react";
+} from '@base-ui/react/internals/field-constants';
+import { useFieldRootContext } from '@base-ui/react/internals/field-root-context';
+import { useRegisterFieldControl } from '@base-ui/react/internals/field-register-control';
+import { useFormContext } from '@base-ui/react/internals/form-context';
+import { useLabelableContext, useLabelableId } from '@base-ui/react/internals/labelable-provider';
+import * as React from 'react';
 
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
 
 /*
  * Kit-internal Field adapter for controls whose own foundation (the React Aria
@@ -71,21 +68,21 @@ export type FieldControlBridge = {
 };
 
 export function useFieldControlBridge({
-  "aria-describedby": ariaDescribedBy,
-  "aria-labelledby": ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-labelledby': ariaLabelledBy,
   disabled,
   name,
 }: {
-  "aria-describedby"?: string | undefined;
-  "aria-labelledby"?: string | undefined;
+  'aria-describedby'?: string | undefined;
+  'aria-labelledby'?: string | undefined;
   disabled?: boolean | undefined;
   name?: string | undefined;
 }): FieldControlBridge {
   const field = useFieldRootContext();
   const { getDescriptionProps, labelId } = useLabelableContext();
   const describedBy = getDescriptionProps({
-    "aria-describedby": ariaDescribedBy,
-  })["aria-describedby"];
+    'aria-describedby': ariaDescribedBy,
+  })['aria-describedby'];
 
   return {
     describedBy: describedBy || undefined,
@@ -109,11 +106,11 @@ export function markFieldErrorSegments(
 ): void {
   for (const segment of container?.querySelectorAll(segmentSelector) ?? []) {
     if (invalid) {
-      segment.setAttribute("aria-invalid", "true");
-      segment.setAttribute("data-invalid", "true");
+      segment.setAttribute('aria-invalid', 'true');
+      segment.setAttribute('data-invalid', 'true');
     } else {
-      segment.removeAttribute("aria-invalid");
-      segment.removeAttribute("data-invalid");
+      segment.removeAttribute('aria-invalid');
+      segment.removeAttribute('data-invalid');
     }
   }
 }
@@ -151,33 +148,28 @@ export function useFieldErrorSegments(
 }
 
 const validityKeys = Object.keys(DEFAULT_VALIDITY_STATE).filter(
-  (key) => key !== "valid",
-) as Exclude<keyof ValidityState, "valid">[];
+  (key) => key !== 'valid',
+) as Exclude<keyof ValidityState, 'valid'>[];
 
-function isSameValidation(
-  left: FieldControlValidation,
-  right: FieldControlValidation,
-): boolean {
+function isSameValidation(left: FieldControlValidation, right: FieldControlValidation): boolean {
   return (
     left === right ||
     (left.isInvalid === right.isInvalid &&
-      left.validationErrors.join("\n") === right.validationErrors.join("\n") &&
+      left.validationErrors.join('\n') === right.validationErrors.join('\n') &&
       validityKeys.every(
-        (key) =>
-          Boolean(left.validationDetails[key]) ===
-          Boolean(right.validationDetails[key]),
+        (key) => Boolean(left.validationDetails[key]) === Boolean(right.validationDetails[key]),
       ))
   );
 }
 
 export type FieldControlProxyProps = {
-  "aria-hidden": true;
-  autoComplete: "off";
+  'aria-hidden': true;
+  autoComplete: 'off';
   className: string;
   disabled: boolean;
   form: string | undefined;
   id: string | undefined;
-  inputMode: "none";
+  inputMode: 'none';
   onChange: () => void;
   onFocus: () => void;
   onInvalid: (event: React.FormEvent<HTMLInputElement>) => void;
@@ -223,7 +215,7 @@ export function useFieldControlProxy({
   /** Serialized value; an empty string while the control is empty. */
   value: string;
 }): FieldControlProxyProps | null {
-  const messages = useSiteplaneMessages("field");
+  const messages = useSiteplaneMessages('field');
   const field = useFieldRootContext();
   const { clearErrors } = useFormContext();
   const inField = field.state !== DEFAULT_FIELD_ROOT_STATE;
@@ -243,23 +235,9 @@ export function useFieldControlProxy({
     [],
   );
   const getValue = React.useCallback(() => valueRef.current, []);
-  const {
-    name: fieldName,
-    setDirty,
-    setFilled,
-    setValidityData,
-    validation,
-    validityData,
-  } = field;
+  const { name: fieldName, setDirty, setFilled, setValidityData, validation, validityData } = field;
 
-  useRegisterFieldControl(
-    controlRef,
-    controlId,
-    value,
-    getValue,
-    inField && !disabled,
-    name,
-  );
+  useRegisterFieldControl(controlRef, controlId, value, getValue, inField && !disabled, name);
 
   React.useLayoutEffect(() => {
     valueRef.current = value;
@@ -270,7 +248,7 @@ export function useFieldControlProxy({
     // is already shown follows the value instead of waiting for the next blur.
     changeRef.current = () => {
       clearErrors(fieldName);
-      setDirty(value !== (validityData.initialValue ?? ""));
+      setDirty(value !== (validityData.initialValue ?? ''));
       validation.change(value);
       if (!controlled && displayValidation.isInvalid) onRevalidate();
     };
@@ -278,13 +256,13 @@ export function useFieldControlProxy({
     // so Field and Form validation see the result the owner reports.
     inputRef.current?.setCustomValidity(
       realtimeValidation.isInvalid
-        ? realtimeValidation.validationErrors.join(" ") || messages.invalid
-        : "",
+        ? realtimeValidation.validationErrors.join(' ') || messages.invalid
+        : '',
     );
   });
 
   React.useLayoutEffect(() => {
-    if (inField) setFilled(value !== "");
+    if (inField) setFilled(value !== '');
   }, [inField, setFilled, value]);
 
   const previousValueRef = React.useRef(value);
@@ -315,7 +293,7 @@ export function useFieldControlProxy({
     const details = displayValidation.validationDetails;
     setValidityData((current) => ({
       ...current,
-      error: displayValidation.validationErrors[0] ?? "",
+      error: displayValidation.validationErrors[0] ?? '',
       errors: displayValidation.validationErrors,
       state: {
         badInput: details.badInput,
@@ -346,13 +324,13 @@ export function useFieldControlProxy({
   if (!inField) return null;
 
   return {
-    "aria-hidden": true,
-    autoComplete: "off",
-    className: "sr-only",
+    'aria-hidden': true,
+    autoComplete: 'off',
+    className: 'sr-only',
     disabled,
     form,
     id: controlId,
-    inputMode: "none",
+    inputMode: 'none',
     onChange: noop,
     onFocus: () => focusTargetRef.current()?.focus(),
     // The control reports the error itself; the browser bubble would repeat it.
@@ -406,7 +384,7 @@ export function useFieldValueInput(
     change: (value) => {
       clearErrors(name);
       // Base UI's validation reads the dirty mark, so it is set first.
-      setDirty(value !== (validityData.initialValue ?? ""));
+      setDirty(value !== (validityData.initialValue ?? ''));
       validation.change(value);
     },
     ref,
@@ -427,16 +405,12 @@ export function hasClearedSegment(
     | null
     | undefined,
 ): boolean {
-  return (
-    state?.segments.some(
-      (segment) => segment.isEditable && segment.isPlaceholder,
-    ) ?? false
-  );
+  return state?.segments.some((segment) => segment.isEditable && segment.isPlaceholder) ?? false;
 }
 
 // The day conversions live with the system so the Calendar, which ships
 // without Input, converts days the same way as the date and time fields.
-export { nativeDayTime, toNativeDay } from "../../system/date/native-day";
+export { nativeDayTime, toNativeDay } from '../../system/date/native-day';
 
 export type SegmentedValueOptions<T> = {
   /** The application controls the value. */
@@ -468,11 +442,7 @@ export type SegmentedValue<T> = {
    * show: whether a segment is cleared, the owner's value and the value the
    * field holds, which is empty while a segment is cleared.
    */
-  sync: (shown: {
-    cleared: boolean;
-    effective: T | null;
-    value: T | null;
-  }) => void;
+  sync: (shown: { cleared: boolean; effective: T | null; value: T | null }) => void;
 };
 
 /**

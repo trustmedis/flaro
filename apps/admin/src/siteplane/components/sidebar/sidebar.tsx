@@ -1,87 +1,58 @@
-"use client";
+'use client';
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import {
-  CaretDownIcon,
-  ListIcon,
-  SidebarSimpleIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import * as React from "react";
-import { useMediaQuery } from "../../system/hooks/use-media-query";
-import { focusRingRecipe } from "../../system/recipes/focus-ring.recipe";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { splitterHandleClassName } from "../../system/styles/splitter-handle";
-import { cn } from "../../system/utils/cn";
-import { dropSlotClass, slotClass } from "../../system/utils/slot-class";
-import { Badge } from "../badge";
-import { Button, CloseButton, type ButtonBaseProps } from "../button";
-import { KitButton } from "../button/button-internal";
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { CaretDownIcon, ListIcon, SidebarSimpleIcon } from '@phosphor-icons/react/dist/ssr';
+import * as React from 'react';
+import { useMediaQuery } from '../../system/hooks/use-media-query';
+import { focusRingRecipe } from '../../system/recipes/focus-ring.recipe';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { splitterHandleClassName } from '../../system/styles/splitter-handle';
+import { cn } from '../../system/utils/cn';
+import { dropSlotClass, slotClass } from '../../system/utils/slot-class';
+import { Badge } from '../badge';
+import { Button, CloseButton, type ButtonBaseProps } from '../button';
+import { KitButton } from '../button/button-internal';
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from "../collapsible";
-import { Input } from "../input";
-import { KitInput } from "../input/input-internal";
-import { MenuTriggerIcon } from "../menu";
-import { ScrollArea } from "../scroll-area";
-import { Separator } from "../separator";
-import {
-  Sheet,
-  SheetClose,
-  SheetHeader,
-  SheetPrimitive,
-  SheetTitle,
-} from "../sheet";
-import { KitSheetPopup } from "../sheet/sheet-internal";
-import type {
-  KitSidebarProps,
-  KitSidebarProviderProps,
-} from "./sidebar-internal";
-import {
-  sidebarRailKeyAction,
-  sidebarRailStepWidth,
-} from "./sidebar-rail-keys";
-import {
-  SidebarSubTierContext,
-  type SidebarTier,
-  SidebarTierContext,
-} from "./sidebar-tier";
-import { Skeleton } from "../skeleton";
-import {
-  Tooltip,
-  TooltipPopup,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../tooltip";
+} from '../../system/provider/siteplane-ui-provider';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '../collapsible';
+import { Input } from '../input';
+import { KitInput } from '../input/input-internal';
+import { MenuTriggerIcon } from '../menu';
+import { ScrollArea } from '../scroll-area';
+import { Separator } from '../separator';
+import { Sheet, SheetClose, SheetHeader, SheetPrimitive, SheetTitle } from '../sheet';
+import { KitSheetPopup } from '../sheet/sheet-internal';
+import type { KitSidebarProps, KitSidebarProviderProps } from './sidebar-internal';
+import { sidebarRailKeyAction, sidebarRailStepWidth } from './sidebar-rail-keys';
+import { SidebarSubTierContext, type SidebarTier, SidebarTierContext } from './sidebar-tier';
+import { Skeleton } from '../skeleton';
+import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from '../tooltip';
 
-const SIDEBAR_COOKIE_NAME: string = "sidebar_state";
+const SIDEBAR_COOKIE_NAME: string = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE: number = 60 * 60 * 24 * 7;
 // The desktop widths are the stylesheet's (design-rework.css, "Sidebar").
-const SIDEBAR_WIDTH_MOBILE: string = "18rem";
-const SIDEBAR_KEYBOARD_SHORTCUT: string = "b";
+const SIDEBAR_WIDTH_MOBILE: string = '18rem';
+const SIDEBAR_KEYBOARD_SHORTCUT: string = 'b';
 
-export const sidebarMenuPopupWidthClassName = "w-56";
+export const sidebarMenuPopupWidthClassName = 'w-56';
 
 type SidebarMenuButtonSize = SiteplaneControlSize;
-type SidebarMenuButtonVariant = "default" | "outline" | "workspace";
+type SidebarMenuButtonVariant = 'default' | 'outline' | 'workspace';
 
-export type SidebarLayout = "inset" | "push";
+export type SidebarLayout = 'inset' | 'push';
 
 export type SidebarContextProps = {
   layout?: SidebarLayout | undefined;
-  state: "expanded" | "collapsed";
+  state: 'expanded' | 'collapsed';
   open: boolean;
   setOpen: (open: boolean) => void;
   openMobile: boolean;
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
-  mobileBreakpoint: "md" | "lg";
+  mobileBreakpoint: 'md' | 'lg';
   toggleSidebar: () => void;
 };
 
@@ -91,7 +62,7 @@ export const SidebarContext: React.Context<SidebarContextProps | null> =
 export function useSidebar(): SidebarContextProps {
   const context = React.useContext(SidebarContext);
   if (!context) {
-    throw new Error("useSidebar must be used within a SidebarProvider.");
+    throw new Error('useSidebar must be used within a SidebarProvider.');
   }
 
   return context;
@@ -118,11 +89,10 @@ const SidebarControlsContext: React.Context<SidebarControls | null> =
 // the provider's own unless it names another (sidebar-internal.ts).
 type SidebarRailStepElement = (rail: HTMLElement) => HTMLElement | null;
 
-const SidebarRailStepContext: React.Context<
-  SidebarRailStepElement | undefined
-> = React.createContext<SidebarRailStepElement | undefined>(undefined);
+const SidebarRailStepContext: React.Context<SidebarRailStepElement | undefined> =
+  React.createContext<SidebarRailStepElement | undefined>(undefined);
 
-type SidebarCollapsible = "offcanvas" | "icon" | "none";
+type SidebarCollapsible = 'offcanvas' | 'icon' | 'none';
 
 // Sidebar tells its parts how it collapses, so a menu item knows when it sits
 // on the collapsed icon rail.
@@ -131,58 +101,43 @@ const SidebarCollapsibleContext: React.Context<SidebarCollapsible | null> =
 
 // A menu item with an expand trigger tells its row to step aside while the
 // trigger stands in for it on the collapsed icon rail.
-const SidebarMenuItemContext: React.Context<boolean> =
-  React.createContext(false);
+const SidebarMenuItemContext: React.Context<boolean> = React.createContext(false);
 
 // On a phone the current item of the sheet holds the pages of the second tier,
 // and its row is the trigger that folds them (sidebar-tier.ts).
-const SidebarMenuPagesContext: React.Context<boolean> =
-  React.createContext(false);
+const SidebarMenuPagesContext: React.Context<boolean> = React.createContext(false);
 
 // Ctrl/Cmd+B stays with a field that edits text: there it is Bold, or a caret
 // move in macOS text fields.
 const nonTextInputTypes: ReadonlySet<string> = new Set([
-  "button",
-  "checkbox",
-  "color",
-  "file",
-  "hidden",
-  "image",
-  "radio",
-  "range",
-  "reset",
-  "submit",
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
 ]);
 
 function isEditableTarget(target: EventTarget | null): boolean {
-  if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) {
+  if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) {
     return false;
   }
   if (target.isContentEditable) return true;
-  if (
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  ) {
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
     return true;
   }
-  return (
-    target instanceof HTMLInputElement && !nonTextInputTypes.has(target.type)
-  );
+  return target instanceof HTMLInputElement && !nonTextInputTypes.has(target.type);
 }
 
-function isCurrent(ariaCurrent: React.AriaAttributes["aria-current"]): boolean {
-  return (
-    ariaCurrent !== undefined &&
-    ariaCurrent !== false &&
-    ariaCurrent !== "false"
-  );
+function isCurrent(ariaCurrent: React.AriaAttributes['aria-current']): boolean {
+  return ariaCurrent !== undefined && ariaCurrent !== false && ariaCurrent !== 'false';
 }
 
-function getSidebarLengthInPixels(
-  element: HTMLElement,
-  name: string,
-  fallback: number,
-): number {
+function getSidebarLengthInPixels(element: HTMLElement, name: string, fallback: number): number {
   const value = getComputedStyle(element).getPropertyValue(name).trim();
   const parsedValue = Number.parseFloat(value);
 
@@ -190,10 +145,8 @@ function getSidebarLengthInPixels(
     return fallback;
   }
 
-  if (value.endsWith("rem")) {
-    const rootFontSize = Number.parseFloat(
-      getComputedStyle(document.documentElement).fontSize,
-    );
+  if (value.endsWith('rem')) {
+    const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
 
     return parsedValue * (Number.isFinite(rootFontSize) ? rootFontSize : 16);
   }
@@ -208,19 +161,19 @@ function persistSidebarOpenState(open: boolean, name: string): void {
   const store = (globalThis as { cookieStore?: CookieStore }).cookieStore;
 
   try {
-    if (store && typeof store.set === "function") {
+    if (store && typeof store.set === 'function') {
       store
         .set({
           expires: Date.now() + SIDEBAR_COOKIE_MAX_AGE * 1000,
           name,
-          path: "/",
+          path: '/',
           value,
         })
         .catch(() => undefined);
       return;
     }
 
-    if (typeof document !== "undefined") {
+    if (typeof document !== 'undefined') {
       document.cookie = `${name}=${value}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     }
   } catch {
@@ -228,7 +181,7 @@ function persistSidebarOpenState(open: boolean, name: string): void {
   }
 }
 
-type SidebarProviderProps = React.ComponentProps<"div"> & {
+type SidebarProviderProps = React.ComponentProps<'div'> & {
   layout?: SidebarLayout;
   /**
    * Fills its container instead of the viewport. The provider is as tall as
@@ -239,7 +192,7 @@ type SidebarProviderProps = React.ComponentProps<"div"> & {
    */
   contained?: boolean;
   defaultOpen?: boolean;
-  mobileBreakpoint?: "md" | "lg";
+  mobileBreakpoint?: 'md' | 'lg';
   keyboardShortcut?: boolean;
   /**
    * The cookie that keeps the desktop state: its name, or `false` for no
@@ -251,16 +204,14 @@ type SidebarProviderProps = React.ComponentProps<"div"> & {
   onOpenChange?: (open: boolean) => void;
 };
 
-export function SidebarProvider(
-  providerProps: SidebarProviderProps,
-): React.ReactElement {
+export function SidebarProvider(providerProps: SidebarProviderProps): React.ReactElement {
   // Header Navigation passes the internal forceMobile through
   // KitSidebarProvider (sidebar-internal.ts), the same function.
   const {
     layout,
     contained = false,
     defaultOpen = true,
-    mobileBreakpoint = "md",
+    mobileBreakpoint = 'md',
     keyboardShortcut = true,
     stateCookie = SIDEBAR_COOKIE_NAME,
     open: openProp,
@@ -283,7 +234,7 @@ export function SidebarProvider(
   const openMobile = openMobileProp ?? _openMobile;
   const setOpenMobile = React.useCallback(
     (value: boolean | ((open: boolean) => boolean)) => {
-      const next = typeof value === "function" ? value(openMobile) : value;
+      const next = typeof value === 'function' ? value(openMobile) : value;
       if (openMobileProp === undefined) _setOpenMobile(next);
       onOpenMobileChange?.(next);
     },
@@ -316,12 +267,11 @@ export function SidebarProvider(
   const cookieName = stateCookie || null;
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === "function" ? value(open) : value;
+      const openState = typeof value === 'function' ? value(open) : value;
       if (openProp === undefined) {
         _setOpen(openState);
         // The cookie keeps the sidebar state and records real changes only.
-        if (openState !== open && cookieName)
-          persistSidebarOpenState(openState, cookieName);
+        if (openState !== open && cookieName) persistSidebarOpenState(openState, cookieName);
       }
       setOpenProp?.(openState);
     },
@@ -334,8 +284,7 @@ export function SidebarProvider(
   React.useEffect(() => {
     if (openProp === persistedOpenProp.current) return;
     persistedOpenProp.current = openProp;
-    if (openProp !== undefined && cookieName)
-      persistSidebarOpenState(openProp, cookieName);
+    if (openProp !== undefined && cookieName) persistSidebarOpenState(openProp, cookieName);
   }, [openProp, cookieName]);
 
   // Helper to toggle the sidebar.
@@ -362,13 +311,13 @@ export function SidebarProvider(
       toggleSidebar();
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleSidebar, keyboardShortcut]);
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
-  const state = open ? "expanded" : "collapsed";
+  const state = open ? 'expanded' : 'collapsed';
 
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
@@ -401,16 +350,14 @@ export function SidebarProvider(
         <SidebarTierContext.Provider value={tier}>
           <div
             className={cn(
-              slotClass("sidebar-wrapper", props),
-              "group/sidebar-wrapper flex w-full bg-[var(--sp-rw-bg-base)] text-[var(--sp-rw-fg-primary)]",
+              slotClass('sidebar-wrapper', props),
+              'group/sidebar-wrapper flex w-full bg-[var(--sp-rw-bg-base)] text-[var(--sp-rw-fg-primary)]',
               // A contained provider is the height of its container and holds
               // the sidebar in itself (the container below turns absolute).
-              contained
-                ? "relative isolate h-full min-h-0 overflow-clip"
-                : "min-h-svh",
+              contained ? 'relative isolate h-full min-h-0 overflow-clip' : 'min-h-svh',
               className,
             )}
-            data-contained={contained ? "" : undefined}
+            data-contained={contained ? '' : undefined}
             data-layout={layout}
             data-slot="sidebar-wrapper"
             data-state={state}
@@ -439,12 +386,11 @@ export function SidebarProvider(
  */
 function useDocumentScrollLock(locked: boolean): void {
   React.useEffect(() => {
-    if (!locked || typeof document === "undefined") return;
+    if (!locked || typeof document === 'undefined') return;
     const root = document.documentElement;
     const { overflow, scrollbarGutter } = root.style;
-    if (window.innerWidth > root.clientWidth)
-      root.style.scrollbarGutter = "stable";
-    root.style.overflow = "hidden";
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
+    root.style.overflow = 'hidden';
     return () => {
       root.style.overflow = overflow;
       root.style.scrollbarGutter = scrollbarGutter;
@@ -452,10 +398,10 @@ function useDocumentScrollLock(locked: boolean): void {
   }, [locked]);
 }
 
-type SidebarProps = React.ComponentProps<"div"> & {
-  side?: "left" | "right";
-  variant?: "sidebar" | "floating" | "inset";
-  mobileVariant?: "default" | "fullscreen";
+type SidebarProps = React.ComponentProps<'div'> & {
+  side?: 'left' | 'right';
+  variant?: 'sidebar' | 'floating' | 'inset';
+  mobileVariant?: 'default' | 'fullscreen';
   collapsible?: SidebarCollapsible;
   /**
    * The name of the close button of the sheet the sidebar is below its
@@ -468,14 +414,14 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
   // Header Navigation passes the internal mobileBar through KitSidebar
   // (sidebar-internal.ts), the same function.
   const {
-    side = "left",
-    variant = "sidebar",
-    mobileVariant = "default",
-    collapsible = "offcanvas",
+    side = 'left',
+    variant = 'sidebar',
+    mobileVariant = 'default',
+    collapsible = 'offcanvas',
     id: idProp,
-    "aria-label": ariaLabel,
-    "aria-labelledby": ariaLabelledBy,
-    "aria-describedby": ariaDescribedBy,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     className,
     style,
     children,
@@ -484,16 +430,9 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
     sheetWidth = false,
     ...props
   } = sidebarProps as KitSidebarProps;
-  const messages = useSiteplaneMessages("sidebar");
+  const messages = useSiteplaneMessages('sidebar');
   const closeLabel = closeLabelProp ?? messages.close;
-  const {
-    layout,
-    isMobile,
-    mobileBreakpoint,
-    state,
-    openMobile,
-    setOpenMobile,
-  } = useSidebar();
+  const { layout, isMobile, mobileBreakpoint, state, openMobile, setOpenMobile } = useSidebar();
   useDocumentScrollLock(Boolean(mobileBar) && isMobile && openMobile);
   const controls = React.useContext(SidebarControlsContext);
   const setControlsId = controls?.setId;
@@ -508,19 +447,15 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
   // attributes the consumer sets are passed on: an undefined aria-labelledby
   // would replace the one the sheet's title gives its dialog.
   const labelProps = {
-    ...(ariaDescribedBy === undefined
-      ? null
-      : { "aria-describedby": ariaDescribedBy }),
-    ...(ariaLabelledBy === undefined
-      ? null
-      : { "aria-labelledby": ariaLabelledBy }),
+    ...(ariaDescribedBy === undefined ? null : { 'aria-describedby': ariaDescribedBy }),
+    ...(ariaLabelledBy === undefined ? null : { 'aria-labelledby': ariaLabelledBy }),
     id,
   };
   // The sidebar sits flat on the page background in every layout: no frame,
   // border or shadow of its own. The main surface carries the edge.
   const layoutClassName = cn(
-    layout && "ps-2",
-    layout === "push" && "z-20 bg-[var(--sp-rw-bg-base)]",
+    layout && 'ps-2',
+    layout === 'push' && 'z-20 bg-[var(--sp-rw-bg-base)]',
   );
   // The sidebar's own tooltips open at once; tooltips elsewhere in the app keep
   // their provider's delay.
@@ -532,13 +467,13 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
     </TooltipProvider>
   );
 
-  if (collapsible === "none") {
+  if (collapsible === 'none') {
     return (
       <div
         aria-label={ariaLabel}
         className={cn(
-          slotClass("sidebar", props),
-          "flex h-full w-(--sidebar-width) flex-col bg-[var(--sp-rw-bg-base)] text-[var(--sp-rw-fg-primary)]",
+          slotClass('sidebar', props),
+          'flex h-full w-(--sidebar-width) flex-col bg-[var(--sp-rw-bg-base)] text-[var(--sp-rw-fg-primary)]',
           layoutClassName,
           className,
         )}
@@ -563,14 +498,8 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
     // which would hide the bar from assistive technology and keep the keyboard
     // out of it. It keeps the page in place while it is open (above).
     return (
-      <Sheet
-        modal={mobileBar ? false : undefined}
-        onOpenChange={setOpenMobile}
-        open={openMobile}
-      >
-        {mobileBar ? (
-          <SheetPrimitive.Trigger render={mobileBar.trigger} />
-        ) : null}
+      <Sheet modal={mobileBar ? false : undefined} onOpenChange={setOpenMobile} open={openMobile}>
+        {mobileBar ? <SheetPrimitive.Trigger render={mobileBar.trigger} /> : null}
         <KitSheetPopup
           belowOffset={Boolean(mobileBar)}
           className={className}
@@ -581,7 +510,7 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
             ? {
                 portalProps: {
                   style: {
-                    "--sheet-offset-top": mobileBar.offset,
+                    '--sheet-offset-top': mobileBar.offset,
                   } as React.CSSProperties,
                 },
               }
@@ -592,13 +521,11 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
           // the navigation's 18rem leaves (sidebar-internal.ts).
           sheetWidth={sheetWidth}
           showCloseButton={false}
-          side={mobileVariant === "fullscreen" ? "top" : side}
+          side={mobileVariant === 'fullscreen' ? 'top' : side}
           variant={mobileVariant}
           style={
             {
-              ...(sheetWidth
-                ? null
-                : { "--sidebar-width": SIDEBAR_WIDTH_MOBILE }),
+              ...(sheetWidth ? null : { '--sidebar-width': SIDEBAR_WIDTH_MOBILE }),
               ...style,
             } as React.CSSProperties
           }
@@ -609,9 +536,7 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
             <SheetTitle>{ariaLabel ?? messages.title}</SheetTitle>
           </SheetHeader>
           <SidebarGutterContext.Provider value={Boolean(layout)}>
-            <div
-              className={cn("flex h-full w-full flex-col", layout && "ps-2")}
-            >
+            <div className={cn('flex h-full w-full flex-col', layout && 'ps-2')}>
               {mobileBar ? null : (
                 // The sheet's close (Lukas, 3 November 2026): the CloseButton
                 // at md, the 40 px of the menu button that opens the sheet,
@@ -650,11 +575,11 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
     <aside
       aria-label={ariaLabel}
       className={cn(
-        "sp-sidebar",
-        "group peer hidden text-[var(--sp-rw-fg-primary)]",
-        mobileBreakpoint === "lg" ? "lg:block" : "md:block",
+        'sp-sidebar',
+        'group peer hidden text-[var(--sp-rw-fg-primary)]',
+        mobileBreakpoint === 'lg' ? 'lg:block' : 'md:block',
       )}
-      data-collapsible={state === "collapsed" ? collapsible : ""}
+      data-collapsible={state === 'collapsed' ? collapsible : ''}
       data-side={side}
       data-slot="sidebar"
       data-state={state}
@@ -664,17 +589,17 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
       {/* This is what handles the sidebar gap on desktop */}
       <div
         className={cn(
-          "sp-sidebar-gap",
-          "relative w-[var(--sidebar-gap-width,var(--sidebar-width))] bg-transparent transition-[width] duration-(--motion-duration-base) ease-(--motion-ease-linear)",
+          'sp-sidebar-gap',
+          'relative w-[var(--sidebar-gap-width,var(--sidebar-width))] bg-transparent transition-[width] duration-(--motion-duration-base) ease-(--motion-ease-linear)',
           // A drag of the rail sets the width itself: the edge follows the
           // pointer at once, and the width eases only when the sidebar opens
           // or collapses.
-          "group-data-[resizing]:transition-none",
-          "group-data-[collapsible=offcanvas]:w-0",
-          "group-data-[side=right]:rotate-180",
-          variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          'group-data-[resizing]:transition-none',
+          'group-data-[collapsible=offcanvas]:w-0',
+          'group-data-[side=right]:rotate-180',
+          variant === 'floating' || variant === 'inset'
+            ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]'
+            : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
         )}
         data-slot="sidebar-gap"
       />
@@ -686,18 +611,18 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
           is. */}
       <div
         className={cn(
-          slotClass("sidebar-container", props),
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width,visibility] duration-(--motion-duration-base) ease-(--motion-ease-linear) group-data-[contained]/sidebar-wrapper:absolute group-data-[contained]/sidebar-wrapper:h-full",
-          "group-data-[resizing]:transition-none",
-          mobileBreakpoint === "lg" ? "lg:flex" : "md:flex",
-          side === "left"
-            ? "start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]"
-            : "end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]",
-          "group-data-[collapsible=offcanvas]:invisible",
+          slotClass('sidebar-container', props),
+          'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width,visibility] duration-(--motion-duration-base) ease-(--motion-ease-linear) group-data-[contained]/sidebar-wrapper:absolute group-data-[contained]/sidebar-wrapper:h-full',
+          'group-data-[resizing]:transition-none',
+          mobileBreakpoint === 'lg' ? 'lg:flex' : 'md:flex',
+          side === 'left'
+            ? 'start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]'
+            : 'end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]',
+          'group-data-[collapsible=offcanvas]:invisible',
           // Adjust the padding for floating and inset variants.
-          variant === "floating" || variant === "inset"
-            ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          variant === 'floating' || variant === 'inset'
+            ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]'
+            : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
           layoutClassName,
           className,
         )}
@@ -711,9 +636,7 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
         >
-          <SidebarGutterContext.Provider
-            value={Boolean(layout) && variant === "sidebar"}
-          >
+          <SidebarGutterContext.Provider value={Boolean(layout) && variant === 'sidebar'}>
             {content}
           </SidebarGutterContext.Provider>
         </div>
@@ -725,16 +648,16 @@ export function Sidebar(sidebarProps: SidebarProps): React.ReactElement {
 // The state a trigger announces: the desktop expansion, or on a small screen
 // whether the sheet is open. aria-controls names the sidebar while it exists.
 function useSidebarTriggerState(): {
-  "aria-controls": string | undefined;
-  "aria-expanded": boolean;
+  'aria-controls': string | undefined;
+  'aria-expanded': boolean;
 } {
   const { isMobile, open, openMobile } = useSidebar();
   const controls = React.useContext(SidebarControlsContext);
   const expanded = isMobile ? openMobile : open;
 
   return {
-    "aria-controls": isMobile && !openMobile ? undefined : controls?.id,
-    "aria-expanded": expanded,
+    'aria-controls': isMobile && !openMobile ? undefined : controls?.id,
+    'aria-expanded': expanded,
   };
 }
 
@@ -744,7 +667,7 @@ export function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>): React.ReactElement | null {
-  const messages = useSiteplaneMessages("sidebar");
+  const messages = useSiteplaneMessages('sidebar');
   const { isMobile, mobileBreakpoint, toggleSidebar } = useSidebar();
   const triggerState = useSidebarTriggerState();
   // Below the mobile breakpoint a trigger outside the sidebar opens its sheet:
@@ -762,7 +685,7 @@ export function SidebarTrigger({
   // In the sheet a collapsible sidebar is on a phone, the sheet's own close
   // stands in the first row, so a collapse button inside the sidebar stays
   // out: the sheet has one close (Lukas, 3 November 2026).
-  if (insideSidebar && collapsible !== "none" && isMobile) return null;
+  if (insideSidebar && collapsible !== 'none' && isMobile) return null;
 
   return (
     <KitButton
@@ -798,9 +721,7 @@ export function SidebarTrigger({
             aria-hidden="true"
             className="sp-sidebar-trigger-panel rtl:-scale-x-100"
           />
-          {menuButton ? (
-            <ListIcon aria-hidden="true" className="sp-sidebar-trigger-menu" />
-          ) : null}
+          {menuButton ? <ListIcon aria-hidden="true" className="sp-sidebar-trigger-menu" /> : null}
           <span className="sr-only">{messages.toggle}</span>
         </>
       )}
@@ -812,20 +733,13 @@ type SidebarRailProps = React.ComponentProps<typeof Button> & {
   resizable?: boolean;
 };
 
-export function SidebarRail({
-  resizable = false,
-  ...props
-}: SidebarRailProps): React.ReactElement {
+export function SidebarRail({ resizable = false, ...props }: SidebarRailProps): React.ReactElement {
   const { isMobile } = useSidebar();
   // Beside the desktop sidebar a resizable rail is the splitter handle of its
   // edge (rulebook T13). In the sheet on a phone, which has no width to
   // change, a rail only toggles.
   if (resizable && !isMobile)
-    return (
-      <SidebarRailHandle
-        {...(props as unknown as React.ComponentProps<"div">)}
-      />
-    );
+    return <SidebarRailHandle {...(props as unknown as React.ComponentProps<'div'>)} />;
   return <SidebarRailToggle {...props} />;
 }
 
@@ -834,7 +748,7 @@ function SidebarRailToggle({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>): React.ReactElement {
-  const messages = useSiteplaneMessages("sidebar");
+  const messages = useSiteplaneMessages('sidebar');
   const { toggleSidebar } = useSidebar();
   const triggerState = useSidebarTriggerState();
 
@@ -849,8 +763,8 @@ function SidebarRailToggle({
       // screen edge. The edge is the sidebar's inline end, or its start for a
       // right sidebar, in either direction.
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-2 group-data-[side=left]:start-full group-data-[side=right]:end-full sm:flex",
-        "group-data-[collapsible=offcanvas]:visible",
+        'absolute inset-y-0 z-20 hidden w-2 group-data-[side=left]:start-full group-data-[side=right]:end-full sm:flex',
+        'group-data-[collapsible=offcanvas]:visible',
         className,
       )}
       data-sidebar="rail"
@@ -869,7 +783,7 @@ function SidebarRailToggle({
 
 /** Sets a ref the app passed, a callback or an object. */
 function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === "function") ref(value);
+  if (typeof ref === 'function') ref(value);
   else if (ref) (ref as React.RefObject<T | null>).current = value;
 }
 
@@ -880,9 +794,7 @@ function sidebarParts(rail: HTMLElement | null): {
   wrapper: HTMLElement;
 } | null {
   const aside = rail?.closest<HTMLElement>('[data-slot="sidebar"]');
-  const container = aside?.querySelector<HTMLElement>(
-    '[data-slot="sidebar-container"]',
-  );
+  const container = aside?.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
   const wrapper = rail?.closest<HTMLElement>('[data-slot="sidebar-wrapper"]');
   return aside && container && wrapper ? { aside, container, wrapper } : null;
 }
@@ -890,17 +802,15 @@ function sidebarParts(rail: HTMLElement | null): {
 // The side is the inline start or end: in a right-to-left page a left
 // sidebar sits on the right, so its edge moves the other way.
 function onPhysicalRight(sidebar: HTMLElement): boolean {
-  const rightToLeft = getComputedStyle(sidebar).direction === "rtl";
-  return (sidebar.dataset.side ?? "left") === "right"
-    ? !rightToLeft
-    : rightToLeft;
+  const rightToLeft = getComputedStyle(sidebar).direction === 'rtl';
+  return (sidebar.dataset.side ?? 'left') === 'right' ? !rightToLeft : rightToLeft;
 }
 
 /** The widths a resize keeps to: the bounds of a drag and of the keys. */
 function sidebarBounds(element: HTMLElement): { max: number; min: number } {
   return {
-    max: getSidebarLengthInPixels(element, "--sidebar-width-max", 384),
-    min: getSidebarLengthInPixels(element, "--sidebar-width-min", 192),
+    max: getSidebarLengthInPixels(element, '--sidebar-width-max', 384),
+    min: getSidebarLengthInPixels(element, '--sidebar-width-min', 192),
   };
 }
 
@@ -923,13 +833,13 @@ function SidebarRailHandle({
   onPointerDown,
   ref,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
-  const messages = useSiteplaneMessages("sidebar");
+}: React.ComponentProps<'div'>): React.ReactElement {
+  const messages = useSiteplaneMessages('sidebar');
   const { setOpen, state, toggleSidebar } = useSidebar();
   const controls = React.useContext(SidebarControlsContext);
   const collapsible = React.useContext(SidebarCollapsibleContext);
   const stepElement = React.useContext(SidebarRailStepContext);
-  const expanded = state === "expanded";
+  const expanded = state === 'expanded';
   const railElementRef = React.useRef<HTMLDivElement | null>(null);
   const [value, setValue] = React.useState<SidebarRailValue | null>(null);
   const [dragging, setDragging] = React.useState(false);
@@ -953,19 +863,15 @@ function SidebarRailHandle({
       const parts = sidebarParts(railElementRef.current);
       if (!parts) return;
       const collapsedWidth =
-        collapsible === "icon"
-          ? getSidebarLengthInPixels(
-              parts.container,
-              "--sidebar-width-icon",
-              52,
-            )
+        collapsible === 'icon'
+          ? getSidebarLengthInPixels(parts.container, '--sidebar-width-icon', 52)
           : 0;
       const now =
         width ??
         (expanded
           ? getSidebarLengthInPixels(
               parts.container,
-              "--sidebar-width",
+              '--sidebar-width',
               parts.container.getBoundingClientRect().width,
             )
           : collapsedWidth);
@@ -984,7 +890,7 @@ function SidebarRailHandle({
   // The width eases to a value the keys set, as it does when the sidebar
   // opens or collapses.
   function resize(wrapper: HTMLElement, width: number): void {
-    wrapper.style.setProperty("--sidebar-width", `${Math.round(width)}px`);
+    wrapper.style.setProperty('--sidebar-width', `${Math.round(width)}px`);
     measure(width);
   }
 
@@ -997,18 +903,14 @@ function SidebarRailHandle({
       ...sidebarBounds(parts.container),
       expanded,
       physicalRight: onPhysicalRight(parts.aside),
-      step: sidebarRailStepWidth(
-        event.currentTarget,
-        parts.wrapper,
-        stepElement,
-      ),
+      step: sidebarRailStepWidth(event.currentTarget, parts.wrapper, stepElement),
       width: parts.container.getBoundingClientRect().width,
     });
     if (!action) return;
     event.preventDefault();
-    if (action.type === "toggle") toggleSidebar();
-    if (action.type === "resize") resize(parts.wrapper, action.width);
-    if (action.type === "open") {
+    if (action.type === 'toggle') toggleSidebar();
+    if (action.type === 'resize') resize(parts.wrapper, action.width);
+    if (action.type === 'open') {
       if (action.width !== undefined) resize(parts.wrapper, action.width);
       setOpen(true);
     }
@@ -1035,30 +937,22 @@ function SidebarRailHandle({
     const previousCursor = document.body.style.cursor;
     const previousUserSelect = document.body.style.userSelect;
 
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
     setDragging(true);
 
     function handlePointerMove(moveEvent: PointerEvent): void {
-      const delta = right
-        ? startX - moveEvent.clientX
-        : moveEvent.clientX - startX;
+      const delta = right ? startX - moveEvent.clientX : moveEvent.clientX - startX;
 
       if (Math.abs(delta) > 3) {
         didDragRef.current = true;
         // While it drags, the width follows the pointer without easing.
-        aside.dataset.resizing = "";
+        aside.dataset.resizing = '';
       }
 
-      const nextWidth = Math.min(
-        maxWidth,
-        Math.max(minWidth, startWidth + delta),
-      );
+      const nextWidth = Math.min(maxWidth, Math.max(minWidth, startWidth + delta));
 
-      wrapper.style.setProperty(
-        "--sidebar-width",
-        `${Math.round(nextWidth)}px`,
-      );
+      wrapper.style.setProperty('--sidebar-width', `${Math.round(nextWidth)}px`);
       measure(nextWidth);
     }
 
@@ -1069,18 +963,18 @@ function SidebarRailHandle({
       delete aside.dataset.resizing;
       document.body.style.cursor = previousCursor;
       document.body.style.userSelect = previousUserSelect;
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", endDrag);
-      window.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
       endDragRef.current = null;
       setDragging(false);
-      if (endEvent?.type !== "pointerup") didDragRef.current = false;
+      if (endEvent?.type !== 'pointerup') didDragRef.current = false;
     }
 
     endDragRef.current = endDrag;
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
   }
 
   // Supplied handlers run first; the rail still toggles, resizes and moves
@@ -1094,12 +988,8 @@ function SidebarRailHandle({
       aria-valuemax={value?.max}
       aria-valuemin={value?.min}
       aria-valuenow={value?.now}
-      className={cn(
-        slotClass("sidebar-rail", props),
-        splitterHandleClassName,
-        className,
-      )}
-      data-dragging={dragging ? "" : undefined}
+      className={cn(slotClass('sidebar-rail', props), splitterHandleClassName, className)}
+      data-dragging={dragging ? '' : undefined}
       data-resizable=""
       data-sidebar="rail"
       data-slot="sidebar-rail"
@@ -1138,20 +1028,18 @@ function SidebarRailHandle({
 // per breakpoint.
 const sidebarInsetClassNames = {
   lg: {
-    inset:
-      "lg:m-2 lg:ms-0 lg:rounded-2xl lg:shadow-[var(--sp-rw-surface-sm-shadow)]",
-    push: "lg:peer-data-[state=expanded]:[--sidebar-content-offset:calc(var(--sidebar-width)-var(--sidebar-width-icon))]",
-    surface: "lg:bg-[var(--sp-rw-bg-primary)]",
+    inset: 'lg:m-2 lg:ms-0 lg:rounded-2xl lg:shadow-[var(--sp-rw-surface-sm-shadow)]',
+    push: 'lg:peer-data-[state=expanded]:[--sidebar-content-offset:calc(var(--sidebar-width)-var(--sidebar-width-icon))]',
+    surface: 'lg:bg-[var(--sp-rw-bg-primary)]',
     variantInset:
-      "lg:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 lg:peer-data-[variant=inset]:m-2 lg:peer-data-[variant=inset]:ms-0 lg:peer-data-[variant=inset]:rounded-2xl lg:peer-data-[variant=inset]:shadow-[var(--sp-rw-surface-sm-shadow)]",
+      'lg:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 lg:peer-data-[variant=inset]:m-2 lg:peer-data-[variant=inset]:ms-0 lg:peer-data-[variant=inset]:rounded-2xl lg:peer-data-[variant=inset]:shadow-[var(--sp-rw-surface-sm-shadow)]',
   },
   md: {
-    inset:
-      "md:m-2 md:ms-0 md:rounded-2xl md:shadow-[var(--sp-rw-surface-sm-shadow)]",
-    push: "md:peer-data-[state=expanded]:[--sidebar-content-offset:calc(var(--sidebar-width)-var(--sidebar-width-icon))]",
-    surface: "md:bg-[var(--sp-rw-bg-primary)]",
+    inset: 'md:m-2 md:ms-0 md:rounded-2xl md:shadow-[var(--sp-rw-surface-sm-shadow)]',
+    push: 'md:peer-data-[state=expanded]:[--sidebar-content-offset:calc(var(--sidebar-width)-var(--sidebar-width-icon))]',
+    surface: 'md:bg-[var(--sp-rw-bg-primary)]',
     variantInset:
-      "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:shadow-[var(--sp-rw-surface-sm-shadow)]",
+      'md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:shadow-[var(--sp-rw-surface-sm-shadow)]',
   },
 } as const;
 
@@ -1164,20 +1052,19 @@ const sidebarInsetClassNames = {
 export function SidebarInset({
   className,
   ...props
-}: React.ComponentProps<"main">): React.ReactElement {
+}: React.ComponentProps<'main'>): React.ReactElement {
   const { layout, mobileBreakpoint } = useSidebar();
   const desktop = sidebarInsetClassNames[mobileBreakpoint];
   return (
     <main
       className={cn(
-        slotClass("sidebar-inset", props),
-        "relative flex w-full flex-1 flex-col bg-background",
+        slotClass('sidebar-inset', props),
+        'relative flex w-full flex-1 flex-col bg-background',
         desktop.surface,
         desktop.variantInset,
-        layout &&
-          "min-w-0 overflow-hidden bg-transparent [--sidebar-content-offset:0px]",
-        layout === "push" && desktop.push,
-        layout === "inset" && desktop.inset,
+        layout && 'min-w-0 overflow-hidden bg-transparent [--sidebar-content-offset:0px]',
+        layout === 'push' && desktop.push,
+        layout === 'inset' && desktop.inset,
         className,
       )}
       data-layout={layout}
@@ -1208,12 +1095,12 @@ export function SidebarInput({
 // is a clipped view with fixed insets. A 36px item,
 // such as the brand's square or a row, stands on the rail's centre axis. The
 // items never grow wider than the rail.
-const sidebarBandRailClassName = "group-data-[collapsible=icon]:*:max-w-full";
+const sidebarBandRailClassName = 'group-data-[collapsible=icon]:*:max-w-full';
 
 export function SidebarHeader({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   const leadingGutter = React.useContext(SidebarGutterContext);
   // In the pages of a second tier on a phone the item's row stands for the
   // panel's bands, so its header and footer stay out (sidebar-tier.ts).
@@ -1223,10 +1110,10 @@ export function SidebarHeader({
   return (
     <div
       className={cn(
-        slotClass("sidebar-header", props),
-        "flex flex-col gap-2 p-2",
+        slotClass('sidebar-header', props),
+        'flex flex-col gap-2 p-2',
         sidebarBandRailClassName,
-        leadingGutter && "ps-0",
+        leadingGutter && 'ps-0',
         className,
       )}
       data-sidebar="header"
@@ -1252,14 +1139,14 @@ export function SidebarBrand({
   children,
   render,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   // On the collapsed rail an expand trigger can stand in for the brand, as it
   // does for a menu button.
   const stepsAside = React.useContext(SidebarMenuItemContext);
   // A plain-text name gets a span of its own, so a long one ends with an
   // ellipsis, keeps its full text in title (K5) and leaves the rail whole.
   const content = React.Children.map(children, (child) =>
-    typeof child === "string" || typeof child === "number" ? (
+    typeof child === 'string' || typeof child === 'number' ? (
       <span title={String(child)}>{child}</span>
     ) : (
       child
@@ -1267,22 +1154,14 @@ export function SidebarBrand({
   );
   const defaultProps = {
     children: content,
-    className: cn(
-      slotClass("sidebar-brand", props, render),
-      focusRingRecipe(),
-      className,
-    ),
-    "data-sidebar": "brand",
-    "data-slot": "sidebar-brand",
+    className: cn(slotClass('sidebar-brand', props, render), focusRingRecipe(), className),
+    'data-sidebar': 'brand',
+    'data-slot': 'sidebar-brand',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps(
-      defaultProps,
-      props,
-      stepsAside ? { "aria-hidden": true, tabIndex: -1 } : {},
-    ),
+    defaultTagName: 'div',
+    props: mergeProps(defaultProps, props, stepsAside ? { 'aria-hidden': true, tabIndex: -1 } : {}),
     render,
   });
 }
@@ -1290,7 +1169,7 @@ export function SidebarBrand({
 export function SidebarFooter({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   const leadingGutter = React.useContext(SidebarGutterContext);
   const subTier = React.useContext(SidebarSubTierContext);
   if (subTier) return <></>;
@@ -1298,10 +1177,10 @@ export function SidebarFooter({
   return (
     <div
       className={cn(
-        slotClass("sidebar-footer", props),
-        "flex flex-col gap-4 p-2",
+        slotClass('sidebar-footer', props),
+        'flex flex-col gap-4 p-2',
         sidebarBandRailClassName,
-        leadingGutter && "ps-0",
+        leadingGutter && 'ps-0',
         className,
       )}
       data-sidebar="footer"
@@ -1323,18 +1202,14 @@ export function SidebarSeparator({
     // other divider; the Sidebar adds only its inset. design-rework.css keeps
     // the line inside that inset, where the separator's own width of 100 %
     // ran 8 px past the sidebar.
-    <Separator
-      className={cn("mx-2", className)}
-      data-sidebar="separator"
-      {...props}
-    />
+    <Separator className={cn('mx-2', className)} data-sidebar="separator" {...props} />
   );
 }
 
 export function SidebarContent({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   // A layout reserves a leading gutter on the sidebar. Only then may the scroll
   // viewport borrow part of it; without one the viewport must stay inside the
   // sidebar instead of reaching past its edge.
@@ -1347,9 +1222,9 @@ export function SidebarContent({
   return (
     <ScrollArea
       className={cn(
-        "-my-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))] min-h-0 w-auto flex-1",
+        '-my-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))] min-h-0 w-auto flex-1',
         hasLayoutGutter &&
-          "-ms-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))]",
+          '-ms-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))]',
       )}
       fill
       scrollFade
@@ -1362,20 +1237,16 @@ export function SidebarContent({
           never ends flush with, or under, the footer band. */}
       <div
         className={cn(
-          "flex min-h-full flex-col py-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))]",
+          'flex min-h-full flex-col py-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))]',
           hasLayoutGutter &&
-            "ps-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))]",
+            'ps-[calc(var(--sp-semantic-state-focus-width)+var(--sp-semantic-state-focus-offset))]',
         )}
       >
         {/* Groups keep their 8px block padding, so two groups sit 16px
             apart, like the groups of the footer, without a gap of their
             own. */}
         <div
-          className={cn(
-            slotClass("sidebar-content", props),
-            "flex flex-1 flex-col",
-            className,
-          )}
+          className={cn(slotClass('sidebar-content', props), 'flex flex-1 flex-col', className)}
           data-sidebar="content"
           data-slot="sidebar-content"
           {...props}
@@ -1388,7 +1259,7 @@ export function SidebarContent({
 export function SidebarGroup({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   const leadingGutter = React.useContext(SidebarGutterContext);
   const subTier = React.useContext(SidebarSubTierContext);
   if (subTier) return <>{props.children}</>;
@@ -1396,9 +1267,9 @@ export function SidebarGroup({
   return (
     <div
       className={cn(
-        slotClass("sidebar-group", props),
-        "relative flex w-full min-w-0 flex-col p-2",
-        leadingGutter && "ps-0",
+        slotClass('sidebar-group', props),
+        'relative flex w-full min-w-0 flex-col p-2',
+        leadingGutter && 'ps-0',
         className,
       )}
       data-sidebar="group"
@@ -1413,7 +1284,7 @@ export function SidebarGroupLabel({
   render,
   children,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   // Rendered as a button, the label takes the kit focus outline (T3). On the
   // collapsed icon rail it fades out and keeps its row, so the groups stay
   // apart and every icon keeps the place it has in the expanded sidebar.
@@ -1437,19 +1308,19 @@ export function SidebarGroupLabel({
   const defaultProps = {
     children: label,
     className: cn(
-      slotClass("sidebar-group-label", props, render),
+      slotClass('sidebar-group-label', props, render),
       focusRingRecipe(),
-      "flex h-8 shrink-0 items-center overflow-hidden whitespace-nowrap rounded-lg px-2 transition-opacity duration-(--motion-duration-base) ease-(--motion-ease-linear) [&>svg]:size-4 [&>svg]:shrink-0",
-      "group-data-[collapsible=icon]:opacity-0",
-      "not-group-data-[collapsible=icon]:disabled:opacity-(--sp-rw-disabled-opacity-action) not-group-data-[collapsible=icon]:aria-disabled:opacity-(--sp-rw-disabled-opacity-action)",
+      'flex h-8 shrink-0 items-center overflow-hidden whitespace-nowrap rounded-lg px-2 transition-opacity duration-(--motion-duration-base) ease-(--motion-ease-linear) [&>svg]:size-4 [&>svg]:shrink-0',
+      'group-data-[collapsible=icon]:opacity-0',
+      'not-group-data-[collapsible=icon]:disabled:opacity-(--sp-rw-disabled-opacity-action) not-group-data-[collapsible=icon]:aria-disabled:opacity-(--sp-rw-disabled-opacity-action)',
       className,
     ),
-    "data-sidebar": "group-label",
-    "data-slot": "sidebar-group-label",
+    'data-sidebar': 'group-label',
+    'data-slot': 'sidebar-group-label',
   };
 
   const element = useRender({
-    defaultTagName: "div",
+    defaultTagName: 'div',
     props: mergeProps(defaultProps, props),
     render,
   });
@@ -1463,14 +1334,14 @@ export function SidebarGroupAction({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"button">): React.ReactElement {
+}: useRender.ComponentProps<'button'>): React.ReactElement {
   return (
     // The 24px target of the control scale (S1), centred where the 20px one
     // was: on the 32px label row, at its inline end.
     <KitButton
       className={cn(
-        "absolute end-2.5 top-3",
-        "group-data-[collapsible=icon]:hidden",
+        'absolute end-2.5 top-3',
+        'group-data-[collapsible=icon]:hidden',
         dropSlotClass(className, props),
       )}
       data-sidebar="group-action"
@@ -1489,16 +1360,12 @@ export function SidebarGroupAction({
 export function SidebarGroupContent({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   const subTier = React.useContext(SidebarSubTierContext);
   if (subTier) return <>{props.children}</>;
   return (
     <div
-      className={cn(
-        slotClass("sidebar-group-content", props),
-        "w-full text-sm",
-        className,
-      )}
+      className={cn(slotClass('sidebar-group-content', props), 'w-full text-sm', className)}
       data-sidebar="group-content"
       data-slot="sidebar-group-content"
       {...props}
@@ -1509,7 +1376,7 @@ export function SidebarGroupContent({
 export function SidebarMenu({
   className,
   ...props
-}: React.ComponentProps<"ul">): React.ReactElement {
+}: React.ComponentProps<'ul'>): React.ReactElement {
   // The pages of a second tier on a phone render into the sub list of their
   // item, so their rows join it.
   const subTier = React.useContext(SidebarSubTierContext);
@@ -1517,9 +1384,9 @@ export function SidebarMenu({
   return (
     <ul
       className={cn(
-        slotClass("sidebar-menu", props),
+        slotClass('sidebar-menu', props),
         // Rows stand 2 px apart (design-rework.css gives a row's icon 8 px).
-        "flex w-full min-w-0 flex-col gap-0.5",
+        'flex w-full min-w-0 flex-col gap-0.5',
         className,
       )}
       data-sidebar="menu"
@@ -1535,7 +1402,7 @@ export function SidebarMenuItem({
   expandTrigger = false,
   expandLabel: expandLabelProp,
   ...props
-}: React.ComponentProps<"li"> & {
+}: React.ComponentProps<'li'> & {
   /**
    * Places the kit's SidebarTrigger over the item's row. On the collapsed icon
    * rail, hovering or focusing the item swaps the row for the trigger, so the
@@ -1546,7 +1413,7 @@ export function SidebarMenuItem({
   /** The accessible name of the expand trigger. */
   expandLabel?: string;
 }): React.ReactElement {
-  const messages = useSiteplaneMessages("sidebar");
+  const messages = useSiteplaneMessages('sidebar');
   const expandLabel = expandLabelProp ?? messages.expand;
   const sidebar = React.useContext(SidebarContext);
   const collapsible = React.useContext(SidebarCollapsibleContext);
@@ -1556,10 +1423,7 @@ export function SidebarMenuItem({
   // On the collapsed desktop icon rail the row steps aside for the trigger:
   // the trigger joins the tab order and the row leaves it.
   const stepsAside =
-    expandTrigger &&
-    collapsible === "icon" &&
-    sidebar?.state === "collapsed" &&
-    !sidebar.isMobile;
+    expandTrigger && collapsible === 'icon' && sidebar?.state === 'collapsed' && !sidebar.isMobile;
 
   // Expanding hides the trigger. If it held focus, focus moves to the row or
   // the brand it stood in for instead of staying on a hidden control.
@@ -1603,14 +1467,10 @@ export function SidebarMenuItem({
     holdsCurrentRow(children),
   );
   const itemProps = {
-    className: cn(
-      slotClass("sidebar-menu-item", props),
-      "group/menu-item relative",
-      className,
-    ),
-    "data-expand-trigger": expandTrigger ? "" : undefined,
-    "data-sidebar": "menu-item",
-    "data-slot": "sidebar-menu-item",
+    className: cn(slotClass('sidebar-menu-item', props), 'group/menu-item relative', className),
+    'data-expand-trigger': expandTrigger ? '' : undefined,
+    'data-sidebar': 'menu-item',
+    'data-slot': 'sidebar-menu-item',
     ...props,
   };
   const content = (
@@ -1653,27 +1513,26 @@ export function SidebarMenuItem({
 /** Whether an item's own row, a SidebarMenuButton among its children, is current. */
 function holdsCurrentRow(children: React.ReactNode): boolean {
   return React.Children.toArray(children).some((child) => {
-    if (!React.isValidElement(child) || child.type !== SidebarMenuButton)
-      return false;
+    if (!React.isValidElement(child) || child.type !== SidebarMenuButton) return false;
     const props = child.props as {
       active?: boolean;
-      "aria-current"?: React.AriaAttributes["aria-current"];
+      'aria-current'?: React.AriaAttributes['aria-current'];
     };
-    return Boolean(props.active) || isCurrent(props["aria-current"]);
+    return Boolean(props.active) || isCurrent(props['aria-current']);
   });
 }
 
 export function SidebarMenuButton({
-  "aria-current": ariaCurrent,
+  'aria-current': ariaCurrent,
   active = false,
-  variant = "default",
+  variant = 'default',
   size,
   tooltip,
   className,
   render,
   children,
   ...props
-}: useRender.ComponentProps<"button"> & {
+}: useRender.ComponentProps<'button'> & {
   /** Marks the current destination: `aria-current="page"` and the current fill. */
   active?: boolean;
   tooltip?: string | React.ComponentProps<typeof TooltipPopup>;
@@ -1709,16 +1568,16 @@ export function SidebarMenuButton({
   const buttonElement = (
     <KitButton
       align="start"
-      aria-current={ariaCurrent ?? (active ? "page" : undefined)}
+      aria-current={ariaCurrent ?? (active ? 'page' : undefined)}
       // A menu action or badge at the end of the row keeps the label clear of
       // it; the row's padding rule reads the end inset (design-rework.css). A
       // badge counts as the row's own only as a child of its item: one in a
       // sub row belongs to that row.
       className={cn(
-        "group/item peer/menu-button group-has-data-[sidebar=menu-action]/menu-item:[--sp-rw-navigation-row-padding-end:--spacing(10)] group-has-[>[data-sidebar=menu-badge]]/menu-item:[--sp-rw-navigation-row-padding-end:--spacing(10)]",
+        'group/item peer/menu-button group-has-data-[sidebar=menu-action]/menu-item:[--sp-rw-navigation-row-padding-end:--spacing(10)] group-has-[>[data-sidebar=menu-badge]]/menu-item:[--sp-rw-navigation-row-padding-end:--spacing(10)]',
         // As the trigger of the pages it carries the trigger's class, as a
         // row rendered by a CollapsibleTrigger does, so its caret turns.
-        pagesTrigger && "sp-collapsible-trigger",
+        pagesTrigger && 'sp-collapsible-trigger',
         className,
       )}
       // A current row shows the current fill, whether active or
@@ -1730,10 +1589,10 @@ export function SidebarMenuButton({
       profile="navigation-row"
       render={pagesTrigger ? undefined : render}
       size={resolvedSize}
-      variant={variant === "outline" ? "outline" : "ghost"}
+      variant={variant === 'outline' ? 'outline' : 'ghost'}
       width="full"
       {...props}
-      {...(stepsAside ? { "aria-hidden": true, tabIndex: -1 } : null)}
+      {...(stepsAside ? { 'aria-hidden': true, tabIndex: -1 } : null)}
       // The row keeps its profile when a trigger renders it, such as a
       // CollapsibleTrigger that stamps its own profile on what it renders.
       data-profile="navigation-row"
@@ -1752,13 +1611,13 @@ export function SidebarMenuButton({
   }
 
   const tooltipProps: React.ComponentProps<typeof TooltipPopup> =
-    typeof tooltip === "string" ? { children: tooltip } : tooltip;
+    typeof tooltip === 'string' ? { children: tooltip } : tooltip;
 
   // The tooltip wrapper stays mounted while the sidebar collapses or expands,
   // so the button keeps focus; the tooltip only opens on the collapsed rail,
   // beside it at its inline end, toward the content in either direction.
   return (
-    <Tooltip disabled={state !== "collapsed" || isMobile}>
+    <Tooltip disabled={state !== 'collapsed' || isMobile}>
       <TooltipTrigger
         delay={0}
         render={buttonElement as React.ReactElement<Record<string, unknown>>}
@@ -1777,10 +1636,10 @@ export function SidebarMenuButton({
 export function SidebarMenuButtonText({
   className,
   ...props
-}: React.ComponentProps<"span">): React.ReactElement {
+}: React.ComponentProps<'span'>): React.ReactElement {
   return (
     <span
-      className={cn(slotClass("sidebar-menu-button-text", props), className)}
+      className={cn(slotClass('sidebar-menu-button-text', props), className)}
       data-sidebar="menu-button-text"
       data-slot="sidebar-menu-button-text"
       {...props}
@@ -1798,10 +1657,10 @@ export function SidebarMenuButtonTitle({
   children,
   title,
   ...props
-}: React.ComponentProps<"span">): React.ReactElement {
+}: React.ComponentProps<'span'>): React.ReactElement {
   return (
     <span
-      className={cn(slotClass("sidebar-menu-button-title", props), className)}
+      className={cn(slotClass('sidebar-menu-button-title', props), className)}
       data-sidebar="menu-button-title"
       data-slot="sidebar-menu-button-title"
       title={title ?? plainText(children)}
@@ -1823,13 +1682,10 @@ export function SidebarMenuButtonDescription({
   children,
   title,
   ...props
-}: React.ComponentProps<"span">): React.ReactElement {
+}: React.ComponentProps<'span'>): React.ReactElement {
   return (
     <span
-      className={cn(
-        slotClass("sidebar-menu-button-description", props),
-        className,
-      )}
+      className={cn(slotClass('sidebar-menu-button-description', props), className)}
       data-sidebar="menu-button-description"
       data-slot="sidebar-menu-button-description"
       title={title ?? plainText(children)}
@@ -1843,12 +1699,10 @@ export function SidebarMenuButtonDescription({
 /** The text of children made of strings and numbers only, such as `Invoice {id}`. */
 function plainText(children: React.ReactNode): string | undefined {
   const parts = React.Children.toArray(children);
-  const text = parts.every(
-    (part) => typeof part === "string" || typeof part === "number",
-  )
-    ? parts.join("")
-    : "";
-  return text === "" ? undefined : text;
+  const text = parts.every((part) => typeof part === 'string' || typeof part === 'number')
+    ? parts.join('')
+    : '';
+  return text === '' ? undefined : text;
 }
 
 export function SidebarMenuAction({
@@ -1856,7 +1710,7 @@ export function SidebarMenuAction({
   showOnHover = false,
   render,
   ...props
-}: useRender.ComponentProps<"button"> & {
+}: useRender.ComponentProps<'button'> & {
   showOnHover?: boolean;
 }): React.ReactElement {
   return (
@@ -1870,8 +1724,8 @@ export function SidebarMenuAction({
         // Centred on the row of its menu button at every row size, whatever
         // its own size (S1): design-rework.css sets its top from the row's
         // size and reveals an action that shows on hover.
-        "absolute end-1 z-10 -translate-y-1/2",
-        "group-data-[collapsible=icon]:hidden",
+        'absolute end-1 z-10 -translate-y-1/2',
+        'group-data-[collapsible=icon]:hidden',
         dropSlotClass(className, props),
       )}
       data-show-on-hover={showOnHover || undefined}
@@ -1894,8 +1748,7 @@ export function SidebarMenuAction({
 function isPlainCount(children: React.ReactNode): boolean {
   const parts = React.Children.toArray(children);
   return (
-    parts.length > 0 &&
-    parts.every((part) => typeof part === "string" || typeof part === "number")
+    parts.length > 0 && parts.every((part) => typeof part === 'string' || typeof part === 'number')
   );
 }
 
@@ -1913,16 +1766,16 @@ export function SidebarMenuBadge({
   children,
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
       className={cn(
         // The count sits at the row's inline end, in either direction, and
         // centres on its row: design-rework.css sets its top from the row's
         // size.
-        slotClass("sidebar-menu-badge", props),
-        "pointer-events-none absolute end-1 flex -translate-y-1/2 select-none items-center",
-        "group-data-[collapsible=icon]:hidden",
+        slotClass('sidebar-menu-badge', props),
+        'pointer-events-none absolute end-1 flex -translate-y-1/2 select-none items-center',
+        'group-data-[collapsible=icon]:hidden',
         className,
       )}
       data-sidebar="menu-badge"
@@ -1958,20 +1811,20 @@ export function SidebarMenuBadge({
 export function SidebarMenuChevron({
   className,
   children,
-  variant = "default",
+  variant = 'default',
   ...props
-}: React.ComponentProps<"span"> & {
+}: React.ComponentProps<'span'> & {
   /**
    * `default`, the caret that turns, for an expandable row or a menu; or
    * `switcher`, the still up-down caret of a switcher row.
    */
-  variant?: "default" | "switcher" | undefined;
+  variant?: 'default' | 'switcher' | undefined;
 }): React.ReactElement {
   return (
     <span
       className={cn(
-        slotClass("sidebar-menu-chevron", props),
-        "ms-auto flex shrink-0 items-center group-data-[collapsible=icon]:hidden",
+        slotClass('sidebar-menu-chevron', props),
+        'ms-auto flex shrink-0 items-center group-data-[collapsible=icon]:hidden',
         className,
       )}
       data-sidebar="menu-chevron"
@@ -1979,7 +1832,7 @@ export function SidebarMenuChevron({
       {...props}
     >
       {children ??
-        (variant === "switcher" ? (
+        (variant === 'switcher' ? (
           <MenuTriggerIcon variant="switcher" />
         ) : (
           <CaretDownIcon
@@ -1994,19 +1847,19 @@ export function SidebarMenuChevron({
 
 // A loading row is as high as the menu row it stands in for, at every size.
 const sidebarMenuSkeletonHeightClassNames = {
-  lg: "h-(--sp-rw-control-lg)",
-  md: "h-(--sp-rw-control-md)",
-  sm: "h-(--sp-rw-control-sm)",
-  xl: "h-(--sp-rw-control-xl)",
+  lg: 'h-(--sp-rw-control-lg)',
+  md: 'h-(--sp-rw-control-md)',
+  sm: 'h-(--sp-rw-control-sm)',
+  xl: 'h-(--sp-rw-control-xl)',
 } as const;
 
 export function SidebarMenuSkeleton({
   className,
   showIcon = false,
   size,
-  width = "72%",
+  width = '72%',
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   showIcon?: boolean;
   size?: SidebarMenuButtonSize;
   width?: string;
@@ -2015,8 +1868,8 @@ export function SidebarMenuSkeleton({
   return (
     <div
       className={cn(
-        slotClass("sidebar-menu-skeleton", props),
-        "flex items-center gap-2 rounded-lg px-2",
+        slotClass('sidebar-menu-skeleton', props),
+        'flex items-center gap-2 rounded-lg px-2',
         sidebarMenuSkeletonHeightClassNames[resolvedSize],
         className,
       )}
@@ -2026,12 +1879,7 @@ export function SidebarMenuSkeleton({
       {...props}
     >
       {/* The 20px icon of a menu row. */}
-      {showIcon && (
-        <Skeleton
-          className="size-5 rounded-lg"
-          data-sidebar="menu-skeleton-icon"
-        />
-      )}
+      {showIcon && <Skeleton className="size-5 rounded-lg" data-sidebar="menu-skeleton-icon" />}
       {/* The width is the run-time value; where a policy blocks the style
           attribute, the line keeps the default 72%. */}
       <Skeleton
@@ -2039,7 +1887,7 @@ export function SidebarMenuSkeleton({
         data-sidebar="menu-skeleton-text"
         style={
           {
-            "--skeleton-width": width,
+            '--skeleton-width': width,
           } as React.CSSProperties
         }
       />
@@ -2050,15 +1898,15 @@ export function SidebarMenuSkeleton({
 export function SidebarMenuSub({
   className,
   ...props
-}: React.ComponentProps<"ul">): React.ReactElement {
+}: React.ComponentProps<'ul'>): React.ReactElement {
   return (
     <ul
       className={cn(
         // The guide line is the kit's divider colour, at the inline start
         // under the row's icon in either direction.
-        slotClass("sidebar-menu-sub", props),
-        "mx-3.5 flex min-w-0 translate-x-px flex-col gap-0.5 border-[var(--sp-rw-border-translucent)] border-s px-2.5 py-0.5 rtl:-translate-x-px",
-        "group-data-[collapsible=icon]:hidden",
+        slotClass('sidebar-menu-sub', props),
+        'mx-3.5 flex min-w-0 translate-x-px flex-col gap-0.5 border-[var(--sp-rw-border-translucent)] border-s px-2.5 py-0.5 rtl:-translate-x-px',
+        'group-data-[collapsible=icon]:hidden',
         className,
       )}
       data-sidebar="menu-sub"
@@ -2071,12 +1919,12 @@ export function SidebarMenuSub({
 export function SidebarMenuSubItem({
   className,
   ...props
-}: React.ComponentProps<"li">): React.ReactElement {
+}: React.ComponentProps<'li'>): React.ReactElement {
   return (
     <li
       className={cn(
-        slotClass("sidebar-menu-sub-item", props),
-        "group/menu-sub-item relative",
+        slotClass('sidebar-menu-sub-item', props),
+        'group/menu-sub-item relative',
         className,
       )}
       data-sidebar="menu-sub-item"
@@ -2087,14 +1935,14 @@ export function SidebarMenuSubItem({
 }
 
 export function SidebarMenuSubButton({
-  "aria-current": ariaCurrent,
+  'aria-current': ariaCurrent,
   size,
   active = false,
   className,
   render,
   children,
   ...props
-}: Omit<ButtonBaseProps, "size"> & {
+}: Omit<ButtonBaseProps, 'size'> & {
   size?: SidebarMenuButtonSize;
   /** Marks the current destination: `aria-current="page"` and the current fill. */
   active?: boolean;
@@ -2103,14 +1951,14 @@ export function SidebarMenuSubButton({
   return (
     <KitButton
       align="start"
-      aria-current={ariaCurrent ?? (active ? "page" : undefined)}
+      aria-current={ariaCurrent ?? (active ? 'page' : undefined)}
       className={cn(
-        "-translate-x-px rtl:translate-x-px",
+        '-translate-x-px rtl:translate-x-px',
         // A SidebarMenuBadge after the row, in its item, takes the row's end
         // as it does after a menu row: the label keeps clear of it, and it
         // follows the row's hover and current colours.
-        "peer/menu-button group-has-data-[sidebar=menu-badge]/menu-sub-item:[--sp-rw-navigation-row-padding-end:--spacing(10)]",
-        "group-data-[collapsible=icon]:hidden",
+        'peer/menu-button group-has-data-[sidebar=menu-badge]/menu-sub-item:[--sp-rw-navigation-row-padding-end:--spacing(10)]',
+        'group-data-[collapsible=icon]:hidden',
         className,
       )}
       data-active={active || isCurrent(ariaCurrent)}
@@ -2128,7 +1976,7 @@ export function SidebarMenuSubButton({
     >
       {/* A plain-text label gets the row's label span, so a long one ends in
           an ellipsis instead of being cut off (rulebook K5). */}
-      {typeof children === "string" || typeof children === "number" ? (
+      {typeof children === 'string' || typeof children === 'number' ? (
         <span>{children}</span>
       ) : (
         children

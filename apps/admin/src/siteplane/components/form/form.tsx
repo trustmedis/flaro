@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { Form as FormPrimitive } from "@base-ui/react/form";
-import * as React from "react";
+import { Form as FormPrimitive } from '@base-ui/react/form';
+import * as React from 'react';
 
-import type { WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { cn } from "../../system/utils/cn";
+import type { WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { cn } from '../../system/utils/cn';
 
-type FormErrors = FormPrimitive.Props["errors"];
+type FormErrors = FormPrimitive.Props['errors'];
 
 /**
  * A native form element with Base UI's consolidated error handling. A native
@@ -26,11 +26,9 @@ export function Form({
 
   return (
     <FormPrimitive
-      className={cn(slotClass("form", props), className)}
+      className={cn(slotClass('form', props), className)}
       data-slot="form"
-      errors={
-        errors !== undefined && errors === clearedErrors ? undefined : errors
-      }
+      errors={errors !== undefined && errors === clearedErrors ? undefined : errors}
       onReset={(event) => {
         onReset?.(event);
         // Like the controls' own reset, wait until every handler could still

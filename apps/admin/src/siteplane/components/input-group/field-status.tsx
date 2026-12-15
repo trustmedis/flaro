@@ -1,14 +1,11 @@
-"use client";
+'use client';
 
-import {
-  QuestionIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import * as React from "react";
+import { QuestionIcon, WarningCircleIcon } from '@phosphor-icons/react/dist/ssr';
+import * as React from 'react';
 
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { Button } from "../button";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../tooltip";
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { Button } from '../button';
+import { Tooltip, TooltipPopup, TooltipTrigger } from '../tooltip';
 
 /*
  * Kit-internal: the status at the end of a field. Not public API: the
@@ -49,15 +46,15 @@ export function InputInvalidIcon(): React.ReactElement {
  * its label (`field-label-help`, FieldLabel and SelectLabel `tooltip`).
  */
 export function FieldHelp({
-  "aria-label": ariaLabelProp,
+  'aria-label': ariaLabelProp,
   children,
-  slot = "input-group-tooltip",
+  slot = 'input-group-tooltip',
 }: {
-  "aria-label"?: string | undefined;
+  'aria-label'?: string | undefined;
   children: React.ReactNode;
-  slot?: "input-group-tooltip" | "field-label-help" | undefined;
+  slot?: 'input-group-tooltip' | 'field-label-help' | undefined;
 }): React.ReactElement {
-  const messages = useSiteplaneMessages("inputGroup");
+  const messages = useSiteplaneMessages('inputGroup');
   const ariaLabel = ariaLabelProp ?? messages.help;
   return (
     <Tooltip describeTrigger="always">
@@ -82,12 +79,7 @@ export function FieldHelp({
 
 /** Whether a help text was given: not unset, false or empty. */
 export function hasFieldHelp(tooltip: React.ReactNode): boolean {
-  return (
-    tooltip !== undefined &&
-    tooltip !== null &&
-    tooltip !== false &&
-    tooltip !== ""
-  );
+  return tooltip !== undefined && tooltip !== null && tooltip !== false && tooltip !== '';
 }
 
 /**
@@ -111,8 +103,8 @@ export function FieldStatus({
   return (
     <span
       className="sp-field-status"
-      data-alert={alert ? "" : undefined}
-      data-help={help ? "" : undefined}
+      data-alert={alert ? '' : undefined}
+      data-help={help ? '' : undefined}
       data-slot="field-status"
     >
       {help ? <FieldHelp>{tooltip}</FieldHelp> : null}

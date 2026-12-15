@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
 import {
   DEFAULT_FIELD_ROOT_STATE,
   DEFAULT_VALIDITY_STATE,
-} from "@base-ui/react/internals/field-constants";
+} from '@base-ui/react/internals/field-constants';
 import {
   type FieldRootContext,
   useFieldRootContext,
-} from "@base-ui/react/internals/field-root-context";
-import * as React from "react";
+} from '@base-ui/react/internals/field-root-context';
+import * as React from 'react';
 
 /*
  * Kit-internal helpers for a control that saves and cancels its value itself,
@@ -31,13 +31,13 @@ export type FieldCheckedControl = HTMLInputElement | HTMLTextAreaElement;
  * FieldError shows the message. Resolves whether the value passed.
  */
 export async function checkFieldValue(
-  field: Pick<FieldRootContext, "setDirty" | "validation">,
+  field: Pick<FieldRootContext, 'setDirty' | 'validation'>,
   control: FieldCheckedControl,
 ): Promise<boolean> {
   // A message an earlier check left would stand in for this check's own: Base
   // UI reads it before the native constraints and `validate`, and clears it
   // only while a change makes the value valid again.
-  control.setCustomValidity("");
+  control.setCustomValidity('');
   if (control.validity.valueMissing) field.setDirty(true);
   // Base UI sets the control's custom validity when the check fails.
   await field.validation.commit(control.value);
@@ -51,14 +51,14 @@ export async function checkFieldValue(
  * now.
  */
 export function clearFieldValueCheck(
-  field: Pick<FieldRootContext, "setValidityData">,
+  field: Pick<FieldRootContext, 'setValidityData'>,
   control: FieldCheckedControl,
   value: string,
 ): void {
-  control.setCustomValidity("");
+  control.setCustomValidity('');
   field.setValidityData((data) => ({
     ...data,
-    error: "",
+    error: '',
     errors: [],
     state: DEFAULT_VALIDITY_STATE,
     value,
@@ -85,8 +85,7 @@ export function useFieldValueCheck(): FieldValueCheck {
     fieldRef.current = field;
   });
   const check = React.useCallback(
-    (control: FieldCheckedControl) =>
-      checkFieldValue(fieldRef.current, control),
+    (control: FieldCheckedControl) => checkFieldValue(fieldRef.current, control),
     [],
   );
   const clear = React.useCallback(

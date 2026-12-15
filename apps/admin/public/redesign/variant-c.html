@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>C — Console dock</title>
+<style>
+  :root { --bd:#e5e7eb; --mut:#6b7280; --acc:#2563eb; --bg:#f6f7f8; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 system-ui,-apple-system,sans-serif; background: var(--bg); color:#1c1e21; margin:0; padding:1.25rem 1.5rem; }
+  .top { display:flex; align-items:center; gap:.6rem; margin-bottom:1rem; }
+  .live { display:inline-flex; align-items:center; gap:.4rem; background:#dcfce7; color:#15803d; font-size:.8rem; font-weight:600; padding:.2rem .6rem; border-radius:999px; }
+  .live i { width:7px;height:7px;border-radius:50%;background:#22c55e; }
+  .top .ts { color:var(--mut); font-size:.85rem; }
+  .top .btn { margin-left:auto; }
+  .btn { border:1px solid var(--bd); background:#fff; border-radius:8px; padding:.35rem .7rem; font:inherit; font-size:.82rem; cursor:pointer; }
+  .btn.acc { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .filters { display:flex; gap:.5rem; margin-bottom:1rem; align-items:center; }
+  .filters input, .filters select { border:1px solid var(--bd); border-radius:8px; padding:.4rem .6rem; font:inherit; font-size:.82rem; background:#fff; }
+  .filters input { width:280px; }
+  .stat { margin-left:auto; font-size:.82rem; color:var(--mut); }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  th { text-align:left; color:var(--mut); font-weight:500; padding:.5rem .9rem; border-bottom:1px solid var(--bd); background:#fafbfc; }
+  td { padding:.5rem .9rem; border-top:1px solid #f0f1f3; }
+  tr.sel { background:#eff6ff; }
+  tr:hover { background:#f8fafc; cursor:pointer; }
+  tr.sel:hover { background:#eff6ff; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.76rem; }
+  .badge { display:inline-block; font-size:.7rem; padding:.05rem .4rem; border-radius:6px; background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; }
+  .dot { width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block; }
+  /* dock */
+  .dock { margin-top:1rem; background:#fff; border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
+  .dock-hd { display:flex; align-items:center; gap:.75rem; padding:.7rem 1.25rem; border-bottom:1px solid var(--bd); background:#fafbfc; }
+  .dock-hd h2 { font-size:.95rem; margin:0; }
+  .dock-hd .mono { color:var(--mut); }
+  .dock-hd .x { margin-left:auto; }
+  .dock-grid { display:grid; grid-template-columns:1.1fr 1fr 1.2fr; }
+  .dock-grid > section { padding:1rem 1.25rem; }
+  .dock-grid > section + section { border-left:1px solid var(--bd); }
+  h3 { font-size:.75rem; margin:0 0 .6rem; color:var(--mut); text-transform:uppercase; letter-spacing:.04em; }
+  .dl { display:grid; grid-template-columns:auto 1fr; gap:.35rem .8rem; font-size:.8rem; }
+  .dl dt { color:var(--mut); } .dl dd { margin:0; word-break:break-all; }
+  .chips { display:flex; flex-wrap:wrap; gap:.35rem; }
+  .chip { font-size:.75rem; padding:.2rem .55rem; border-radius:7px; border:1px solid var(--bd); }
+  .chip .n { color:var(--acc); font-weight:600; }
+  /* channel list — scales to hundreds */
+  .chanfilter { width:100%; border:1px solid var(--bd); border-radius:7px; padding:.3rem .5rem; font:inherit; font-size:.78rem; margin-bottom:.45rem; }
+  .chanlist { max-height:210px; overflow-y:auto; border:1px solid var(--bd); border-radius:8px; }
+  .chanlist button { all:unset; display:flex; justify-content:space-between; gap:.6rem; width:100%; box-sizing:border-box; padding:.32rem .6rem; font-size:.78rem; cursor:pointer; border-top:1px solid #f0f1f3; }
+  .chanlist button:first-child { border-top:none; }
+  .chanlist button:hover { background:#f0f7ff; }
+  .chanlist .subs { color:var(--mut); font-variant-numeric:tabular-nums; }
+  .chanlist .hot .subs { color:var(--acc); font-weight:600; }
+  .chansub { font-size:.72rem; color:var(--mut); padding:.3rem .6rem; }
+  label { display:block; font-size:.75rem; color:#374151; margin:.6rem 0 .2rem; }
+  input, textarea { width:100%; border:1px solid var(--bd); border-radius:8px; padding:.35rem .55rem; font:inherit; font-size:.8rem; }
+  textarea { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; }
+  .twocol { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .result { margin-top:.6rem; font-size:.75rem; color:var(--mut); }
+  .result pre { background:#f8fafc; border:1px solid var(--bd); border-radius:8px; padding:.45rem .65rem; font-size:.7rem; overflow:auto; margin:.3rem 0 0; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="live"><i></i>Live</span>
+  <span class="ts">Updated 11:56:58 PM</span>
+  <button class="btn">⟳ Refresh</button>
+</div>
+
+<div class="filters">
+  <input placeholder="Filter by connection, app, host…" />
+  <select><option>All applications</option><option>superchat-dev</option><option>bootstrap-probe</option><option>mint-test</option></select>
+  <select><option>All modes</option><option>rth</option><option>pusher</option></select>
+  <span class="stat">4 sockets · 3 apps · 6 subscriptions</span>
+</div>
+
+<div class="card">
+  <table>
+    <tr><th style="width:24px"></th><th>Connection</th><th>Application</th><th>Mode</th><th>Host</th><th>Channels</th><th>Connected</th></tr>
+    <tr class="sel"><td><span class="dot"></span></td><td class="mono">conn_67ac48ed…a875</td><td>superchat-dev <span class="badge">dev</span></td><td><span class="badge">rth</span></td><td>127.0.0.1</td><td>1</td><td>1m ago</td></tr>
+    <tr><td><span class="dot"></span></td><td class="mono">conn_9c12f77a…41b0</td><td>bootstrap-probe <span class="badge">dev</span></td><td><span class="badge">pusher</span></td><td>10.0.4.12</td><td>2</td><td>6m ago</td></tr>
+    <tr><td><span class="dot"></span></td><td class="mono">conn_31e8d0c2…9ff2</td><td>superchat-dev <span class="badge">dev</span></td><td><span class="badge">rth</span></td><td>127.0.0.1</td><td>0</td><td>22m ago</td></tr>
+    <tr><td><span class="dot"></span></td><td class="mono">conn_77aa3b10…c3de</td><td>mint-test <span class="badge">staging</span></td><td><span class="badge">rth</span></td><td>192.168.1.20</td><td>3</td><td>1h ago</td></tr>
+  </table>
+</div>
+
+<div class="dock">
+  <div class="dock-hd">
+    <h2>conn_67ac48ed…a875</h2>
+    <span class="mono">superchat-dev · rth</span>
+    <button class="btn x">✕ Close</button>
+  </div>
+  <div class="dock-grid">
+    <section>
+      <h3>Identity</h3>
+      <dl class="dl">
+        <dt>Connection ID</dt><dd class="mono">conn_67ac48ed-5a25-47aa-a5ed-f6330013a875 ⧉</dd>
+        <dt>Host</dt><dd>127.0.0.1</dd>
+        <dt>User agent</dt><dd class="mono">Mozilla/5.0 (Macintosh;…) ⧉</dd>
+        <dt>Connected</dt><dd>11:55:04 PM (1m ago)</dd>
+      </dl>
+    </section>
+    <section>
+      <h3>Subscribed by this socket</h3>
+      <div class="chips">
+        <span class="chip">public:demo <span class="n">✓</span></span>
+      </div>
+      <h3 style="margin:.9rem 0 .4rem">All channels on superchat-dev <span id="chanCount" style="text-transform:none">(…)</span></h3>
+      <input class="chanfilter" id="chanFilter" placeholder="Filter channels…" />
+      <div class="chanlist" id="chanList"></div>
+      <div class="chansub" id="chanSub"></div>
+    </section>
+    <section>
+      <h3>Probe</h3>
+      <div class="twocol">
+        <div><label>Channel</label><input value="public:demo" /></div>
+        <div><label>Event</label><input value="debug" /></div>
+      </div>
+      <label>Payload</label><textarea rows="2">{"debug": true}</textarea>
+      <p style="margin:.6rem 0 0"><button class="btn acc">✈ Send to channel</button></p>
+      <div class="result">Delivered to 1 socket <pre>{"type":"event","event":"debug","data":{"debug":true}}</pre></div>
+    </section>
+  </div>
+</div>
+
+<script>
+  // 100 mock channels — subscriber counts skewed like real traffic
+  const names = ['public:demo', 'public:orders', 'presence:lobby', 'private:admin'];
+  const channels = Array.from({ length: 100 }, (_, i) =>
+    i < names.length
+      ? { name: names[i], subs: [1, 0, 0, 0][i] }
+      : { name: `public:queue_${i - 3}`, subs: Math.max(0, 40 - i) });
+  channels.sort((a, b) => b.subs - a.subs || a.name.localeCompare(b.name));
+
+  const list = document.getElementById('chanList');
+  const filter = document.getElementById('chanFilter');
+  const probeChannel = document.querySelector('section input[value="public:demo"]');
+  const render = () => {
+    const q = filter.value.toLowerCase();
+    const shown = channels.filter((c) => c.name.toLowerCase().includes(q));
+    document.getElementById('chanCount').textContent = `(${channels.length})`;
+    document.getElementById('chanSub').textContent =
+      `${shown.length} shown · click a channel to fill the probe`;
+    list.innerHTML = shown.map((c) =>
+      `<button class="${c.subs > 0 ? 'hot' : ''}" onclick="fillProbe('${c.name}')">` +
+      `<span class="mono">${c.name}</span><span class="subs">${c.subs} sub${c.subs === 1 ? '' : 's'}</span></button>`
+    ).join('') || '<div class="chansub">No channels match.</div>';
+  };
+  filter.addEventListener('input', render);
+  window.fillProbe = (name) => { probeChannel.value = name; };
+  render();
+</script>
+
+<p style="color:var(--mut);font-size:.8rem;margin-top:1rem"><a href="./index.html" style="color:var(--acc)">← all variants</a></p>
+</body>
+</html>

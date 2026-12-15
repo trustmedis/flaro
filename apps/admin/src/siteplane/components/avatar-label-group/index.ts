@@ -1,1 +1,1 @@
-export * from "./avatar-label-group";
+export * from './avatar-label-group';

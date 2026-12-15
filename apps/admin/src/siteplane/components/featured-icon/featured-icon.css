@@ -16,11 +16,7 @@
     --sp-featured-icon-neue-radius: var(--radius-lg);
     --sp-featured-icon-disc: calc(var(--sp-rw-space) * 6.5);
     --sp-featured-icon-disc-glyph: var(--sp-rw-space-4);
-    --sp-featured-icon-edge: color-mix(
-      in oklch,
-      var(--sp-featured-icon-fill) 24%,
-      transparent
-    );
+    --sp-featured-icon-edge: color-mix(in oklch, var(--sp-featured-icon-fill) 24%, transparent);
 
     position: relative;
     display: flex;
@@ -38,7 +34,7 @@
     height: var(--sp-featured-icon-glyph);
   }
 
-  :root .sp-featured-icon[data-size="sm"] {
+  :root .sp-featured-icon[data-size='sm'] {
     --sp-featured-icon-box: var(--sp-rw-space-8);
     --sp-featured-icon-glyph: var(--sp-rw-space-4);
     --sp-featured-icon-radius: var(--sp-rw-radius-sm);
@@ -46,7 +42,7 @@
     --sp-featured-icon-disc: var(--sp-rw-space-6);
   }
 
-  :root .sp-featured-icon[data-size="md"] {
+  :root .sp-featured-icon[data-size='md'] {
     --sp-featured-icon-box: var(--sp-rw-space-10);
     --sp-featured-icon-glyph: var(--sp-rw-space-5);
     --sp-featured-icon-radius: var(--sp-rw-radius-control);
@@ -54,7 +50,7 @@
     --sp-featured-icon-disc: var(--sp-rw-space-7);
   }
 
-  :root .sp-featured-icon[data-size="lg"] {
+  :root .sp-featured-icon[data-size='lg'] {
     --sp-featured-icon-box: var(--sp-rw-space-12);
     --sp-featured-icon-glyph: var(--sp-rw-space-6);
     --sp-featured-icon-radius: var(--radius-lg);
@@ -63,7 +59,7 @@
     --sp-featured-icon-disc-glyph: var(--sp-rw-space-5);
   }
 
-  :root .sp-featured-icon[data-size="xl"] {
+  :root .sp-featured-icon[data-size='xl'] {
     --sp-featured-icon-box: calc(var(--sp-rw-space) * 14);
     --sp-featured-icon-glyph: var(--sp-rw-space-7);
     --sp-featured-icon-radius: var(--sp-rw-radius-surface);
@@ -79,7 +75,7 @@
    * tokens: the tint and its text colour of the Badge's status variants, and
    * the solid fill with the text that reads on it of the solid Button and
    * Badge (inverse for neutral). */
-  :root .sp-featured-icon[data-tone="neutral"] {
+  :root .sp-featured-icon[data-tone='neutral'] {
     --sp-featured-icon-outline: var(--sp-semantic-color-muted-foreground);
     --sp-featured-icon-ink: var(--sp-rw-fg-secondary);
     --sp-featured-icon-tint: var(--sp-rw-bg-muted);
@@ -87,7 +83,7 @@
     --sp-featured-icon-on-fill: var(--sp-rw-fg-inverse);
   }
 
-  :root .sp-featured-icon[data-tone="accent"] {
+  :root .sp-featured-icon[data-tone='accent'] {
     --sp-featured-icon-outline: var(--sp-rw-bg-accent);
     --sp-featured-icon-ink: var(--sp-rw-fg-accent);
     --sp-featured-icon-tint: var(--sp-rw-bg-accent-translucent);
@@ -95,7 +91,7 @@
     --sp-featured-icon-on-fill: var(--sp-rw-fg-on-accent);
   }
 
-  :root .sp-featured-icon[data-tone="success"] {
+  :root .sp-featured-icon[data-tone='success'] {
     --sp-featured-icon-outline: var(--sp-semantic-color-success);
     --sp-featured-icon-ink: var(--sp-rw-fg-positive);
     --sp-featured-icon-tint: var(--sp-rw-bg-positive-translucent);
@@ -103,7 +99,7 @@
     --sp-featured-icon-on-fill: var(--sp-rw-fg-emphasis);
   }
 
-  :root .sp-featured-icon[data-tone="warning"] {
+  :root .sp-featured-icon[data-tone='warning'] {
     --sp-featured-icon-outline: var(--sp-semantic-color-warning);
     --sp-featured-icon-ink: var(--sp-rw-fg-attention);
     --sp-featured-icon-tint: var(--sp-rw-bg-attention-translucent);
@@ -111,7 +107,7 @@
     --sp-featured-icon-on-fill: var(--sp-rw-fg-emphasis);
   }
 
-  :root .sp-featured-icon[data-tone="error"] {
+  :root .sp-featured-icon[data-tone='error'] {
     --sp-featured-icon-outline: var(--sp-semantic-color-destructive);
     --sp-featured-icon-ink: var(--sp-rw-fg-destructive);
     --sp-featured-icon-tint: var(--sp-rw-bg-destructive-translucent);
@@ -120,7 +116,7 @@
   }
 
   /* Light: a circle in the tone's tint, the glyph in its text colour. */
-  :root .sp-featured-icon[data-variant="light"] {
+  :root .sp-featured-icon[data-variant='light'] {
     border-radius: var(--sp-rw-radius-full);
     background: var(--sp-featured-icon-tint);
     color: var(--sp-featured-icon-ink);
@@ -129,35 +125,35 @@
   /* Gradient: a disc in the tone's solid fill, the glyph in the text that
    * reads on it, inside a halo of the tint whose hairline fades out downward.
    * Both layers lie under the glyph. */
-  :root .sp-featured-icon[data-variant="gradient"] {
+  :root .sp-featured-icon[data-variant='gradient'] {
     isolation: isolate;
     border-radius: var(--sp-rw-radius-full);
     color: var(--sp-featured-icon-on-fill);
   }
 
-  :root .sp-featured-icon[data-variant="gradient"]::before {
+  :root .sp-featured-icon[data-variant='gradient']::before {
     position: absolute;
     z-index: -1;
     inset: 0;
     border: var(--sp-rw-border-default) solid var(--sp-featured-icon-edge);
     border-radius: inherit;
     background: var(--sp-featured-icon-tint);
-    content: "";
+    content: '';
     -webkit-mask-image: linear-gradient(to bottom, black, transparent);
     mask-image: linear-gradient(to bottom, black, transparent);
   }
 
-  :root .sp-featured-icon[data-variant="gradient"]::after {
+  :root .sp-featured-icon[data-variant='gradient']::after {
     position: absolute;
     z-index: -1;
     width: var(--sp-featured-icon-disc);
     height: var(--sp-featured-icon-disc);
     border-radius: var(--sp-rw-radius-full);
     background: var(--sp-featured-icon-fill);
-    content: "";
+    content: '';
   }
 
-  :root .sp-featured-icon[data-variant="gradient"] > svg {
+  :root .sp-featured-icon[data-variant='gradient'] > svg {
     width: var(--sp-featured-icon-disc-glyph);
     height: var(--sp-featured-icon-disc-glyph);
   }
@@ -165,7 +161,7 @@
   /* Dark: a square in the tone's solid fill with the glyph in the text that
    * reads on it, raised by the control's depth, with a hairline of that text
    * colour one hairline inside its edge that fades out downward. */
-  :root .sp-featured-icon[data-variant="dark"] {
+  :root .sp-featured-icon[data-variant='dark'] {
     isolation: isolate;
     border-radius: var(--sp-featured-icon-radius);
     background: var(--sp-featured-icon-fill);
@@ -173,16 +169,14 @@
     color: var(--sp-featured-icon-on-fill);
   }
 
-  :root .sp-featured-icon[data-variant="dark"]::before {
+  :root .sp-featured-icon[data-variant='dark']::before {
     position: absolute;
     z-index: -1;
     inset: var(--sp-rw-border-default);
     border: var(--sp-rw-border-default) solid
       color-mix(in oklch, var(--sp-featured-icon-on-fill) 12%, transparent);
-    border-radius: calc(
-      var(--sp-featured-icon-radius) - var(--sp-rw-border-default)
-    );
-    content: "";
+    border-radius: calc(var(--sp-featured-icon-radius) - var(--sp-rw-border-default));
+    content: '';
     -webkit-mask-image: linear-gradient(to bottom, black, transparent);
     mask-image: linear-gradient(to bottom, black, transparent);
   }
@@ -193,7 +187,7 @@
    * colour. The Button's own shadow covers its rim at the top and the bottom,
    * which on a square of 32 to 56 px read as a missing edge (Lukas, 2
    * November 2026). */
-  :root .sp-featured-icon[data-variant="modern"] {
+  :root .sp-featured-icon[data-variant='modern'] {
     border-radius: var(--sp-featured-icon-radius);
     background: var(--sp-rw-control-dome), var(--sp-rw-bg-tertiary);
     box-shadow: var(--sp-rw-tile-shadow);
@@ -205,7 +199,7 @@
    * tile's edge and bevel, lifted by three layers of shadow that fall on the
    * frame (--sp-rw-tile-raised-shadow), so the two edges read as a tile in its
    * frame rather than as a double line (Lukas, 2 November 2026). */
-  :root .sp-featured-icon[data-variant="modern-neue"] {
+  :root .sp-featured-icon[data-variant='modern-neue'] {
     isolation: isolate;
     border-radius: var(--sp-featured-icon-neue-radius);
     background: var(--sp-rw-bg-tertiary);
@@ -213,16 +207,14 @@
     color: var(--sp-featured-icon-ink);
   }
 
-  :root .sp-featured-icon[data-variant="modern-neue"]::before {
+  :root .sp-featured-icon[data-variant='modern-neue']::before {
     position: absolute;
     z-index: -1;
     inset: var(--sp-rw-space-1);
-    border-radius: calc(
-      var(--sp-featured-icon-neue-radius) - var(--sp-rw-space-1)
-    );
+    border-radius: calc(var(--sp-featured-icon-neue-radius) - var(--sp-rw-space-1));
     background: var(--sp-rw-control-dome), var(--sp-rw-bg-tertiary);
     box-shadow: var(--sp-rw-tile-raised-shadow);
-    content: "";
+    content: '';
   }
 
   /* Outline: the glyph alone in its box, in the outline colour above. Its two
@@ -249,7 +241,7 @@
    * animate, timed by the motion tokens. */
   .sp-featured-icon[data-pulse]::before,
   .sp-featured-icon[data-pulse]::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: calc(var(--sp-featured-icon-box) / 9);
     border: 2px solid currentColor;
@@ -288,10 +280,10 @@
 
   /* Reduced motion stops the rings, so the glyph stands alone and nothing moves
    * (M5): the document mode, the provider preset and the system setting. */
-  html[data-motion-reduce="true"] .sp-featured-icon[data-pulse]::before,
-  html[data-motion-reduce="true"] .sp-featured-icon[data-pulse]::after,
-  [data-sp-motion="reduced"] .sp-featured-icon[data-pulse]::before,
-  [data-sp-motion="reduced"] .sp-featured-icon[data-pulse]::after {
+  html[data-motion-reduce='true'] .sp-featured-icon[data-pulse]::before,
+  html[data-motion-reduce='true'] .sp-featured-icon[data-pulse]::after,
+  [data-sp-motion='reduced'] .sp-featured-icon[data-pulse]::before,
+  [data-sp-motion='reduced'] .sp-featured-icon[data-pulse]::after {
     animation: none;
   }
 

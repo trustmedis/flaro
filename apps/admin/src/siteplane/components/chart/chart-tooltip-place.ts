@@ -10,7 +10,7 @@ export type ChartBounds = {
 export type ChartCardSize = { height: number; width: number };
 
 /** How the card sits against the vertical of its item: its top at it, or its middle. */
-export type ChartTooltipAlign = "center" | "start";
+export type ChartTooltipAlign = 'center' | 'start';
 
 export type ChartTooltipPlace = {
   /** The card is on the left of its item, because the right had no room. */
@@ -65,19 +65,13 @@ export function placeChartTooltip({
   offset?: number;
 }): ChartTooltipPlace {
   const flipped = anchor.x + offset + card.width > bounds.right;
-  const left = Math.max(
-    bounds.left,
-    flipped ? anchor.x - offset - card.width : anchor.x + offset,
-  );
+  const left = Math.max(bounds.left, flipped ? anchor.x - offset - card.width : anchor.x + offset);
   const top =
-    align === "start"
+    align === 'start'
       ? anchor.y
       : Math.max(
           bounds.top + offset,
-          Math.min(
-            anchor.y - card.height / 2,
-            bounds.bottom - card.height - offset,
-          ),
+          Math.min(anchor.y - card.height / 2, bounds.bottom - card.height - offset),
         );
   return { flipped, left, top };
 }

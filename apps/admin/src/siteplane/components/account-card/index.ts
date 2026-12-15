@@ -1,1 +1,1 @@
-export * from "./account-card";
+export * from './account-card';

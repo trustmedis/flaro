@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@internal/realtime-protocol": "workspace:*",
+    "effect": "^4.2.1",
     "zod": "3.25.76"
   },
   "devDependencies": {

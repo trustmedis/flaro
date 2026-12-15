@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { XIcon } from "@phosphor-icons/react/dist/ssr";
-import * as React from "react";
+import { XIcon } from '@phosphor-icons/react/dist/ssr';
+import * as React from 'react';
 
 import {
   announceCopyStatus,
   CopyRedrawIcon,
   type CopyIconPhase,
   useCopyIconPhase,
-} from "../action-icons";
-import type { CopyButtonLabels } from "../../system/locale/messages";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { Button, type ButtonProfile, type ButtonProps } from "../button";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../tooltip";
+} from '../action-icons';
+import type { CopyButtonLabels } from '../../system/locale/messages';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { Button, type ButtonProfile, type ButtonProps } from '../button';
+import { Tooltip, TooltipPopup, TooltipTrigger } from '../tooltip';
 
 export type { CopyButtonLabels };
 
@@ -33,31 +33,30 @@ const copyFailureHold = 2400;
  * node joins the dialog, since the page behind it may be inert.
  */
 function copyThroughSelection(text: string): boolean {
-  if (typeof document === "undefined") return false;
+  if (typeof document === 'undefined') return false;
   const selection = document.getSelection();
-  if (!selection || typeof document.execCommand !== "function") return false;
+  if (!selection || typeof document.execCommand !== 'function') return false;
   const ranges = Array.from({ length: selection.rangeCount }, (_, index) =>
     selection.getRangeAt(index),
   );
-  const node = document.createElement("span");
+  const node = document.createElement('span');
   node.textContent = text;
-  node.style.position = "fixed";
-  node.style.top = "0";
-  node.style.left = "0";
-  node.style.clipPath = "inset(50%)";
-  node.style.whiteSpace = "pre";
-  node.style.userSelect = "text";
+  node.style.position = 'fixed';
+  node.style.top = '0';
+  node.style.left = '0';
+  node.style.clipPath = 'inset(50%)';
+  node.style.whiteSpace = 'pre';
+  node.style.userSelect = 'text';
   const host =
-    document.activeElement?.closest(
-      "dialog, [role='dialog'], [role='alertdialog']",
-    ) ?? document.body;
+    document.activeElement?.closest("dialog, [role='dialog'], [role='alertdialog']") ??
+    document.body;
   host.append(node);
   try {
     const range = document.createRange();
     range.selectNodeContents(node);
     selection.removeAllRanges();
     selection.addRange(range);
-    return document.execCommand("copy");
+    return document.execCommand('copy');
   } catch {
     return false;
   } finally {
@@ -68,12 +67,11 @@ function copyThroughSelection(text: string): boolean {
 }
 
 function writeText(text: string): Promise<void> {
-  const clipboard =
-    typeof navigator === "undefined" ? undefined : navigator.clipboard;
+  const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
   if (clipboard?.writeText) return clipboard.writeText(text);
   return copyThroughSelection(text)
     ? Promise.resolve()
-    : Promise.reject(new Error("The clipboard is unavailable."));
+    : Promise.reject(new Error('The clipboard is unavailable.'));
 }
 
 /**
@@ -88,22 +86,21 @@ function writeText(text: string): Promise<void> {
 export function copyToClipboard(value: CopyValue): Promise<string> {
   let result: string | Promise<string>;
   try {
-    result = typeof value === "function" ? value() : value;
+    result = typeof value === 'function' ? value() : value;
   } catch (error) {
     return Promise.reject(error);
   }
-  if (typeof result === "string") {
+  if (typeof result === 'string') {
     const text = result;
     return writeText(text).then(() => text);
   }
   const pending = Promise.resolve(result);
-  const clipboard =
-    typeof navigator === "undefined" ? undefined : navigator.clipboard;
-  if (clipboard?.write && typeof ClipboardItem === "function") {
+  const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+  if (clipboard?.write && typeof ClipboardItem === 'function') {
     // The value's own error reaches the caller, not the browser's.
     let valueError: unknown;
     const blob = pending.then(
-      (text) => new Blob([text], { type: "text/plain" }),
+      (text) => new Blob([text], { type: 'text/plain' }),
       (error: unknown) => {
         valueError = error;
         throw error;
@@ -111,7 +108,7 @@ export function copyToClipboard(value: CopyValue): Promise<string> {
     );
     let item: ClipboardItem | undefined;
     try {
-      item = new ClipboardItem({ "text/plain": blob });
+      item = new ClipboardItem({ 'text/plain': blob });
     } catch {
       // A browser that takes no promise in a ClipboardItem writes the text
       // once it has arrived, below.
@@ -133,7 +130,7 @@ export type UseCopyToClipboardOptions = {
    */
   announce?: boolean | undefined;
   /** The words of the announcements, `copied` and `copyFailed`. */
-  labels?: Partial<Pick<CopyButtonLabels, "copied" | "copyFailed">> | undefined;
+  labels?: Partial<Pick<CopyButtonLabels, 'copied' | 'copyFailed'>> | undefined;
   /** Called with the text once it is on the clipboard. */
   onCopy?: ((value: string) => void) | undefined;
   /**
@@ -165,7 +162,7 @@ export function useCopyToClipboard({
   onCopy,
   onCopyError,
 }: UseCopyToClipboardOptions = {}): CopyToClipboardState {
-  const messages = useSiteplaneMessages("copyButton");
+  const messages = useSiteplaneMessages('copyButton');
   const copiedLabel = labels?.copied ?? messages.copied;
   const failedLabel = labels?.copyFailed ?? messages.copyFailed;
   const { copyPhase, isShowingCheck, playCopyFeedback } = useCopyIconPhase({
@@ -179,9 +176,7 @@ export function useCopyToClipboard({
     const timer = setTimeout(() => setFailures(0), copyFailureHold);
     return () => clearTimeout(timer);
   }, [failures]);
-  const stopFailureAnnouncement = React.useRef<(() => void) | undefined>(
-    undefined,
-  );
+  const stopFailureAnnouncement = React.useRef<(() => void) | undefined>(undefined);
   React.useEffect(() => () => stopFailureAnnouncement.current?.(), []);
 
   async function copy(value: CopyValue): Promise<boolean> {
@@ -192,10 +187,7 @@ export function useCopyToClipboard({
       setFailures((count) => count + 1);
       if (announce) {
         stopFailureAnnouncement.current?.();
-        stopFailureAnnouncement.current = announceCopyStatus(
-          failedLabel,
-          copyFailureHold,
-        );
+        stopFailureAnnouncement.current = announceCopyStatus(failedLabel, copyFailureHold);
       }
       onCopyError?.(error);
       return false;
@@ -215,19 +207,11 @@ export function useCopyToClipboard({
 }
 
 /** The props of the TooltipPopup of a CopyButton that shows the icon alone. */
-export type CopyButtonTooltipProps = Omit<
-  React.ComponentProps<typeof TooltipPopup>,
-  "children"
->;
+export type CopyButtonTooltipProps = Omit<React.ComponentProps<typeof TooltipPopup>, 'children'>;
 
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
-  ? Omit<T, K>
-  : never;
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-export type CopyButtonProps = DistributiveOmit<
-  ButtonProps,
-  "children" | "onCopy" | "value"
-> & {
+export type CopyButtonProps = DistributiveOmit<ButtonProps, 'children' | 'onCopy' | 'value'> & {
   /** The text to copy, or a function that returns it, also asynchronously. */
   value: CopyValue;
   /**
@@ -268,7 +252,7 @@ export type CopyButtonProps = DistributiveOmit<
  * `profile`; `profile="field-action"` places it inside a field.
  */
 export function CopyButton({
-  "aria-label": ariaLabel,
+  'aria-label': ariaLabel,
   children,
   labels,
   onClick,
@@ -283,7 +267,7 @@ export function CopyButton({
   variant,
   ...props
 }: CopyButtonProps): React.ReactElement {
-  const messages = useSiteplaneMessages("copyButton");
+  const messages = useSiteplaneMessages('copyButton');
   const text = { ...messages, ...labels };
   const { copy, copied, failed, phase } = useCopyToClipboard({
     labels: text,
@@ -293,43 +277,31 @@ export function CopyButton({
   const iconOnly = React.Children.toArray(children).length === 0;
   // Without a profile or a variant it is the muted inline action (T2); a
   // variant alone, such as outline, is that variant's Button.
-  const inline =
-    profile === "inline" || (profile === undefined && variant === undefined);
+  const inline = profile === 'inline' || (profile === undefined && variant === undefined);
   const look: ButtonProps = inline
     ? {
-        profile: "inline",
-        profileTone: profileTone ?? "muted",
-        variant: variant ?? "link",
+        profile: 'inline',
+        profileTone: profileTone ?? 'muted',
+        variant: variant ?? 'link',
       }
     : {
-        ...(profile
-          ? { profile: profile as Exclude<ButtonProfile, "inline"> }
-          : {}),
+        ...(profile ? { profile: profile as Exclude<ButtonProfile, 'inline'> } : {}),
         variant,
       };
-  const name = failed
-    ? text.copyFailed
-    : copied
-      ? text.copied
-      : (ariaLabel ?? text.copy);
+  const name = failed ? text.copyFailed : copied ? text.copied : (ariaLabel ?? text.copy);
   // Of the Copy Buttons only the ghost one flashes its border when a press
   // ends, as the ghost Button does (Lukas, 20 October 2026; Button's
   // flashesBorder).
-  const flashes =
-    (look.profile ?? "default") === "default" && look.variant === "ghost";
+  const flashes = (look.profile ?? 'default') === 'default' && look.variant === 'ghost';
   const button = (
     <Button
       data-slot="copy-button"
       {...props}
       {...look}
       data-flash={flashes ? undefined : false}
-      {...(shape ? { shape } : iconOnly ? { shape: "square" as const } : {})}
+      {...(shape ? { shape } : iconOnly ? { shape: 'square' as const } : {})}
       // The bare glyph keeps the 24 px target of the field action.
-      {...(size != null
-        ? { size }
-        : iconOnly && inline
-          ? { size: "icon-2xs" as const }
-          : {})}
+      {...(size != null ? { size } : iconOnly && inline ? { size: 'icon-2xs' as const } : {})}
       aria-label={iconOnly ? name : ariaLabel}
       onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);

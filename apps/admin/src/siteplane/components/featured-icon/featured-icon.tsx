@@ -1,18 +1,17 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 
-import "./featured-icon.css";
+import './featured-icon.css';
 
 /**
  * The color of a featured icon: the kit's status values, `accent` and
  * `neutral`.
  */
-export type FeaturedIconTone =
-  "neutral" | "accent" | "error" | "warning" | "success";
+export type FeaturedIconTone = 'neutral' | 'accent' | 'error' | 'warning' | 'success';
 
 /**
  * How the glyph is set. `outline` is the bare glyph whose two rings exist
@@ -24,7 +23,12 @@ export type FeaturedIconTone =
  * that holds a raised tile 4 px inside its edge.
  */
 export type FeaturedIconVariant =
-  "dark" | "gradient" | "light" | "modern" | "modern-neue" | "outline";
+  | 'dark'
+  | 'gradient'
+  | 'light'
+  | 'modern'
+  | 'modern-neue'
+  | 'outline';
 
 /**
  * The sizes: sm, md, lg and xl are 32, 40, 48 and 56 px with a 16,
@@ -32,11 +36,9 @@ export type FeaturedIconVariant =
  * glyph, the lead column of a Notification (rulebook I6, I9), unless a surface
  * around it sets the size of its featured icons (FeaturedIconSizeScope).
  */
-export type FeaturedIconSize = "sm" | "md" | "lg" | "xl";
+export type FeaturedIconSize = 'sm' | 'md' | 'lg' | 'xl';
 
-const FeaturedIconSizeContext = React.createContext<
-  FeaturedIconSize | undefined
->(undefined);
+const FeaturedIconSizeContext = React.createContext<FeaturedIconSize | undefined>(undefined);
 
 /**
  * Sets the size of the featured icons inside it that name none. A surface that
@@ -52,16 +54,11 @@ export function FeaturedIconSizeScope({
   size: FeaturedIconSize | undefined;
 }): React.ReactElement {
   return (
-    <FeaturedIconSizeContext.Provider value={size}>
-      {children}
-    </FeaturedIconSizeContext.Provider>
+    <FeaturedIconSizeContext.Provider value={size}>{children}</FeaturedIconSizeContext.Provider>
   );
 }
 
-export type FeaturedIconProps = Omit<
-  React.ComponentProps<"span">,
-  "children"
-> & {
+export type FeaturedIconProps = Omit<React.ComponentProps<'span'>, 'children'> & {
   /** The glyph, such as an icon component's svg, sized by the icon. */
   children?: React.ReactNode;
   /**
@@ -102,8 +99,8 @@ export function FeaturedIcon({
   className,
   pulse = true,
   size,
-  tone = "neutral",
-  variant = "outline",
+  tone = 'neutral',
+  variant = 'outline',
   ...props
 }: FeaturedIconProps): React.ReactElement {
   const scopedSize = React.useContext(FeaturedIconSizeContext);
@@ -114,9 +111,9 @@ export function FeaturedIcon({
       data-tone={tone}
       data-variant={variant}
       data-size={size ?? scopedSize}
-      data-pulse={variant === "outline" && pulse ? "" : undefined}
+      data-pulse={variant === 'outline' && pulse ? '' : undefined}
       {...props}
-      className={cn(slotClass("featured-icon", props), className)}
+      className={cn(slotClass('featured-icon', props), className)}
     >
       {children}
     </span>

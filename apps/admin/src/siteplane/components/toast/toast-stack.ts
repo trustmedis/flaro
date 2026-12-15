@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
 /*
  * Toast stacks that share a screen corner.
@@ -25,7 +25,7 @@ export interface StackToast {
   id: string;
   height?: number | undefined;
   limited?: boolean | undefined;
-  transitionStatus?: "starting" | "ending" | undefined;
+  transitionStatus?: 'starting' | 'ending' | undefined;
 }
 
 /**
@@ -34,14 +34,8 @@ export interface StackToast {
  * of every toast behind it. An expanded stack lists each toast with a gap
  * between. A toast that is closing or over the limit takes no room.
  */
-export function stackExtent(
-  toasts: readonly StackToast[],
-  expanded: boolean,
-  rem = 16,
-): number {
-  const shown = toasts.filter(
-    (toast) => toast.transitionStatus !== "ending" && !toast.limited,
-  );
+export function stackExtent(toasts: readonly StackToast[], expanded: boolean, rem = 16): number {
+  const shown = toasts.filter((toast) => toast.transitionStatus !== 'ending' && !toast.limited);
   const [front] = shown;
   if (!front) return 0;
   if (expanded) {
@@ -138,18 +132,10 @@ export function retireStack(position: string, key: string): void {
 }
 
 /** Whether an earlier stack at the position is fed by the same manager. */
-function isMirror(
-  corner: ReadonlyMap<string, Stack>,
-  key: string,
-  stack: Stack,
-): boolean {
+function isMirror(corner: ReadonlyMap<string, Stack>, key: string, stack: Stack): boolean {
   if (stack.manager === 0) return false;
   for (const [other, candidate] of corner)
-    if (
-      other !== key &&
-      candidate.manager === stack.manager &&
-      candidate.seq < stack.seq
-    )
+    if (other !== key && candidate.manager === stack.manager && candidate.seq < stack.seq)
       return true;
   return false;
 }
@@ -172,11 +158,7 @@ export function offsetOf(position: string, key: string): number {
   if (!corner || !own || own.empty) return 0;
   let offset = 0;
   for (const [other, stack] of corner)
-    if (
-      other !== key &&
-      stack.rank > own.rank &&
-      !isMirror(corner, other, stack)
-    )
+    if (other !== key && stack.rank > own.rank && !isMirror(corner, other, stack))
       offset += stack.size;
   return offset;
 }
@@ -209,13 +191,11 @@ export function useToastStack(
 ): { mirrored: boolean; offset: number } {
   // Not `useId`: separate React roots on one page can hand out the same id.
   const [key] = React.useState(() => `stack-${++lastKey}`);
-  const expanded = useHasAttribute(viewport, "data-expanded");
+  const expanded = useHasAttribute(viewport, 'data-expanded');
   const known = React.useRef(new Set<string>());
 
   React.useLayoutEffect(() => {
-    const rem =
-      Number.parseFloat(getComputedStyle(document.documentElement).fontSize) ||
-      16;
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     // New toasts enter at the front of the list; one that leaves does not
     // change which toast was added last.
     const front = toasts[0]?.id;

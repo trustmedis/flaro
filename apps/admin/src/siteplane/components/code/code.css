@@ -54,7 +54,7 @@
     white-space: nowrap;
   }
 
-  :where(.sp-code-block-title > svg:not([class*="size-"])) {
+  :where(.sp-code-block-title > svg:not([class*='size-'])) {
     flex-shrink: 0;
     width: var(--sp-rw-control-icon);
     height: var(--sp-rw-control-icon);
@@ -102,15 +102,15 @@
    * for a change also a mark in the padding before the line, so the change is
    * not told by colour alone. The mark is outside a selection and the copied
    * value (the value is copied, not the lines). */
-  .sp-code-block-line[data-line-state="added"] {
+  .sp-code-block-line[data-line-state='added'] {
     background: var(--sp-rw-bg-positive-translucent);
   }
 
-  .sp-code-block-line[data-line-state="removed"] {
+  .sp-code-block-line[data-line-state='removed'] {
     background: var(--sp-rw-bg-destructive-translucent);
   }
 
-  .sp-code-block-line[data-line-state="highlighted"] {
+  .sp-code-block-line[data-line-state='highlighted'] {
     background: var(--sp-rw-bg-muted);
   }
 
@@ -122,11 +122,11 @@
     user-select: none;
   }
 
-  .sp-code-block-line[data-line-state="added"] > .sp-code-block-line-mark {
+  .sp-code-block-line[data-line-state='added'] > .sp-code-block-line-mark {
     color: var(--sp-rw-fg-positive);
   }
 
-  .sp-code-block-line[data-line-state="removed"] > .sp-code-block-line-mark {
+  .sp-code-block-line[data-line-state='removed'] > .sp-code-block-line-mark {
     color: var(--sp-rw-fg-destructive);
   }
 }

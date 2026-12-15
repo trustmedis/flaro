@@ -1,22 +1,21 @@
-"use client";
+'use client';
 
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import type React from "react";
-import { SiteplaneUIPortalScope } from "../../system/provider/siteplane-ui-provider";
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { ScrollArea } from "../scroll-area";
+import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import type React from 'react';
+import { SiteplaneUIPortalScope } from '../../system/provider/siteplane-ui-provider';
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { ScrollArea } from '../scroll-area';
 
 export const AlertDialogCreateHandle: typeof AlertDialogPrimitive.createHandle =
   AlertDialogPrimitive.createHandle;
-export const AlertDialog: typeof AlertDialogPrimitive.Root =
-  AlertDialogPrimitive.Root;
+export const AlertDialog: typeof AlertDialogPrimitive.Root = AlertDialogPrimitive.Root;
 // Base UI's own Portal type, with className narrowed to a string.
 export const AlertDialogPortal: React.ForwardRefExoticComponent<
-  WithStringClassName<Omit<AlertDialogPrimitive.Portal.Props, "ref">> &
+  WithStringClassName<Omit<AlertDialogPrimitive.Portal.Props, 'ref'>> &
     React.RefAttributes<HTMLDivElement>
 > = AlertDialogPrimitive.Portal;
 
@@ -27,7 +26,7 @@ export function AlertDialogTrigger(
     <AlertDialogPrimitive.Trigger
       data-slot="alert-dialog-trigger"
       {...props}
-      className={cn(slotClass("alert-dialog-trigger", props), props.className)}
+      className={cn(slotClass('alert-dialog-trigger', props), props.className)}
     />
   );
 }
@@ -38,7 +37,7 @@ export function AlertDialogBackdrop({
   return (
     <AlertDialogPrimitive.Backdrop
       className={cn(
-        slotClass("alert-dialog-backdrop", props),
+        slotClass('alert-dialog-backdrop', props),
         surfaceClassNames.overlayBackdrop,
         className,
       )}
@@ -54,7 +53,7 @@ export function AlertDialogViewport({
   return (
     <AlertDialogPrimitive.Viewport
       className={cn(
-        slotClass("alert-dialog-viewport", props),
+        slotClass('alert-dialog-viewport', props),
         surfaceClassNames.dialogOverlayViewport,
         className,
       )}
@@ -67,11 +66,11 @@ export function AlertDialogViewport({
  * The width of an AlertDialog popup on the modal scale, as Dialog's: `xs`
  * 400 px, `sm` 440 px (the default), `md` 600 px and `lg` 880 px.
  */
-export type AlertDialogSize = "xs" | "sm" | "md" | "lg";
+export type AlertDialogSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export function AlertDialogPopup({
   className,
-  size = "sm",
+  size = 'sm',
   portalProps,
   ...props
 }: WithStringClassName<AlertDialogPrimitive.Popup.Props> & {
@@ -92,7 +91,7 @@ export function AlertDialogPopup({
               slides in. */}
           <AlertDialogPrimitive.Popup
             className={cn(
-              slotClass("alert-dialog-popup", props),
+              slotClass('alert-dialog-popup', props),
               surfaceClassNames.dialogOverlayPopup,
               surfaceClassNames.dialogOverlayPopupMobileStick,
               className,
@@ -110,18 +109,14 @@ export function AlertDialogHeader({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   const defaultProps = {
-    className: cn(
-      slotClass("alert-dialog-header", props, render),
-      "flex-col",
-      className,
-    ),
-    "data-slot": "alert-dialog-header",
+    className: cn(slotClass('alert-dialog-header', props, render), 'flex-col', className),
+    'data-slot': 'alert-dialog-header',
   };
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -137,18 +132,18 @@ export function AlertDialogPanel({
   scrollFade = true,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   scrollFade?: boolean;
 }): React.ReactElement {
   const defaultProps = {
-    className: cn(slotClass("alert-dialog-panel", props, render), className),
-    "data-slot": "alert-dialog-panel",
+    className: cn(slotClass('alert-dialog-panel', props, render), className),
+    'data-slot': 'alert-dialog-panel',
   };
   return (
     <ScrollArea scrollFade={scrollFade}>
       {useRender({
-        defaultTagName: "div",
-        props: mergeProps<"div">(defaultProps, props),
+        defaultTagName: 'div',
+        props: mergeProps<'div'>(defaultProps, props),
         render,
       })}
     </ScrollArea>
@@ -161,7 +156,7 @@ export function AlertDialogFooter({
   divider = false,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   /**
    * `fill` lets the Buttons of the footer share its row in equal widths, as
    * the actions of a Card footer do; a link keeps its own width. No Button
@@ -169,7 +164,7 @@ export function AlertDialogFooter({
    * side, and a label wider than the row wraps. Left unset the actions end
    * the row at their own widths.
    */
-  actionLayout?: "fill" | undefined;
+  actionLayout?: 'fill' | undefined;
   /**
    * The hairline above the actions. `true` draws it, and `"scroll"` draws it
    * while the content of the `AlertDialogPanel` before the footer lies under
@@ -178,25 +173,25 @@ export function AlertDialogFooter({
    * in the scroll mode the panel gives up its 16 px under the content.
    * `false`, the default, draws none.
    */
-  divider?: boolean | "scroll" | undefined;
+  divider?: boolean | 'scroll' | undefined;
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
       // Actions that do not fit wrap onto another row with the same gap
       // instead of overflowing a narrow popup. They sit 16 px below the text,
       // the popup's gap (S12).
-      slotClass("alert-dialog-footer", props, render),
-      "flex flex-wrap",
+      slotClass('alert-dialog-footer', props, render),
+      'flex flex-wrap',
       className,
     ),
-    "data-action-layout": actionLayout,
+    'data-action-layout': actionLayout,
     // The footer line's rules (design-rework.css, rulebook S15).
-    "data-divider": String(divider),
-    "data-slot": "alert-dialog-footer",
+    'data-divider': String(divider),
+    'data-slot': 'alert-dialog-footer',
   };
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -207,8 +202,8 @@ export function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       className={cn(
-        slotClass("alert-dialog-title", props),
-        "font-heading wrap-anywhere",
+        slotClass('alert-dialog-title', props),
+        'font-heading wrap-anywhere',
         className,
       )}
       data-slot="alert-dialog-title"
@@ -222,11 +217,7 @@ export function AlertDialogDescription({
 }: WithStringClassName<AlertDialogPrimitive.Description.Props>): React.ReactElement {
   return (
     <AlertDialogPrimitive.Description
-      className={cn(
-        slotClass("alert-dialog-description", props),
-        "wrap-anywhere",
-        className,
-      )}
+      className={cn(slotClass('alert-dialog-description', props), 'wrap-anywhere', className)}
       data-slot="alert-dialog-description"
       {...props}
     />
@@ -239,7 +230,7 @@ export function AlertDialogClose(
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-close"
       {...props}
-      className={cn(slotClass("alert-dialog-close", props), props.className)}
+      className={cn(slotClass('alert-dialog-close', props), props.className)}
     />
   );
 }

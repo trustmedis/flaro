@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
-import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import type { IconProps as PhosphorIconProps } from "@phosphor-icons/react";
+import { Autocomplete as AutocompletePrimitive } from '@base-ui/react/autocomplete';
+import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import type { IconProps as PhosphorIconProps } from '@phosphor-icons/react';
 import {
   CaretDownIcon,
   CaretRightIcon,
   CaretUpDownIcon,
   MagnifyingGlassIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import * as React from "react";
-import { createPortal } from "react-dom";
+} from '@phosphor-icons/react/dist/ssr';
+import * as React from 'react';
+import { createPortal } from 'react-dom';
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { SiteplaneUIPortalScope } from "../../system/provider/siteplane-ui-provider";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { SiteplaneUIPortalScope } from '../../system/provider/siteplane-ui-provider';
 import {
   type ChoiceIndicatorPosition,
   ChoiceMenuItemContent,
@@ -25,12 +25,12 @@ import {
   choiceMenuItemSwitchGridClassName,
   choiceMenuItemSwitchLabelClassName,
   menuRowLabel,
-} from "../../system/styles/choice-menu-item";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
-import { PopupListMotion } from "../motion/motion-follow";
+} from '../../system/styles/choice-menu-item';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../input-group';
+import { PopupListMotion } from '../motion/motion-follow';
 import {
   holdMenuSearchFocus,
   menuGroupLabelClassName,
@@ -47,16 +47,14 @@ import {
   type MenuPopupVariant,
   type MenuPopupWidth,
   type MenuSearchText,
-} from "./menu-shared";
-import { switchThumbClassName, switchTrackClassName } from "../switch/switch";
+} from './menu-shared';
+import { switchThumbClassName, switchTrackClassName } from '../switch/switch';
 
-export const MenuCreateHandle: typeof MenuPrimitive.createHandle =
-  MenuPrimitive.createHandle;
+export const MenuCreateHandle: typeof MenuPrimitive.createHandle = MenuPrimitive.createHandle;
 export const Menu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
 // Base UI's own Portal type, with className narrowed to a string.
 export const MenuPortal: React.ForwardRefExoticComponent<
-  WithStringClassName<Omit<MenuPrimitive.Portal.Props, "ref">> &
-    React.RefAttributes<HTMLDivElement>
+  WithStringClassName<Omit<MenuPrimitive.Portal.Props, 'ref'>> & React.RefAttributes<HTMLDivElement>
 > = MenuPrimitive.Portal;
 
 export function MenuTrigger({
@@ -66,7 +64,7 @@ export function MenuTrigger({
 }: WithStringClassName<MenuPrimitive.Trigger.Props>) {
   return (
     <MenuPrimitive.Trigger
-      className={cn(slotClass("menu-trigger", props), className)}
+      className={cn(slotClass('menu-trigger', props), className)}
       data-slot="menu-trigger"
       {...props}
     >
@@ -76,7 +74,7 @@ export function MenuTrigger({
 }
 
 /** The caret of a menu trigger: the down caret that turns, or a switcher's. */
-export type MenuTriggerIconVariant = "default" | "switcher";
+export type MenuTriggerIconVariant = 'default' | 'switcher';
 
 /**
  * The caret of a menu trigger: write it last in the trigger, after the
@@ -93,23 +91,23 @@ export type MenuTriggerIconVariant = "default" | "switcher";
  */
 export function MenuTriggerIcon({
   className,
-  variant = "default",
+  variant = 'default',
   ...props
-}: Omit<PhosphorIconProps, "weight"> & {
+}: Omit<PhosphorIconProps, 'weight'> & {
   /**
    * `default`, the down caret that turns while the menu is open; or
    * `switcher`, the still up-down caret of a switcher.
    */
   variant?: MenuTriggerIconVariant | undefined;
 }): React.ReactElement {
-  const Icon = variant === "switcher" ? CaretUpDownIcon : CaretDownIcon;
+  const Icon = variant === 'switcher' ? CaretUpDownIcon : CaretDownIcon;
   return (
     <Icon
       aria-hidden="true"
       data-slot="menu-trigger-icon"
-      data-variant={variant === "switcher" ? "switcher" : undefined}
+      data-variant={variant === 'switcher' ? 'switcher' : undefined}
       {...props}
-      className={cn(slotClass("menu-trigger-icon", props), className)}
+      className={cn(slotClass('menu-trigger-icon', props), className)}
     />
   );
 }
@@ -138,11 +136,11 @@ const MenuSearchContext = React.createContext<MenuSearchValue | null>(null);
 
 /** The text of what a row holds, as it is written: strings and numbers, through elements. */
 function textOf(node: React.ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join(" ");
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join(' ');
   if (React.isValidElement<{ children?: React.ReactNode }>(node))
     return textOf(node.props.children);
-  return "";
+  return '';
 }
 
 /**
@@ -150,10 +148,7 @@ function textOf(node: React.ReactNode): string {
  * holds, has the text of the field in it, ignoring case and accents. Every
  * row asks, so rows in components of the application are found too.
  */
-function useMenuRowVisible(
-  label: string | null | undefined,
-  children: React.ReactNode,
-): boolean {
+function useMenuRowVisible(label: string | null | undefined, children: React.ReactNode): boolean {
   const search = React.useContext(MenuSearchContext);
   return !search || search.matches(label ?? textOf(children));
 }
@@ -164,9 +159,7 @@ function useMenuRowVisible(
  * (menuRowHighlight). Every kind of row spreads them after its own props.
  */
 function useMenuRowHighlight(): ReturnType<typeof menuRowHighlight> {
-  return menuRowHighlight(
-    React.useContext(MenuSearchContext)?.fieldFocused ?? false,
-  );
+  return menuRowHighlight(React.useContext(MenuSearchContext)?.fieldFocused ?? false);
 }
 
 /**
@@ -178,10 +171,7 @@ function useMenuRowHighlight(): ReturnType<typeof menuRowHighlight> {
  * a group or shows the empty state wrongly. The rows of a submenu belong to
  * their own popup.
  */
-function anyRowMatches(
-  node: React.ReactNode,
-  matches: (text: string) => boolean,
-): boolean {
+function anyRowMatches(node: React.ReactNode, matches: (text: string) => boolean): boolean {
   return React.Children.toArray(node).some((child) => {
     if (
       !React.isValidElement<{
@@ -190,12 +180,10 @@ function anyRowMatches(
       }>(child)
     )
       return false;
-    if (menuRows.has(child.type))
-      return matches(child.props.label ?? textOf(child.props.children));
+    if (menuRows.has(child.type)) return matches(child.props.label ?? textOf(child.props.children));
     if (menuLeaves.has(child.type) || child.type === MenuSubPopup) return false;
-    if (child.props.children !== undefined)
-      return anyRowMatches(child.props.children, matches);
-    return typeof child.type !== "string";
+    if (child.props.children !== undefined) return anyRowMatches(child.props.children, matches);
+    return typeof child.type !== 'string';
   });
 }
 
@@ -220,7 +208,7 @@ function MenuSearchScope({
 }) {
   const [stored, setStored] = React.useState<MenuSearchText>({
     open,
-    query: "",
+    query: '',
   });
   const current = menuSearchText(stored, open);
   if (current !== stored) setStored(current);
@@ -230,15 +218,15 @@ function MenuSearchScope({
     [],
   );
   const [fieldFocused, setFieldFocused] = React.useState(false);
-  const { contains } = AutocompletePrimitive.useFilter({ sensitivity: "base" });
+  const { contains } = AutocompletePrimitive.useFilter({ sensitivity: 'base' });
   const text = query.trim();
   const matches = React.useCallback(
-    (row: string) => text === "" || contains(row, text),
+    (row: string) => text === '' || contains(row, text),
     [contains, text],
   );
   const search = React.useMemo<MenuSearchValue>(
     () => ({
-      empty: text !== "" && !anyRowMatches(rows, matches),
+      empty: text !== '' && !anyRowMatches(rows, matches),
       fieldFocused,
       inputRef,
       matches,
@@ -247,22 +235,9 @@ function MenuSearchScope({
       setFieldFocused,
       setQuery,
     }),
-    [
-      current.open,
-      fieldFocused,
-      inputRef,
-      matches,
-      query,
-      rows,
-      setQuery,
-      text,
-    ],
+    [current.open, fieldFocused, inputRef, matches, query, rows, setQuery, text],
   );
-  return (
-    <MenuSearchContext.Provider value={search}>
-      {children}
-    </MenuSearchContext.Provider>
-  );
+  return <MenuSearchContext.Provider value={search}>{children}</MenuSearchContext.Provider>;
 }
 
 /** The motion of the rows of a menu as its search changes them (rulebook M7). */
@@ -273,14 +248,8 @@ function MenuSearchMotion({
   list: React.RefObject<HTMLDivElement | null>;
   reduced: boolean;
 }) {
-  const query = React.useContext(MenuSearchContext)?.query ?? "";
-  return (
-    <PopupListMotion
-      change={[query]}
-      reduced={reduced}
-      scrollArea={() => list.current}
-    />
-  );
+  const query = React.useContext(MenuSearchContext)?.query ?? '';
+  return <PopupListMotion change={[query]} reduced={reduced} scrollArea={() => list.current} />;
 }
 
 /**
@@ -303,32 +272,28 @@ export function MenuPopup({
   className,
   onKeyDownCapture,
   sideOffset = 4,
-  align = "center",
+  align = 'center',
   alignOffset,
-  side = "bottom",
+  side = 'bottom',
   anchor,
   portalProps,
-  width = "auto",
-  variant = "default",
+  width = 'auto',
+  variant = 'default',
   ...props
 }: WithStringClassName<MenuPrimitive.Popup.Props> & {
-  align?: MenuPrimitive.Positioner.Props["align"];
-  sideOffset?: MenuPrimitive.Positioner.Props["sideOffset"];
-  alignOffset?: MenuPrimitive.Positioner.Props["alignOffset"];
-  side?: MenuPrimitive.Positioner.Props["side"];
-  anchor?: MenuPrimitive.Positioner.Props["anchor"];
+  align?: MenuPrimitive.Positioner.Props['align'];
+  sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
+  alignOffset?: MenuPrimitive.Positioner.Props['alignOffset'];
+  side?: MenuPrimitive.Positioner.Props['side'];
+  anchor?: MenuPrimitive.Positioner.Props['anchor'];
   portalProps?: WithStringClassName<MenuPrimitive.Portal.Props>;
   width?: MenuPopupWidth;
   variant?: MenuPopupVariant;
 }) {
   // The places of the bands, and whether a search field has put itself in the
   // header: a menu with one filters its rows by what is typed in it.
-  const [headerSlot, setHeaderSlot] = React.useState<HTMLDivElement | null>(
-    null,
-  );
-  const [footerSlot, setFooterSlot] = React.useState<HTMLDivElement | null>(
-    null,
-  );
+  const [headerSlot, setHeaderSlot] = React.useState<HTMLDivElement | null>(null);
+  const [footerSlot, setFooterSlot] = React.useState<HTMLDivElement | null>(null);
   const [searchers, setSearchers] = React.useState(0);
   const searches = searchers > 0;
   const registerSearch = React.useCallback(() => {
@@ -364,13 +329,13 @@ export function MenuPopup({
         >
           <MenuPrimitive.Popup
             className={cn(
-              slotClass("menu-popup", props),
+              slotClass('menu-popup', props),
               menuPopupVariantClassNames[variant],
               menuPopupWidthClassNames[width],
               className,
             )}
             data-slot="menu-popup"
-            data-variant={variant === "glass" ? variant : undefined}
+            data-variant={variant === 'glass' ? variant : undefined}
             onKeyDownCapture={(event) => {
               onKeyDownCapture?.(event);
               const input = inputRef.current;
@@ -382,7 +347,7 @@ export function MenuPopup({
               // after the handler, and a space stays the row's own.
               if (
                 key.length === 1 &&
-                key !== " " &&
+                key !== ' ' &&
                 !event.ctrlKey &&
                 !event.metaKey &&
                 !event.altKey
@@ -390,7 +355,7 @@ export function MenuPopup({
                 input.focus();
                 event.stopPropagation();
               } else if (
-                key === "ArrowUp" &&
+                key === 'ArrowUp' &&
                 event.target === menuSearchRows(event.currentTarget)[0]
               ) {
                 // From the first row that shows back up to the field.
@@ -414,7 +379,7 @@ export function MenuPopup({
                   row adds up between two rows. */}
               <div
                 className="sp-menu-list grid max-h-(--available-height) w-full grid-cols-1 overflow-y-auto"
-                data-popup-list={searches ? "" : undefined}
+                data-popup-list={searches ? '' : undefined}
                 ref={list}
               >
                 {children}
@@ -427,9 +392,7 @@ export function MenuPopup({
               {/* The rows that the search takes out fade and close where they
                   were, the rows below glide and the popup follows its height
                   (rulebook M7), as in every list of a popup that filters. */}
-              {searches ? (
-                <MenuSearchMotion list={list} reduced={reduced} />
-              ) : null}
+              {searches ? <MenuSearchMotion list={list} reduced={reduced} /> : null}
             </MenuBandsContext.Provider>
           </MenuPrimitive.Popup>
         </MenuPrimitive.Positioner>
@@ -438,23 +401,17 @@ export function MenuPopup({
   );
 }
 
-export function MenuGroup(
-  props: WithStringClassName<MenuPrimitive.Group.Props>,
-) {
+export function MenuGroup(props: WithStringClassName<MenuPrimitive.Group.Props>) {
   const search = React.useContext(MenuSearchContext);
   // While the search is set, a group with no row that has the text is gone,
   // with its label.
-  if (
-    search &&
-    search.query.trim() !== "" &&
-    !anyRowMatches(props.children, search.matches)
-  )
+  if (search && search.query.trim() !== '' && !anyRowMatches(props.children, search.matches))
     return null;
   return (
     <MenuPrimitive.Group
       data-slot="menu-group"
       {...props}
-      className={cn(slotClass("menu-group", props), props.className)}
+      className={cn(slotClass('menu-group', props), props.className)}
     />
   );
 }
@@ -462,21 +419,17 @@ export function MenuItem({
   className,
   children,
   inset,
-  variant = "default",
+  variant = 'default',
   ...props
 }: WithStringClassName<MenuPrimitive.Item.Props> & {
   inset?: boolean;
-  variant?: "default" | "destructive";
+  variant?: 'default' | 'destructive';
 }) {
   const highlight = useMenuRowHighlight();
   if (!useMenuRowVisible(props.label, children)) return null;
   return (
     <MenuPrimitive.Item
-      className={cn(
-        slotClass("menu-item", props),
-        menuItemClassName,
-        className,
-      )}
+      className={cn(slotClass('menu-item', props), menuItemClassName, className)}
       data-inset={inset || undefined}
       data-slot="menu-item"
       data-variant={variant}
@@ -491,22 +444,18 @@ export function MenuLinkItem({
   className,
   children,
   inset,
-  variant = "default",
+  variant = 'default',
   closeOnClick = true,
   ...props
 }: WithStringClassName<MenuPrimitive.LinkItem.Props> & {
   inset?: boolean;
-  variant?: "default" | "destructive";
+  variant?: 'default' | 'destructive';
 }) {
   const highlight = useMenuRowHighlight();
   if (!useMenuRowVisible(props.label, children)) return null;
   return (
     <MenuPrimitive.LinkItem
-      className={cn(
-        slotClass("menu-link-item", props),
-        menuItemClassName,
-        className,
-      )}
+      className={cn(slotClass('menu-link-item', props), menuItemClassName, className)}
       closeOnClick={closeOnClick}
       data-inset={inset || undefined}
       data-slot="menu-link-item"
@@ -522,7 +471,7 @@ export function MenuCheckboxItem({
   className,
   children,
   checked,
-  variant = "default",
+  variant = 'default',
   ...props
 }: WithStringClassName<MenuPrimitive.CheckboxItem.Props> & {
   /**
@@ -532,13 +481,13 @@ export function MenuCheckboxItem({
    * menu with a search field. A switch row keeps the menu open when it is
    * pressed, whatever `closeOnClick` says.
    */
-  variant?: "default" | "switch" | "checkbox";
+  variant?: 'default' | 'switch' | 'checkbox';
 }) {
   // The check ends the row, as the switch does, and the Checkbox's box leads
   // it (I8).
   const position = choiceIndicatorPosition(
     undefined,
-    variant === "checkbox" ? "checkbox" : "check",
+    variant === 'checkbox' ? 'checkbox' : 'check',
   );
   const highlight = useMenuRowHighlight();
   if (!useMenuRowVisible(props.label, children)) return null;
@@ -546,9 +495,9 @@ export function MenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       checked={checked}
       className={cn(
-        slotClass("menu-checkbox-item", props),
+        slotClass('menu-checkbox-item', props),
         choiceMenuItemClassName,
-        variant === "switch"
+        variant === 'switch'
           ? choiceMenuItemSwitchGridClassName
           : choiceMenuItemGridClassNames[position],
         className,
@@ -560,35 +509,31 @@ export function MenuCheckboxItem({
       {...highlight}
       {...choiceMenuItemSwitchCloseProps(variant)}
     >
-      {variant === "switch" ? (
+      {variant === 'switch' ? (
         <>
-          <span className={choiceMenuItemSwitchLabelClassName}>
-            {menuRowLabel(children)}
-          </span>
+          <span className={choiceMenuItemSwitchLabelClassName}>{menuRowLabel(children)}</span>
           <MenuPrimitive.CheckboxItemIndicator
-            className={cn("sp-base-switch", switchTrackClassName)}
+            className={cn('sp-base-switch', switchTrackClassName)}
             data-foundation="switch"
             data-slot="switch-track"
             keepMounted
           >
             <span
-              className={cn("sp-switch-thumb", switchThumbClassName)}
+              className={cn('sp-switch-thumb', switchThumbClassName)}
               data-slot="switch-thumb"
             />
           </MenuPrimitive.CheckboxItemIndicator>
         </>
       ) : (
         <ChoiceMenuItemContent
-          box={variant === "checkbox" ? "sm" : undefined}
+          box={variant === 'checkbox' ? 'sm' : undefined}
           indicator={MenuPrimitive.CheckboxItemIndicator}
           indicatorClassName={
-            variant === "checkbox"
-              ? "sp-menu-item-checkbox inline-flex shrink-0 items-center justify-center"
+            variant === 'checkbox'
+              ? 'sp-menu-item-checkbox inline-flex shrink-0 items-center justify-center'
               : undefined
           }
-          indicatorSlot={
-            variant === "checkbox" ? "menu-item-checkbox" : undefined
-          }
+          indicatorSlot={variant === 'checkbox' ? 'menu-item-checkbox' : undefined}
           position={position}
         >
           {children}
@@ -597,21 +542,15 @@ export function MenuCheckboxItem({
     </MenuPrimitive.CheckboxItem>
   );
 }
-export function MenuRadioGroup(
-  props: WithStringClassName<MenuPrimitive.RadioGroup.Props>,
-) {
+export function MenuRadioGroup(props: WithStringClassName<MenuPrimitive.RadioGroup.Props>) {
   const search = React.useContext(MenuSearchContext);
-  if (
-    search &&
-    search.query.trim() !== "" &&
-    !anyRowMatches(props.children, search.matches)
-  )
+  if (search && search.query.trim() !== '' && !anyRowMatches(props.children, search.matches))
     return null;
   return (
     <MenuPrimitive.RadioGroup
       data-slot="menu-radio-group"
       {...props}
-      className={cn(slotClass("menu-radio-group", props), props.className)}
+      className={cn(slotClass('menu-radio-group', props), props.className)}
     />
   );
 }
@@ -640,7 +579,7 @@ export function MenuRadioItem({
   return (
     <MenuPrimitive.RadioItem
       className={cn(
-        slotClass("menu-radio-item", props),
+        slotClass('menu-radio-item', props),
         choiceMenuItemClassName,
         choiceMenuItemGridClassNames[position],
         className,
@@ -651,10 +590,7 @@ export function MenuRadioItem({
       {...highlight}
       {...choiceMenuItemRadioCloseProps(closeOnClick)}
     >
-      <ChoiceMenuItemContent
-        indicator={MenuPrimitive.RadioItemIndicator}
-        position={position}
-      >
+      <ChoiceMenuItemContent indicator={MenuPrimitive.RadioItemIndicator} position={position}>
         {children}
       </ChoiceMenuItemContent>
     </MenuPrimitive.RadioItem>
@@ -667,11 +603,7 @@ export function MenuGroupLabel({
 }: WithStringClassName<MenuPrimitive.GroupLabel.Props> & { inset?: boolean }) {
   return (
     <MenuPrimitive.GroupLabel
-      className={cn(
-        slotClass("menu-label", props),
-        menuGroupLabelClassName,
-        className,
-      )}
+      className={cn(slotClass('menu-label', props), menuGroupLabelClassName, className)}
       data-inset={inset || undefined}
       data-slot="menu-label"
       {...props}
@@ -687,11 +619,7 @@ export function MenuSeparator({
   if (React.useContext(MenuSearchContext)?.query.trim()) return null;
   return (
     <MenuPrimitive.Separator
-      className={cn(
-        slotClass("menu-separator", props),
-        menuSeparatorClassName,
-        className,
-      )}
+      className={cn(slotClass('menu-separator', props), menuSeparatorClassName, className)}
       data-slot="menu-separator"
       {...props}
     />
@@ -707,7 +635,7 @@ export function MenuItemDescription({
   className,
   stacked,
   ...props
-}: React.ComponentProps<"span"> & {
+}: React.ComponentProps<'span'> & {
   /**
    * Puts the description under the name instead of after it, in one column
    * beside the row's avatar or icon, as an account list shows a name over its
@@ -717,28 +645,17 @@ export function MenuItemDescription({
 }) {
   return (
     <span
-      className={cn(
-        slotClass("menu-item-description", props),
-        "min-w-0 truncate",
-        className,
-      )}
-      data-layout={stacked ? "stacked" : undefined}
+      className={cn(slotClass('menu-item-description', props), 'min-w-0 truncate', className)}
+      data-layout={stacked ? 'stacked' : undefined}
       data-slot="menu-item-description"
       {...props}
     />
   );
 }
-export function MenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"kbd">) {
+export function MenuShortcut({ className, ...props }: React.ComponentProps<'kbd'>) {
   return (
     <kbd
-      className={cn(
-        slotClass("menu-shortcut", props),
-        menuShortcutClassName,
-        className,
-      )}
+      className={cn(slotClass('menu-shortcut', props), menuShortcutClassName, className)}
       data-slot="menu-shortcut"
       {...props}
     />
@@ -759,11 +676,7 @@ export function MenuSubTrigger({
   if (!useMenuRowVisible(props.label, children)) return null;
   return (
     <MenuPrimitive.SubmenuTrigger
-      className={cn(
-        slotClass("menu-sub-trigger", props),
-        menuSubTriggerClassName,
-        className,
-      )}
+      className={cn(slotClass('menu-sub-trigger', props), menuSubTriggerClassName, className)}
       data-inset={inset || undefined}
       data-slot="menu-sub-trigger"
       {...props}
@@ -778,16 +691,16 @@ export function MenuSubPopup({
   className,
   sideOffset = 0,
   alignOffset,
-  align = "start",
+  align = 'start',
   ...props
 }: WithStringClassName<MenuPrimitive.Popup.Props> & {
-  align?: MenuPrimitive.Positioner.Props["align"];
-  sideOffset?: MenuPrimitive.Positioner.Props["sideOffset"];
-  alignOffset?: MenuPrimitive.Positioner.Props["alignOffset"];
+  align?: MenuPrimitive.Positioner.Props['align'];
+  sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
+  alignOffset?: MenuPrimitive.Positioner.Props['alignOffset'];
   width?: MenuPopupWidth;
   variant?: MenuPopupVariant;
 }) {
-  const defaultAlignOffset = align !== "center" ? -5 : undefined;
+  const defaultAlignOffset = align !== 'center' ? -5 : undefined;
   return (
     <MenuPopup
       align={align}
@@ -809,14 +722,11 @@ export function MenuSubPopup({
  * scroll beneath it. It is the popup band of design-rework.css, which the
  * Combobox's header and the Command palette's search row share.
  */
-export function MenuHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function MenuHeader({ className, ...props }: React.ComponentProps<'div'>) {
   const bands = React.useContext(MenuBandsContext);
   const band = (
     <div
-      className={cn(slotClass("menu-header", props), className)}
+      className={cn(slotClass('menu-header', props), className)}
       data-slot="menu-header"
       {...props}
     />
@@ -827,13 +737,10 @@ export function MenuHeader({
 }
 
 /** The first line of a MenuHeader: who or what the menu is for, in the label role. */
-export function MenuHeaderTitle({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
+export function MenuHeaderTitle({ className, ...props }: React.ComponentProps<'p'>) {
   return (
     <p
-      className={cn(slotClass("menu-header-title", props), className)}
+      className={cn(slotClass('menu-header-title', props), className)}
       data-slot="menu-header-title"
       {...props}
     />
@@ -841,13 +748,10 @@ export function MenuHeaderTitle({
 }
 
 /** The line under a MenuHeaderTitle: what else there is to know, in the tertiary text colour. */
-export function MenuHeaderDescription({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
+export function MenuHeaderDescription({ className, ...props }: React.ComponentProps<'p'>) {
   return (
     <p
-      className={cn(slotClass("menu-header-description", props), className)}
+      className={cn(slotClass('menu-header-description', props), className)}
       data-slot="menu-header-description"
       {...props}
     />
@@ -860,14 +764,11 @@ export function MenuHeaderDescription({
  * text at its two ends, such as a copyright and a version. A direct child of
  * MenuPopup; the rows scroll above it.
  */
-export function MenuFooter({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function MenuFooter({ className, ...props }: React.ComponentProps<'div'>) {
   const bands = React.useContext(MenuBandsContext);
   const band = (
     <div
-      className={cn(slotClass("menu-footer", props), className)}
+      className={cn(slotClass('menu-footer', props), className)}
       data-slot="menu-footer"
       {...props}
     />
@@ -893,15 +794,15 @@ export function MenuFooter({
  * every row.
  */
 export function MenuSearch({
-  "aria-label": ariaLabelProp,
+  'aria-label': ariaLabelProp,
   className,
   placeholder: placeholderProp,
   ...props
-}: Omit<React.ComponentProps<"div">, "children"> & {
-  "aria-label"?: string | undefined;
+}: Omit<React.ComponentProps<'div'>, 'children'> & {
+  'aria-label'?: string | undefined;
   placeholder?: string | undefined;
 }) {
-  const messages = useSiteplaneMessages("menu");
+  const messages = useSiteplaneMessages('menu');
   const ariaLabel = ariaLabelProp ?? messages.searchLabel;
   const placeholder = placeholderProp ?? messages.searchPlaceholder;
   const search = React.useContext(MenuSearchContext);
@@ -942,7 +843,7 @@ export function MenuSearch({
             // last: the field moves the focus itself (menuSearchArrowRow), so
             // the row Base UI held before the field had the focus never
             // decides the step. Tab leaves the menu.
-            if (key === "ArrowDown" || key === "ArrowUp") {
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
               const popup = event.currentTarget.closest('[role="menu"]');
               const row = popup ? menuSearchArrowRow(popup, key) : undefined;
               event.preventDefault();
@@ -950,13 +851,13 @@ export function MenuSearch({
               row?.focus();
               return;
             }
-            if (key === "Tab") return;
-            if (key === "Escape") {
+            if (key === 'Tab') return;
+            if (key === 'Escape') {
               // The first Escape clears the field; the next closes the menu.
-              if (search && search.query !== "") {
+              if (search && search.query !== '') {
                 event.preventDefault();
                 event.stopPropagation();
-                search.setQuery("");
+                search.setQuery('');
               }
               return;
             }
@@ -968,7 +869,7 @@ export function MenuSearch({
           ref={search?.inputRef}
           spellCheck={false}
           type="text"
-          value={search?.query ?? ""}
+          value={search?.query ?? ''}
         />
       </InputGroup>
     </MenuHeader>
@@ -980,14 +881,11 @@ export function MenuSearch({
  * a status for assistive technology too. Put it among the rows; it shows only
  * while the search finds none.
  */
-export function MenuEmpty({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function MenuEmpty({ className, ...props }: React.ComponentProps<'div'>) {
   if (!React.useContext(MenuSearchContext)?.empty) return null;
   return (
     <div
-      className={cn(slotClass("menu-empty", props), className)}
+      className={cn(slotClass('menu-empty', props), className)}
       data-slot="menu-empty"
       role="status"
       {...props}

@@ -1,5 +1,5 @@
-import type { VariantProps } from "class-variance-authority";
-import { createElement, type ComponentProps, type ReactElement } from "react";
+import type { VariantProps } from 'class-variance-authority';
+import { createElement, type ComponentProps, type ReactElement } from 'react';
 
 import {
   Button,
@@ -8,7 +8,7 @@ import {
   type ButtonProfileTone,
   type InlineButtonProps,
   type buttonVariants,
-} from "./button";
+} from './button';
 
 /*
  * Kit-internal Button. Not public API: the button index does not export this
@@ -27,41 +27,39 @@ import {
  */
 export type KitButtonProfile =
   | ButtonProfile
-  | "accordion-trigger"
-  | "animated-arrow"
-  | "animated-expand"
-  | "close"
-  | "animated-fill"
-  | "chip-remove"
-  | "compact-icon-action"
-  | "compact-role-control"
-  | "collapsible-trigger"
-  | "full-cell-action"
-  | "joined-end"
-  | "joined-start"
-  | "menu-row"
-  | "morph-trigger"
-  | "navigation-row"
-  | "navigation-sub-row"
-  | "responsive-navigation"
-  | "select-trigger"
-  | "sidebar-rail"
-  | "step-trigger"
-  | "submenu-trigger"
-  | "tabs-tab"
-  | "task-pill";
+  | 'accordion-trigger'
+  | 'animated-arrow'
+  | 'animated-expand'
+  | 'close'
+  | 'animated-fill'
+  | 'chip-remove'
+  | 'compact-icon-action'
+  | 'compact-role-control'
+  | 'collapsible-trigger'
+  | 'full-cell-action'
+  | 'joined-end'
+  | 'joined-start'
+  | 'menu-row'
+  | 'morph-trigger'
+  | 'navigation-row'
+  | 'navigation-sub-row'
+  | 'responsive-navigation'
+  | 'select-trigger'
+  | 'sidebar-rail'
+  | 'step-trigger'
+  | 'submenu-trigger'
+  | 'tabs-tab'
+  | 'task-pill';
 
 /** The task-pill tones: a chart colour or muted. */
-export type TaskPillTone =
-  "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5" | "muted";
+export type TaskPillTone = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5' | 'muted';
 
-export type SelectTriggerButtonMode =
-  "default" | "ghost" | "outline" | "segment";
+export type SelectTriggerButtonMode = 'default' | 'ghost' | 'outline' | 'segment';
 
 export type KitButtonProfileMode =
-  | ResponsiveNavigationButtonProps["profileMode"]
+  | ResponsiveNavigationButtonProps['profileMode']
   | SelectTriggerButtonMode
-  | TabsTabButtonProps["profileMode"];
+  | TabsTabButtonProps['profileMode'];
 
 export type KitButtonProfileTone = ButtonProfileTone | TaskPillTone;
 
@@ -70,52 +68,48 @@ export type KitButtonProfileTone = ButtonProfileTone | TaskPillTone;
  * the CloseButton's own 28 px step, `close-xs`, which only the close profile
  * sizes (design-rework.css).
  */
-interface KitButtonBaseProps extends Omit<ButtonBaseProps, "size"> {
-  size?: VariantProps<typeof buttonVariants>["size"];
+interface KitButtonBaseProps extends Omit<ButtonBaseProps, 'size'> {
+  size?: VariantProps<typeof buttonVariants>['size'];
 }
 
 interface KitDefaultProfileProps extends KitButtonBaseProps {
   profile?: Exclude<
     KitButtonProfile,
-    | "inline"
-    | "responsive-navigation"
-    | "select-trigger"
-    | "tabs-tab"
-    | "task-pill"
+    'inline' | 'responsive-navigation' | 'select-trigger' | 'tabs-tab' | 'task-pill'
   >;
   profileMode?: never;
   profileTone?: never;
 }
 
 interface ResponsiveNavigationButtonProps extends KitButtonBaseProps {
-  profile: "responsive-navigation";
-  profileMode?: "responsive" | "compact";
+  profile: 'responsive-navigation';
+  profileMode?: 'responsive' | 'compact';
   profileTone?: never;
 }
 
 interface TabsTabButtonProps extends KitButtonBaseProps {
-  profile: "tabs-tab";
-  profileMode: "default" | "pill" | "underline" | "ghost" | "minimal";
+  profile: 'tabs-tab';
+  profileMode: 'default' | 'pill' | 'underline' | 'ghost' | 'minimal';
   profileTone?: never;
 }
 
 interface SelectTriggerButtonProps extends KitButtonBaseProps {
-  profile: "select-trigger";
+  profile: 'select-trigger';
   profileMode: SelectTriggerButtonMode;
   profileTone?: never;
 }
 
 interface TaskPillButtonProps extends KitButtonBaseProps {
-  profile: "task-pill";
+  profile: 'task-pill';
   profileMode?: never;
   profileTone?: TaskPillTone;
 }
 
 export type KitButtonProps =
   | KitDefaultProfileProps
-  | (Omit<InlineButtonProps, "size"> & {
+  | (Omit<InlineButtonProps, 'size'> & {
       profileMode?: never;
-      size?: KitButtonBaseProps["size"];
+      size?: KitButtonBaseProps['size'];
     })
   | ResponsiveNavigationButtonProps
   | SelectTriggerButtonProps
@@ -134,22 +128,22 @@ export const KitButton = Button as (props: KitButtonProps) => ReactElement;
  * that the Button's registry item needs no icon package. The Button it sits in
  * sizes it; elsewhere it is 1em, as a Phosphor icon is.
  */
-export function CloseGlyph(props: ComponentProps<"svg">): ReactElement {
+export function CloseGlyph(props: ComponentProps<'svg'>): ReactElement {
   return createElement(
-    "svg",
+    'svg',
     {
-      "aria-hidden": true,
-      fill: "none",
-      height: "1em",
-      stroke: "currentColor",
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
+      'aria-hidden': true,
+      fill: 'none',
+      height: '1em',
+      stroke: 'currentColor',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
       strokeWidth: 16,
-      viewBox: "0 0 256 256",
-      width: "1em",
+      viewBox: '0 0 256 256',
+      width: '1em',
       ...props,
     },
-    createElement("path", { d: "M200 56 56 200" }),
-    createElement("path", { d: "M56 56l144 144" }),
+    createElement('path', { d: 'M200 56 56 200' }),
+    createElement('path', { d: 'M56 56l144 144' }),
   );
 }

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { englishMessages, type SiteplaneMessageCatalog } from "./messages";
+import { englishMessages, type SiteplaneMessageCatalog } from './messages';
 
 /**
  * The kit's texts that the components read: the English defaults, or those of
@@ -16,17 +16,17 @@ export const SiteplaneMessagesContext =
  * the provider's messages over the English defaults. A prop of the component
  * still wins for its own instance.
  */
-export function useSiteplaneMessages<
-  Group extends keyof SiteplaneMessageCatalog,
->(group: Group): SiteplaneMessageCatalog[Group] {
+export function useSiteplaneMessages<Group extends keyof SiteplaneMessageCatalog>(
+  group: Group,
+): SiteplaneMessageCatalog[Group] {
   return React.useContext(SiteplaneMessagesContext)[group];
 }
 
 /** The keys of a group whose message is plain text, not a function. */
 type TextKey<Group extends keyof SiteplaneMessageCatalog> = {
-  [
-    Key in keyof SiteplaneMessageCatalog[Group]
-  ]: SiteplaneMessageCatalog[Group][Key] extends string ? Key : never;
+  [Key in keyof SiteplaneMessageCatalog[Group]]: SiteplaneMessageCatalog[Group][Key] extends string
+    ? Key
+    : never;
 }[keyof SiteplaneMessageCatalog[Group]];
 
 /**
@@ -38,8 +38,8 @@ type TextKey<Group extends keyof SiteplaneMessageCatalog> = {
  * frame a text that is not empty, such as the parentheses of a status.
  */
 export function KitText<Group extends keyof SiteplaneMessageCatalog>({
-  after = "",
-  before = "",
+  after = '',
+  before = '',
   group,
   name,
 }: {
@@ -49,7 +49,7 @@ export function KitText<Group extends keyof SiteplaneMessageCatalog>({
   name: TextKey<Group>;
 }): string {
   const text = useSiteplaneMessages(group)[name] as string;
-  return text ? `${before}${text}${after}` : "";
+  return text ? `${before}${text}${after}` : '';
 }
 
 /**
@@ -57,9 +57,7 @@ export function KitText<Group extends keyof SiteplaneMessageCatalog>({
  * one. The parts that write numbers take it when they have no `locale` of
  * their own, and otherwise their fixed default, en-US.
  */
-export const SiteplaneLocaleContext = React.createContext<string | undefined>(
-  undefined,
-);
+export const SiteplaneLocaleContext = React.createContext<string | undefined>(undefined);
 
 /**
  * The locale a part writes its numbers in: its own `locale`, else the nearest

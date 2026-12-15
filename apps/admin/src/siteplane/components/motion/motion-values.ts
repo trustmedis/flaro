@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { animate } from "motion/react";
-import * as React from "react";
+import { animate } from 'motion/react';
+import * as React from 'react';
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { measureTiming, useLeavingEntries } from "./motion-presence";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { measureTiming, useLeavingEntries } from './motion-presence';
 
 /**
  * Numbers that move toward new targets, for the geometry of a chart: the angles
@@ -31,24 +31,14 @@ export function mixValues(
 // Two numbers that say the same. NaN is the same as NaN here: a target that
 // holds one is still the target the run heads for, and is not a new one on
 // every render.
-const sameNumber = (a: number, b: number) =>
-  a === b || (Number.isNaN(a) && Number.isNaN(b));
+const sameNumber = (a: number, b: number) => a === b || (Number.isNaN(a) && Number.isNaN(b));
 
 /** Whether two lists hold the same numbers in the same order, NaN matching NaN. */
-export function sameValues(
-  a: readonly number[],
-  b: readonly number[],
-): boolean {
-  return (
-    a.length === b.length &&
-    a.every((value, index) => sameNumber(value, b[index]!))
-  );
+export function sameValues(a: readonly number[], b: readonly number[]): boolean {
+  return a.length === b.length && a.every((value, index) => sameNumber(value, b[index]!));
 }
 
-function sameKeys(
-  a: readonly string[] | undefined,
-  b: readonly string[] | undefined,
-): boolean {
+function sameKeys(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
   if (a === undefined || b === undefined) return a === b;
   return a.length === b.length && a.every((key, index) => key === b[index]);
 }
@@ -86,13 +76,8 @@ export type TweenRun = {
 };
 
 /** What a run shows at `progress`: its target at rest, the mix on its way. */
-export function shownValues(
-  run: TweenRun,
-  progress: number,
-): readonly number[] {
-  return progress >= 1 || !run.moving
-    ? run.to
-    : mixValues(run.from, run.to, progress);
+export function shownValues(run: TweenRun, progress: number): readonly number[] {
+  return progress >= 1 || !run.moving ? run.to : mixValues(run.from, run.to, progress);
 }
 
 /**
@@ -111,13 +96,7 @@ export function nextRun(
   if (sameValues(target, run.to) && sameKeys(keys, run.keys)) return null;
   const from = reduced
     ? null
-    : alignValues(
-        run.keys,
-        shownValues(run, progress),
-        keys,
-        target.length,
-        starts,
-      );
+    : alignValues(run.keys, shownValues(run, progress), keys, target.length, starts);
   return {
     from: from ?? target,
     keys,
@@ -174,8 +153,8 @@ export function useTweenedValues(
     const controls = animate(0, 1, {
       ...measureTiming(
         container?.current ?? null,
-        "--motion-duration-value",
-        "--motion-ease-standard",
+        '--motion-duration-value',
+        '--motion-ease-standard',
       ),
       onComplete: () => setProgress(1),
       onUpdate: setProgress,
@@ -183,16 +162,11 @@ export function useTweenedValues(
     return () => controls.stop();
   }, [container, run]);
 
-  return !run.moving || progress >= 1
-    ? target
-    : mixValues(run.from, run.to, progress);
+  return !run.moving || progress >= 1 ? target : mixValues(run.from, run.to, progress);
 }
 
 /** A single number that moves toward its target; see `useTweenedValues`. */
-export function useTweenedValue(
-  target: number,
-  options?: Pick<TweenOptions, "container">,
-): number {
+export function useTweenedValue(target: number, options?: Pick<TweenOptions, 'container'>): number {
   const targets = React.useMemo(() => [target], [target]);
   return useTweenedValues(targets, options)[0] ?? target;
 }
@@ -222,9 +196,7 @@ export function rowNumbers<T>(
   const away = (entry: RowEntry<T>) => (absent ? absent(entry.element.row) : 0);
   return {
     starts: entries.map(away),
-    targets: entries.map((entry) =>
-      entry.leaving ? away(entry) : read(entry.element.row),
-    ),
+    targets: entries.map((entry) => (entry.leaving ? away(entry) : read(entry.element.row))),
   };
 }
 
@@ -244,7 +216,7 @@ export function useTweenedRows<T extends { id: string }>(
   {
     absent,
     ...options
-  }: Pick<TweenOptions, "container"> & {
+  }: Pick<TweenOptions, 'container'> & {
     /** The number a row has while it is not there: where a new row starts and where a leaving row ends. 0 by default. */
     absent?: (row: T) => number;
   } = {},

@@ -1,4 +1,17 @@
-import { clientMessage, isPrivateChannel, isPusherPrivateChannel, jsonValue, MAX_SUBSCRIPTIONS_PER_CONNECTION, PROTOCOL_VERSION, pusherChannelData, pusherClientFrame, pusherFrame, pusherSubscribeData, pusherUnsubscribeData, subscriberTokenClaims } from '@internal/realtime-protocol';
+import {
+  clientMessage,
+  isPrivateChannel,
+  isPusherPrivateChannel,
+  jsonValue,
+  MAX_SUBSCRIPTIONS_PER_CONNECTION,
+  PROTOCOL_VERSION,
+  pusherChannelData,
+  pusherClientFrame,
+  pusherFrame,
+  pusherSubscribeData,
+  pusherUnsubscribeData,
+  subscriberTokenClaims,
+} from '@internal/realtime-protocol';
 import { DurableObject } from 'cloudflare:workers';
 import type { Env } from '../env';
 import type { JsonValue } from '@internal/realtime-protocol';
@@ -30,7 +43,9 @@ function tryParseJson(value: string): JsonValue | undefined {
   try {
     const parsed = jsonValue.safeParse(JSON.parse(value));
     return parsed.success ? parsed.data : undefined;
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }
 
 interface ConnState {
@@ -46,9 +61,11 @@ interface ConnState {
 }
 
 function clientHost(request: Request): string {
-  return request.headers.get('cf-connecting-ip')
-    ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    ?? '';
+  return (
+    request.headers.get('cf-connecting-ip') ??
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    ''
+  );
 }
 
 interface PresenceMember {
@@ -72,7 +89,10 @@ function minuteBuckets(timestamps: Array<number>, now: number): Array<number> {
   return buckets;
 }
 
-interface TimedCount { t: number; n: number }
+interface TimedCount {
+  t: number;
+  n: number;
+}
 
 function minuteSums(entries: Array<TimedCount>, now: number): Array<number> {
   const buckets = new Array<number>(TIMELINE_MINUTES).fill(0);
@@ -117,32 +137,52 @@ export class ApplicationDO extends DurableObject<Env> {
   }
 
   private ensureIndex(): void {
-    if (this.indexBuilt || this.drained) {return;}
+    if (this.indexBuilt || this.drained) {
+      return;
+    }
     this.indexBuilt = true;
     this.conns.clear();
     this.channelIndex.clear();
     this.presenceIndex.clear();
     for (const ws of this.ctx.getWebSockets()) {
       const att = readAttachment(ws);
-      if (!att) {continue;}
-      if (!this.appId && att.appId) {this.appId = att.appId;}
+      if (!att) {
+        continue;
+      }
+      if (!this.appId && att.appId) {
+        this.appId = att.appId;
+      }
       const state: ConnState = {
-        ws, connId: att.connId, subs: new Set(att.subs), mode: att.mode ?? 'rth', lastOp: new Map(),
-        connectedAt: att.connectedAt ?? 0, host: att.host ?? '', userAgent: att.userAgent ?? '',
+        ws,
+        connId: att.connId,
+        subs: new Set(att.subs),
+        mode: att.mode ?? 'rth',
+        lastOp: new Map(),
+        connectedAt: att.connectedAt ?? 0,
+        host: att.host ?? '',
+        userAgent: att.userAgent ?? '',
       };
-      if (att.members) {state.members = new Map(Object.entries(att.members));}
+      if (att.members) {
+        state.members = new Map(Object.entries(att.members));
+      }
       this.conns.set(att.connId, state);
       for (const ch of att.subs) {
         let set = this.channelIndex.get(ch);
-        if (!set) {this.channelIndex.set(ch, (set = new Set<string>()));}
+        if (!set) {
+          this.channelIndex.set(ch, (set = new Set<string>()));
+        }
         set.add(att.connId);
       }
       if (state.members) {
         for (const [ch, member] of state.members) {
           let chan = this.presenceIndex.get(ch);
-          if (!chan) {this.presenceIndex.set(ch, (chan = new Map<string, PresenceMember>()));}
+          if (!chan) {
+            this.presenceIndex.set(ch, (chan = new Map<string, PresenceMember>()));
+          }
           let entry = chan.get(member.id);
-          if (!entry) {chan.set(member.id, (entry = { info: member.info, conns: new Set() }));}
+          if (!entry) {
+            chan.set(member.id, (entry = { info: member.info, conns: new Set() }));
+          }
           entry.conns.add(att.connId);
         }
       }
@@ -151,29 +191,72 @@ export class ApplicationDO extends DurableObject<Env> {
 
   private appId: string | null = null;
 
+  // tokenSecret is read on every private-channel auth — cache it so the D1
+  // read stays off the subscribe hot path. Rotations call invalidateAppSecret;
+  // the TTL is a fallback for secrets rotated outside the admin API.
+  private secretCache: { value: string | null; fetchedAt: number } | null = null;
+  private static readonly SECRET_CACHE_TTL_MS = 5 * 60_000;
+
   private async appSecretKey(): Promise<string | null> {
-    if (!this.appId) {return null;}
+    if (!this.appId) {
+      return null;
+    }
+    if (
+      this.secretCache &&
+      Date.now() - this.secretCache.fetchedAt < ApplicationDO.SECRET_CACHE_TTL_MS
+    ) {
+      return this.secretCache.value;
+    }
     const { drizzle } = await import('drizzle-orm/d1');
     const { applications } = await import('../db/schema');
     const { eq } = await import('drizzle-orm');
-    const rows = await drizzle(this.env.DB).select({ s: applications.tokenSecret }).from(applications).where(eq(applications.id, this.appId)).limit(1);
-    return rows[0]?.s ?? null;
+    const rows = await drizzle(this.env.DB)
+      .select({ s: applications.tokenSecret })
+      .from(applications)
+      .where(eq(applications.id, this.appId))
+      .limit(1);
+    this.secretCache = { value: rows[0]?.s ?? null, fetchedAt: Date.now() };
+    return this.secretCache.value;
+  }
+
+  invalidateAppSecret(): void {
+    this.secretCache = null;
   }
 
   private removeChannelRef(channel: string, connId: string): void {
     const set = this.channelIndex.get(channel);
-    if (!set) {return;}
+    if (!set) {
+      return;
+    }
     set.delete(connId);
-    if (set.size === 0) {this.channelIndex.delete(channel);}
+    if (set.size === 0) {
+      this.channelIndex.delete(channel);
+    }
   }
 
-  private persistAttachment(state: ConnState, allowed: Array<string>, sub: string, appId?: string): void {
+  private persistAttachment(
+    state: ConnState,
+    allowed: Array<string>,
+    sub: string,
+    appId?: string,
+  ): void {
     const att: Attachment = {
-      v: 1, connId: state.connId, appId: appId ?? this.appId ?? '', subs: [...state.subs], allowed, sub,
-      connectedAt: state.connectedAt, host: state.host, userAgent: state.userAgent,
+      v: 1,
+      connId: state.connId,
+      appId: appId ?? this.appId ?? '',
+      subs: [...state.subs],
+      allowed,
+      sub,
+      connectedAt: state.connectedAt,
+      host: state.host,
+      userAgent: state.userAgent,
     };
-    if (state.mode === 'pusher') {att.mode = 'pusher';}
-    if (state.members?.size) {att.members = Object.fromEntries(state.members);}
+    if (state.mode === 'pusher') {
+      att.mode = 'pusher';
+    }
+    if (state.members?.size) {
+      att.members = Object.fromEntries(state.members);
+    }
     const size = new TextEncoder().encode(JSON.stringify(att)).length;
     if (size > MAX_ATTACHMENT_BYTES) {
       // Drop the conn from every index now; waiting for the close event would
@@ -183,10 +266,16 @@ export class ApplicationDO extends DurableObject<Env> {
         this.removePresenceMember(state, ch);
       }
       state.subs.clear();
-      if (this.conns.delete(state.connId)) {this.disconnectWindow.push(Date.now());}
+      if (this.conns.delete(state.connId)) {
+        this.disconnectWindow.push(Date.now());
+      }
       // Clear the stale claims too: a mid-close socket still lists in
       // getWebSockets() and a rebuild would resurrect it from its attachment.
-      try { state.ws.serializeAttachment(null); } catch { /* already closed */ }
+      try {
+        state.ws.serializeAttachment(null);
+      } catch {
+        /* already closed */
+      }
       state.ws.close(4009, 'attachment limit');
       return;
     }
@@ -212,21 +301,35 @@ export class ApplicationDO extends DurableObject<Env> {
         connId = `${r[0]}.${r[1]}`;
       } while (this.conns.has(connId));
       const state: ConnState = {
-        ws: server, connId, subs: new Set(), mode: 'pusher', lastOp: new Map(),
-        connectedAt: Date.now(), host: clientHost(request), userAgent: request.headers.get('user-agent') ?? '',
+        ws: server,
+        connId,
+        subs: new Set(),
+        mode: 'pusher',
+        lastOp: new Map(),
+        connectedAt: Date.now(),
+        host: clientHost(request),
+        userAgent: request.headers.get('user-agent') ?? '',
       };
       this.conns.set(connId, state);
       this.connectWindow.push(Date.now());
       this.drained = false;
       this.appId = appId;
       this.persistAttachment(state, [], '', appId);
-      this.send(server, JSON.stringify({ event: 'pusher:connection_established', data: JSON.stringify({ socket_id: connId, activity_timeout: 120 }) }));
+      this.send(
+        server,
+        JSON.stringify({
+          event: 'pusher:connection_established',
+          data: JSON.stringify({ socket_id: connId, activity_timeout: 120 }),
+        }),
+      );
       return new Response(null, { status: 101, webSocket: client });
     }
 
     const claims = request.headers.get('x-rth-claims') ?? '';
     const parsed = subscriberTokenClaims.safeParse(tryParseJson(claims));
-    if (!parsed.success) {return new Response('missing claims', { status: 401 });}
+    if (!parsed.success) {
+      return new Response('missing claims', { status: 401 });
+    }
 
     const pair = new WebSocketPair();
     const client = pair[0];
@@ -235,8 +338,14 @@ export class ApplicationDO extends DurableObject<Env> {
 
     const connId = `conn_${crypto.randomUUID()}`;
     const state: ConnState = {
-      ws: server, connId, subs: new Set(), mode: 'rth', lastOp: new Map(),
-      connectedAt: Date.now(), host: clientHost(request), userAgent: request.headers.get('user-agent') ?? '',
+      ws: server,
+      connId,
+      subs: new Set(),
+      mode: 'rth',
+      lastOp: new Map(),
+      connectedAt: Date.now(),
+      host: clientHost(request),
+      userAgent: request.headers.get('user-agent') ?? '',
     };
     this.conns.set(connId, state);
     this.connectWindow.push(Date.now());
@@ -244,62 +353,116 @@ export class ApplicationDO extends DurableObject<Env> {
     this.appId = parsed.data.appId;
     this.persistAttachment(state, parsed.data.channels, parsed.data.sub, parsed.data.appId);
 
-    this.send(server, JSON.stringify({
-      type: 'connection.ready',
-      connectionId: connId,
-      protocol: PROTOCOL_VERSION,
-    }));
+    this.send(
+      server,
+      JSON.stringify({
+        type: 'connection.ready',
+        connectionId: connId,
+        protocol: PROTOCOL_VERSION,
+      }),
+    );
     return new Response(null, { status: 101, webSocket: client });
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     this.ensureIndex();
-    this.bytesIn.push({ t: Date.now(), n: typeof message === 'string' ? message.length : message.byteLength });
+    this.bytesIn.push({
+      t: Date.now(),
+      n: typeof message === 'string' ? message.length : message.byteLength,
+    });
     if (typeof message !== 'string') {
-      this.send(ws, JSON.stringify({ type: 'connection.error', error: { code: 'invalid_message', message: 'text frames only' } }));
+      this.send(
+        ws,
+        JSON.stringify({
+          type: 'connection.error',
+          error: { code: 'invalid_message', message: 'text frames only' },
+        }),
+      );
       return;
     }
     const connId = this.connIdFor(ws);
     const state = this.conns.get(connId);
-    if (!state) {return;}
-    if (state.mode === 'pusher') {return this.handlePusherMessage(state, message);}
+    if (!state) {
+      return;
+    }
+    if (state.mode === 'pusher') {
+      return this.handlePusherMessage(state, message);
+    }
 
     let raw: unknown;
-    try { raw = JSON.parse(message); } catch {
-      this.send(ws, JSON.stringify({ type: 'connection.error', error: { code: 'invalid_json', message: 'frame is not JSON' } }));
+    try {
+      raw = JSON.parse(message);
+    } catch {
+      this.send(
+        ws,
+        JSON.stringify({
+          type: 'connection.error',
+          error: { code: 'invalid_json', message: 'frame is not JSON' },
+        }),
+      );
       return;
     }
     const parsed = clientMessage.safeParse(raw);
     if (!parsed.success) {
-      this.send(ws, JSON.stringify({ type: 'connection.error', error: { code: 'invalid_message', message: 'unrecognized message' } }));
+      this.send(
+        ws,
+        JSON.stringify({
+          type: 'connection.error',
+          error: { code: 'invalid_message', message: 'unrecognized message' },
+        }),
+      );
       return;
     }
     const msg = parsed.data;
 
-    if (msg.type === 'subscribe') {await this.handleSubscribe(state, msg.channel, msg.requestId, msg.auth);}
-    else {this.handleUnsubscribe(state, msg.channel, msg.requestId);}
+    if (msg.type === 'subscribe') {
+      await this.handleSubscribe(state, msg.channel, msg.requestId, msg.auth);
+    } else {
+      this.handleUnsubscribe(state, msg.channel, msg.requestId);
+    }
   }
 
   private pusherError(state: ConnState, message: string): void {
-    this.send(state.ws, JSON.stringify({ event: 'pusher:error', data: JSON.stringify({ code: null, message }) }));
+    this.send(
+      state.ws,
+      JSON.stringify({ event: 'pusher:error', data: JSON.stringify({ code: null, message }) }),
+    );
   }
 
-  private pusherSubscriptionError(state: ConnState, channel: string, message: string, status = 403): void {
-    this.send(state.ws, JSON.stringify({
-      event: 'pusher:subscription_error',
-      channel,
-      data: JSON.stringify({ type: 'AuthError', error: message, status }),
-    }));
+  private pusherSubscriptionError(
+    state: ConnState,
+    channel: string,
+    message: string,
+    status = 403,
+  ): void {
+    this.send(
+      state.ws,
+      JSON.stringify({
+        event: 'pusher:subscription_error',
+        channel,
+        data: JSON.stringify({ type: 'AuthError', error: message, status }),
+      }),
+    );
   }
 
-  private async verifyChannelAuth(auth: string, channel: string, connId: string, channelData?: string): Promise<boolean> {
+  private async verifyChannelAuth(
+    auth: string,
+    channel: string,
+    connId: string,
+    channelData?: string,
+  ): Promise<boolean> {
     const secret = await this.appSecretKey();
-    if (!secret) {return false;}
+    if (!secret) {
+      return false;
+    }
     const idx = auth.indexOf(':');
     const key = idx === -1 ? '' : auth.slice(0, idx);
     const sig = idx === -1 ? '' : auth.slice(idx + 1);
-    if (key !== this.appId) {return false;}
-    const base = channelData !== undefined ? `${connId}:${channel}:${channelData}` : `${connId}:${channel}`;
+    if (key !== this.appId) {
+      return false;
+    }
+    const base =
+      channelData !== undefined ? `${connId}:${channel}:${channelData}` : `${connId}:${channel}`;
     const { hmacSha256, timingSafeEqual } = await import('../auth');
     const expected = await hmacSha256(secret, base);
     return sig.length > 0 && timingSafeEqual(sig.toLowerCase(), expected);
@@ -307,16 +470,22 @@ export class ApplicationDO extends DurableObject<Env> {
 
   private async handlePusherMessage(state: ConnState, message: string): Promise<void> {
     const parsed = pusherClientFrame.safeParse(tryParseJson(message));
-    if (!parsed.success) {return this.pusherError(state, 'invalid JSON');}
+    if (!parsed.success) {
+      return this.pusherError(state, 'invalid JSON');
+    }
     const { event, channel: frameChannel, data } = parsed.data;
-    if (typeof event !== 'string') {return this.pusherError(state, 'missing event');}
+    if (typeof event !== 'string') {
+      return this.pusherError(state, 'missing event');
+    }
 
     if (event === 'pusher:ping') {
       this.send(state.ws, JSON.stringify({ event: 'pusher:pong', data: '{}' }));
       return;
     }
     if (event === 'pusher:unsubscribe') {
-      const d = pusherUnsubscribeData.safeParse(typeof data === 'string' ? tryParseJson(data) : data);
+      const d = pusherUnsubscribeData.safeParse(
+        typeof data === 'string' ? tryParseJson(data) : data,
+      );
       if (d.success) {
         const channel = d.data.channel;
         state.lastOp.set(channel, 'unsub');
@@ -332,7 +501,9 @@ export class ApplicationDO extends DurableObject<Env> {
     if (event === 'pusher:subscribe') {
       const d = typeof data === 'string' ? tryParseJson(data) : data;
       const sub = pusherSubscribeData.safeParse(d);
-      if (!sub.success) {return this.pusherError(state, 'invalid subscribe data');}
+      if (!sub.success) {
+        return this.pusherError(state, 'invalid subscribe data');
+      }
       const { channel, auth, channel_data } = sub.data;
       state.lastOp.set(channel, 'sub');
 
@@ -344,14 +515,25 @@ export class ApplicationDO extends DurableObject<Env> {
         if (!auth || !(await this.verifyChannelAuth(auth, channel, state.connId, channel_data))) {
           return this.pusherSubscriptionError(state, channel, 'Auth for subscription failed');
         }
-        if (this.conns.get(state.connId) !== state || state.lastOp.get(channel) !== 'sub') {return;}
+        if (this.conns.get(state.connId) !== state || state.lastOp.get(channel) !== 'sub') {
+          return;
+        }
       }
       let member: { id: string; info: unknown } | undefined;
       if (isPresence) {
-        if (!channel_data) {return this.pusherSubscriptionError(state, channel, 'channel_data is required for presence channels', 400);}
+        if (!channel_data) {
+          return this.pusherSubscriptionError(
+            state,
+            channel,
+            'channel_data is required for presence channels',
+            400,
+          );
+        }
         try {
           const parsed = pusherChannelData.safeParse(JSON.parse(channel_data));
-          if (!parsed.success) {return this.pusherSubscriptionError(state, channel, 'invalid channel_data', 400);}
+          if (!parsed.success) {
+            return this.pusherSubscriptionError(state, channel, 'invalid channel_data', 400);
+          }
           member = { id: parsed.data.user_id, info: parsed.data.user_info };
         } catch {
           return this.pusherSubscriptionError(state, channel, 'invalid channel_data', 400);
@@ -363,27 +545,49 @@ export class ApplicationDO extends DurableObject<Env> {
       state.subs.add(channel);
       this.subscribeWindow.push(Date.now());
       let set = this.channelIndex.get(channel);
-      if (!set) {this.channelIndex.set(channel, (set = new Set<string>()));}
+      if (!set) {
+        this.channelIndex.set(channel, (set = new Set<string>()));
+      }
       set.add(state.connId);
-      if (member) {this.addPresenceMember(state, channel, member);}
+      if (member) {
+        this.addPresenceMember(state, channel, member);
+      }
       const att = readAttachment(state.ws);
       this.persistAttachment(state, att?.allowed ?? [], att?.sub ?? '');
       this.send(state.ws, this.subscriptionSucceededFrame(state, channel));
       return;
     }
     if (event.startsWith('client-')) {
-      if (typeof frameChannel === 'string' && isPusherPrivateChannel(frameChannel) && state.subs.has(frameChannel)) {
+      if (
+        typeof frameChannel === 'string' &&
+        isPusherPrivateChannel(frameChannel) &&
+        state.subs.has(frameChannel)
+      ) {
         const member = state.members?.get(frameChannel);
         const frame = member
-          ? JSON.stringify({ event, channel: frameChannel, user_id: member.id, data: JSON.stringify(data ?? {}) })
+          ? JSON.stringify({
+              event,
+              channel: frameChannel,
+              user_id: member.id,
+              data: JSON.stringify(data ?? {}),
+            })
           : pusherFrame(event, frameChannel, data);
         const targets = this.channelIndex.get(frameChannel);
         if (targets) {
           for (const id of targets) {
-            if (id === state.connId) {continue;}
+            if (id === state.connId) {
+              continue;
+            }
             const t = this.conns.get(id);
-            if (!t) { targets.delete(id); continue; }
-            try { this.send(t.ws, frame); } catch { this.dropConnection(t); }
+            if (!t) {
+              targets.delete(id);
+              continue;
+            }
+            try {
+              this.send(t.ws, frame);
+            } catch {
+              this.dropConnection(t);
+            }
           }
         }
       }
@@ -393,63 +597,110 @@ export class ApplicationDO extends DurableObject<Env> {
 
   private subscriptionSucceededFrame(state: ConnState, channel: string): string {
     const member = state.members?.get(channel);
-    if (!member) {return pusherFrame('pusher_internal:subscription_succeeded', channel, {});}
+    if (!member) {
+      return pusherFrame('pusher_internal:subscription_succeeded', channel, {});
+    }
     const chan = this.presenceIndex.get(channel);
     const ids = [...(chan?.keys() ?? [])];
-    const hash = Object.fromEntries(Array.from(chan?.entries() ?? [], ([uid, m]) => [uid, m.info] as const));
+    const hash = Object.fromEntries(
+      Array.from(chan?.entries() ?? [], ([uid, m]) => [uid, m.info] as const),
+    );
     return pusherFrame('pusher_internal:subscription_succeeded', channel, {
       presence: { ids, hash, count: ids.length },
     });
   }
 
-  private addPresenceMember(state: ConnState, channel: string, member: { id: string; info: unknown }): void {
+  private addPresenceMember(
+    state: ConnState,
+    channel: string,
+    member: { id: string; info: unknown },
+  ): void {
     state.members ??= new Map();
     state.members.set(channel, member);
     let chan = this.presenceIndex.get(channel);
-    if (!chan) {this.presenceIndex.set(channel, (chan = new Map<string, PresenceMember>()));}
+    if (!chan) {
+      this.presenceIndex.set(channel, (chan = new Map<string, PresenceMember>()));
+    }
     const existing = chan.get(member.id);
     if (existing) {
       existing.conns.add(state.connId);
       return;
     }
     chan.set(member.id, { info: member.info, conns: new Set([state.connId]) });
-    const frame = pusherFrame('pusher_internal:member_added', channel, { user_id: member.id, user_info: member.info });
+    const frame = pusherFrame('pusher_internal:member_added', channel, {
+      user_id: member.id,
+      user_info: member.info,
+    });
     for (const id of this.channelIndex.get(channel) ?? []) {
-      if (id === state.connId) {continue;}
+      if (id === state.connId) {
+        continue;
+      }
       const t = this.conns.get(id);
-      if (!t) {continue;}
-      try { this.send(t.ws, frame); } catch { this.dropConnection(t); }
+      if (!t) {
+        continue;
+      }
+      try {
+        this.send(t.ws, frame);
+      } catch {
+        this.dropConnection(t);
+      }
     }
   }
 
   private removePresenceMember(state: ConnState, channel: string): void {
     const member = state.members?.get(channel);
-    if (!member) {return;}
+    if (!member) {
+      return;
+    }
     state.members?.delete(channel);
     const chan = this.presenceIndex.get(channel);
     const entry = chan?.get(member.id);
-    if (!chan || !entry) {return;}
+    if (!chan || !entry) {
+      return;
+    }
     entry.conns.delete(state.connId);
-    if (entry.conns.size > 0) {return;}
+    if (entry.conns.size > 0) {
+      return;
+    }
     chan.delete(member.id);
-    if (chan.size === 0) {this.presenceIndex.delete(channel);}
+    if (chan.size === 0) {
+      this.presenceIndex.delete(channel);
+    }
     const frame = pusherFrame('pusher_internal:member_removed', channel, { user_id: member.id });
     for (const id of this.channelIndex.get(channel) ?? []) {
       const t = this.conns.get(id);
-      if (!t) {continue;}
-      try { this.send(t.ws, frame); } catch { this.dropConnection(t); }
+      if (!t) {
+        continue;
+      }
+      try {
+        this.send(t.ws, frame);
+      } catch {
+        this.dropConnection(t);
+      }
     }
   }
 
-  private async handleSubscribe(state: ConnState, channel: string, requestId: string, auth?: string): Promise<void> {
+  private async handleSubscribe(
+    state: ConnState,
+    channel: string,
+    requestId: string,
+    auth?: string,
+  ): Promise<void> {
     const fail = (code: string, message: string) =>
-      this.send(state.ws, JSON.stringify({
-        type: 'subscription.failed', requestId, channel,
-        error: { code, message },
-      }));
+      this.send(
+        state.ws,
+        JSON.stringify({
+          type: 'subscription.failed',
+          requestId,
+          channel,
+          error: { code, message },
+        }),
+      );
 
     state.lastOp.set(channel, 'sub');
-    if (channel.startsWith('presence:')) {return fail('unsupported', 'presence channels are not supported');}
+    if (channel.startsWith('presence:')) {
+      return fail('unsupported', 'presence channels are not supported');
+    }
     if (isPrivateChannel(channel)) {
       const att = readAttachment(state.ws);
       const claimed = !!att && att.allowed.includes(channel);
@@ -459,8 +710,11 @@ export class ApplicationDO extends DurableObject<Env> {
         const sig = idx === -1 ? '' : auth.slice(idx + 1);
         const { hmacSha256, timingSafeEqual } = await import('../auth');
         const expected = secret ? await hmacSha256(secret, `${state.connId}:${channel}`) : '';
-        const ok = secret !== null && sig.length > 0 && timingSafeEqual(sig.toLowerCase(), expected);
-        if (!ok) {return fail('auth_failed', 'bad channel auth signature');}
+        const ok =
+          secret !== null && sig.length > 0 && timingSafeEqual(sig.toLowerCase(), expected);
+        if (!ok) {
+          return fail('auth_failed', 'bad channel auth signature');
+        }
       } else if (!claimed) {
         return fail('forbidden', 'channel not allowed by token');
       }
@@ -472,12 +726,16 @@ export class ApplicationDO extends DurableObject<Env> {
       this.send(state.ws, JSON.stringify({ type: 'subscription.succeeded', requestId, channel }));
       return;
     }
-    if (state.subs.size >= MAX_SUBSCRIPTIONS_PER_CONNECTION) {return fail('limit', 'too many subscriptions');}
+    if (state.subs.size >= MAX_SUBSCRIPTIONS_PER_CONNECTION) {
+      return fail('limit', 'too many subscriptions');
+    }
 
     state.subs.add(channel);
     this.subscribeWindow.push(Date.now());
     let set = this.channelIndex.get(channel);
-    if (!set) {this.channelIndex.set(channel, (set = new Set<string>()));}
+    if (!set) {
+      this.channelIndex.set(channel, (set = new Set<string>()));
+    }
     set.add(state.connId);
     const att = readAttachment(state.ws);
     this.persistAttachment(state, att?.allowed ?? [], att?.sub ?? '');
@@ -490,14 +748,25 @@ export class ApplicationDO extends DurableObject<Env> {
     this.removeChannelRef(channel, state.connId);
     const att = readAttachment(state.ws);
     this.persistAttachment(state, att?.allowed ?? [], att?.sub ?? '');
-    this.send(state.ws, JSON.stringify({ type: 'subscription.succeeded', requestId, channel, op: 'unsubscribe' }));
+    this.send(
+      state.ws,
+      JSON.stringify({ type: 'subscription.succeeded', requestId, channel, op: 'unsubscribe' }),
+    );
   }
 
-  async publishEvent(channel: string, event: string, data: unknown, excludeConnId?: string): Promise<{ eventId: string; delivered: number }> {
+  async publishEvent(
+    channel: string,
+    event: string,
+    data: unknown,
+    excludeConnId?: string,
+  ): Promise<{ eventId: string; delivered: number }> {
     this.ensureIndex();
     const now = Date.now();
     this.publishWindow = this.publishWindow.filter((t) => now - t < TIMELINE_WINDOW_MS);
-    if (this.publishWindow.reduce((n, t) => (now - t < 60_000 ? n + 1 : n), 0) >= PUBLISH_LIMIT_PER_MINUTE) {
+    if (
+      this.publishWindow.reduce((n, t) => (now - t < 60_000 ? n + 1 : n), 0) >=
+      PUBLISH_LIMIT_PER_MINUTE
+    ) {
       throw new Error('rate_limited');
     }
     this.publishWindow.push(now);
@@ -510,9 +779,14 @@ export class ApplicationDO extends DurableObject<Env> {
     let delivered = 0;
     if (targets) {
       for (const connId of targets) {
-        if (connId === excludeConnId) {continue;}
+        if (connId === excludeConnId) {
+          continue;
+        }
         const state = this.conns.get(connId);
-        if (!state) { targets.delete(connId); continue; }
+        if (!state) {
+          targets.delete(connId);
+          continue;
+        }
         try {
           this.send(state.ws, state.mode === 'pusher' ? pusherEventFrame : rthFrame);
           delivered++;
@@ -528,20 +802,30 @@ export class ApplicationDO extends DurableObject<Env> {
   async channelInfo(): Promise<Record<string, number>> {
     this.ensureIndex();
     const out: Record<string, number> = {};
-    for (const [ch, set] of this.channelIndex) {out[ch] = set.size;}
+    for (const [ch, set] of this.channelIndex) {
+      out[ch] = set.size;
+    }
     return out;
   }
 
   async stats(): Promise<{
-    bandwidthInTimeline: Array<number>; bandwidthOutTimeline: Array<number>;
-    channels: number; connections: number; connectionsTimeline: Array<number>;
-    deliveredTimeline: Array<number>; disconnectionsTimeline: Array<number>;
-    eventsPerMinute: number; eventsTimeline: Array<number>; presenceMembers: number;
-    subscribers: number; subscriptionsTimeline: Array<number>;
+    bandwidthInTimeline: Array<number>;
+    bandwidthOutTimeline: Array<number>;
+    channels: number;
+    connections: number;
+    connectionsTimeline: Array<number>;
+    deliveredTimeline: Array<number>;
+    disconnectionsTimeline: Array<number>;
+    eventsPerMinute: number;
+    eventsTimeline: Array<number>;
+    presenceMembers: number;
+    subscribers: number;
+    subscriptionsTimeline: Array<number>;
   }> {
     this.ensureIndex();
     const now = Date.now();
-    const fresh = (e: { t: number } | number): boolean => now - (typeof e === 'number' ? e : e.t) < TIMELINE_WINDOW_MS;
+    const fresh = (e: { t: number } | number): boolean =>
+      now - (typeof e === 'number' ? e : e.t) < TIMELINE_WINDOW_MS;
     this.publishWindow = this.publishWindow.filter(fresh);
     this.connectWindow = this.connectWindow.filter(fresh);
     this.disconnectWindow = this.disconnectWindow.filter(fresh);
@@ -550,9 +834,13 @@ export class ApplicationDO extends DurableObject<Env> {
     this.bytesOut = this.bytesOut.filter(fresh);
     this.deliveredWindow = this.deliveredWindow.filter(fresh);
     let subscribers = 0;
-    for (const set of this.channelIndex.values()) {subscribers += set.size;}
+    for (const set of this.channelIndex.values()) {
+      subscribers += set.size;
+    }
     let presenceMembers = 0;
-    for (const chan of this.presenceIndex.values()) {presenceMembers += chan.size;}
+    for (const chan of this.presenceIndex.values()) {
+      presenceMembers += chan.size;
+    }
     const eventsTimeline = minuteBuckets(this.publishWindow, now);
     const connectionsTimeline = minuteBuckets(this.connectWindow, now);
     return {
@@ -571,10 +859,17 @@ export class ApplicationDO extends DurableObject<Env> {
     };
   }
 
-  async connections(): Promise<Array<{
-    channels: Array<string>; connId: string; connectedAt: number;
-    host: string; mode: string; sub: string; userAgent: string;
-  }>> {
+  async connections(): Promise<
+    Array<{
+      channels: Array<string>;
+      connId: string;
+      connectedAt: number;
+      host: string;
+      mode: string;
+      sub: string;
+      userAgent: string;
+    }>
+  > {
     this.ensureIndex();
     return [...this.conns.values()].map((state) => ({
       channels: [...state.subs],
@@ -598,23 +893,43 @@ export class ApplicationDO extends DurableObject<Env> {
       this.removePresenceMember(state, ch);
     }
     state.subs.clear();
-    if (this.conns.delete(state.connId)) {this.disconnectWindow.push(Date.now());}
+    if (this.conns.delete(state.connId)) {
+      this.disconnectWindow.push(Date.now());
+    }
     // Clear the stale claims before closing: while the socket still lists in
     // getWebSockets(), a rebuild would resurrect it from its attachment.
-    try { state.ws.serializeAttachment(null); } catch { /* already closed */ }
-    try { state.ws.close(1011, 'slow consumer'); } catch { /* already closed */ }
+    try {
+      state.ws.serializeAttachment(null);
+    } catch {
+      /* already closed */
+    }
+    try {
+      state.ws.close(1011, 'slow consumer');
+    } catch {
+      /* already closed */
+    }
   }
 
   async disconnectAll(reason: string): Promise<{ closed: number }> {
     this.ensureIndex();
     let closed = 0;
     for (const ws of this.ctx.getWebSockets()) {
-      try { ws.serializeAttachment(null); } catch { /* ignore */ }
-      try { ws.close(4001, reason); closed++; } catch { /* ignore */ }
+      try {
+        ws.serializeAttachment(null);
+      } catch {
+        /* ignore */
+      }
+      try {
+        ws.close(4001, reason);
+        closed++;
+      } catch {
+        /* ignore */
+      }
     }
     this.conns.clear();
     this.channelIndex.clear();
     this.presenceIndex.clear();
+    this.secretCache = null;
     // Drained: closing sockets still appear in getWebSockets() with stale
     // attachments — blocked from resurrecting into the index by ensureIndex.
     this.indexBuilt = true;
@@ -631,7 +946,9 @@ export class ApplicationDO extends DurableObject<Env> {
         this.removeChannelRef(ch, connId);
         this.removePresenceMember(state, ch);
       }
-      if (this.conns.delete(connId)) {this.disconnectWindow.push(Date.now());}
+      if (this.conns.delete(connId)) {
+        this.disconnectWindow.push(Date.now());
+      }
     }
   }
 

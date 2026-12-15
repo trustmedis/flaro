@@ -1,15 +1,10 @@
-"use client";
+'use client';
 
-import {
-  animate,
-  motion,
-  useMotionValue,
-  type MotionValue,
-} from "motion/react";
-import * as React from "react";
+import { animate, motion, useMotionValue, type MotionValue } from 'motion/react';
+import * as React from 'react';
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { measureTiming } from "./motion-presence";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { measureTiming } from './motion-presence';
 
 /**
  * Something that follows a target: the crosshair of a chart that glides to the
@@ -23,9 +18,9 @@ import { measureTiming } from "./motion-presence";
  */
 
 /** The token the pointer's followers take: the crosshair, the dots and the pill of a chart. */
-export const FOLLOW_DURATION = "--motion-duration-follow";
+export const FOLLOW_DURATION = '--motion-duration-follow';
 /** The token a card takes that trails them, so it visibly lags the item it belongs to. */
-export const FOLLOW_TRAIL_DURATION = "--motion-duration-follow-trail";
+export const FOLLOW_TRAIL_DURATION = '--motion-duration-follow-trail';
 
 /** A spring that Motion's `animate` takes: stiffness and damping instead of a duration, so a value that is sent to a new target on the way keeps its speed. */
 export type FollowSpring = {
@@ -34,7 +29,7 @@ export type FollowSpring = {
   restDelta: number;
   restSpeed: number;
   stiffness: number;
-  type: "spring";
+  type: 'spring';
 };
 
 /**
@@ -55,12 +50,12 @@ export function followSpring(seconds: number): FollowSpring {
     restDelta: 0.01,
     restSpeed: 0.1,
     stiffness: frequency * frequency,
-    type: "spring",
+    type: 'spring',
   };
 }
 
 /** How a change of the target is shown. */
-export type FollowMode = "glide" | "jump";
+export type FollowMode = 'glide' | 'jump';
 
 /**
  * A follower glides only while it is active and was active before: one that
@@ -79,7 +74,7 @@ export function followMode({
   seconds: number;
   wasActive: boolean;
 }): FollowMode {
-  return active && wasActive && !reduced && seconds > 0 ? "glide" : "jump";
+  return active && wasActive && !reduced && seconds > 0 ? 'glide' : 'jump';
 }
 
 /**
@@ -93,7 +88,7 @@ export function startFollow(
   mode: FollowMode,
   seconds: number,
 ): (() => void) | undefined {
-  if (mode === "jump") {
+  if (mode === 'jump') {
     value.jump(target);
     return undefined;
   }
@@ -123,11 +118,7 @@ export type FollowValueOptions = {
  */
 export function useFollowValue(
   target: number,
-  {
-    active = true,
-    container,
-    duration = FOLLOW_DURATION,
-  }: FollowValueOptions = {},
+  { active = true, container, duration = FOLLOW_DURATION }: FollowValueOptions = {},
 ): MotionValue<number> {
   const reduced = useReducedMotionPreference();
   const value = useMotionValue(target);
@@ -136,11 +127,9 @@ export function useFollowValue(
   React.useLayoutEffect(() => {
     const seconds =
       (
-        measureTiming(
-          container?.current ?? null,
-          duration,
-          "--motion-ease-standard",
-        ) as { duration?: number }
+        measureTiming(container?.current ?? null, duration, '--motion-ease-standard') as {
+          duration?: number;
+        }
       ).duration ?? 0;
     const mode = followMode({
       active,
@@ -167,7 +156,7 @@ export function bindDerived(
 ): () => void {
   const follow = (value: number) => target.set(derive()(value));
   follow(source.get());
-  return source.on("change", follow);
+  return source.on('change', follow);
 }
 
 /**
@@ -219,13 +208,10 @@ export function useFollowFrames(values: readonly MotionValue<number>[]): void {
   // The motion values are the same ones for as long as the component lives,
   // in a new array each render: the list is kept until one of them changes.
   const [watched, setWatched] = React.useState(values);
-  if (
-    values.length !== watched.length ||
-    values.some((value, index) => value !== watched[index])
-  )
+  if (values.length !== watched.length || values.some((value, index) => value !== watched[index]))
     setWatched(values);
   React.useEffect(() => {
-    const stops = watched.map((value) => value.on("change", render));
+    const stops = watched.map((value) => value.on('change', render));
     return () => {
       for (const stop of stops) stop();
     };

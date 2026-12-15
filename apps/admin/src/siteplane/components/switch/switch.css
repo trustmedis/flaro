@@ -17,8 +17,8 @@
   /* A switch before text centres on the first text line (rulebook I5): the
    * shared rule of the checkbox, radio and switch in design-rework.css. */
 
-  html[data-motion-reduce="true"] .sp-switch-motion,
-  html[data-motion-reduce="true"] .sp-switch-motion .sp-switch-thumb {
+  html[data-motion-reduce='true'] .sp-switch-motion,
+  html[data-motion-reduce='true'] .sp-switch-motion .sp-switch-thumb {
     animation: none;
     transition-delay: 0ms;
     transition-duration: 1ms;

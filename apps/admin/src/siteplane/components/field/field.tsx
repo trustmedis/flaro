@@ -1,30 +1,29 @@
-"use client";
+'use client';
 
-import { Field as FieldPrimitive } from "@base-ui/react/field";
-import { DEFAULT_VALIDITY_STATE } from "@base-ui/react/internals/field-constants";
-import { useFieldRootContext } from "@base-ui/react/internals/field-root-context";
-import { useFormContext } from "@base-ui/react/internals/form-context";
-import { LabelableProvider } from "@base-ui/react/internals/labelable-provider";
-import * as React from "react";
+import { Field as FieldPrimitive } from '@base-ui/react/field';
+import { DEFAULT_VALIDITY_STATE } from '@base-ui/react/internals/field-constants';
+import { useFieldRootContext } from '@base-ui/react/internals/field-root-context';
+import { useFormContext } from '@base-ui/react/internals/form-context';
+import { LabelableProvider } from '@base-ui/react/internals/labelable-provider';
+import * as React from 'react';
 
-import { useFormReset } from "../../system/form/use-form-reset";
-import { useMediaQuery } from "../../system/hooks/use-media-query";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { FieldHelp, hasFieldHelp } from "../input-group/field-status";
-import { MotionReveal } from "../motion";
-import { Tooltip, TooltipPopup } from "../tooltip";
+import { useFormReset } from '../../system/form/use-form-reset';
+import { useMediaQuery } from '../../system/hooks/use-media-query';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { FieldHelp, hasFieldHelp } from '../input-group/field-status';
+import { MotionReveal } from '../motion';
+import { Tooltip, TooltipPopup } from '../tooltip';
 import {
   type FieldErrorState,
   FieldErrorStateProvider,
   isFieldErrorShown,
   useFieldErrorState,
-} from "./field-error-presence";
+} from './field-error-presence';
 
-export type FieldLabelPlacement = "top" | "floating";
+export type FieldLabelPlacement = 'top' | 'floating';
 
-const FieldLabelPlacementContext =
-  React.createContext<FieldLabelPlacement>("top");
+const FieldLabelPlacementContext = React.createContext<FieldLabelPlacement>('top');
 
 /**
  * Where the enclosing Field draws its label: "top" above the control (the
@@ -83,7 +82,7 @@ export function Field({
   actionsRef,
   children,
   className,
-  labelPlacement = "top",
+  labelPlacement = 'top',
   onBlur,
   onFocus,
   ref,
@@ -95,8 +94,7 @@ export function Field({
   requiredIndicator?: boolean | undefined;
 }): React.ReactElement {
   const formValidationMode = useFormContext().validationMode;
-  const validatesOnBlur =
-    (props.validationMode ?? formValidationMode) === "onBlur";
+  const validatesOnBlur = (props.validationMode ?? formValidationMode) === 'onBlur';
   const actions = React.useRef<FieldPrimitive.Root.Actions | null>(null);
   // The caller's actionsRef reaches the same validate action.
   React.useImperativeHandle(
@@ -138,23 +136,21 @@ export function Field({
     if (!focused) return undefined;
     const document = fieldRef.current?.ownerDocument;
     if (!document) return undefined;
-    document.addEventListener("focusin", settle);
-    document.addEventListener("focusout", settle);
+    document.addEventListener('focusin', settle);
+    document.addEventListener('focusout', settle);
     return () => {
-      document.removeEventListener("focusin", settle);
-      document.removeEventListener("focusout", settle);
+      document.removeEventListener('focusin', settle);
+      document.removeEventListener('focusout', settle);
     };
   }, [focused, settle]);
   // The reset is cleared inside the Field root, where its state lives.
   const resetField = React.useRef<(() => void) | null>(null);
-  const formResetRef = useFormReset<HTMLDivElement>(undefined, () =>
-    resetField.current?.(),
-  );
+  const formResetRef = useFormReset<HTMLDivElement>(undefined, () => resetField.current?.());
   const setFieldRef = React.useCallback(
     (element: HTMLDivElement | null) => {
       fieldRef.current = element;
       formResetRef.current = element;
-      if (typeof ref === "function") ref(element);
+      if (typeof ref === 'function') ref(element);
       else if (ref) ref.current = element;
     },
     [formResetRef, ref],
@@ -168,16 +164,14 @@ export function Field({
           className={cn(
             // min-w-0: in a grid or flex form a Field never grows past its
             // track for a long value, such as a Select's nowrap trigger.
-            slotClass("field", props),
+            slotClass('field', props),
             // The gap is --field-gap, a kit default of 6 px that a Field whose
             // label holds a choice control refines (design-rework.css).
-            "flex min-w-0 flex-col items-start gap-(--field-gap)",
+            'flex min-w-0 flex-col items-start gap-(--field-gap)',
             className,
           )}
-          data-label-placement={
-            labelPlacement === "floating" ? "floating" : undefined
-          }
-          data-required-indicator={requiredIndicator ? "" : undefined}
+          data-label-placement={labelPlacement === 'floating' ? 'floating' : undefined}
+          data-required-indicator={requiredIndicator ? '' : undefined}
           data-slot="field"
           onBlur={(event) => {
             onBlur?.(event);
@@ -222,11 +216,11 @@ function FieldFormReset({
       form.submitAttemptedRef.current = false;
       for (const control of fieldElement.current?.querySelectorAll<
         HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >("input, select, textarea") ?? [])
-        control.setCustomValidity("");
+      >('input, select, textarea') ?? [])
+        control.setCustomValidity('');
       field.setValidityData((data) => ({
         ...data,
-        error: "",
+        error: '',
         errors: [],
         state: DEFAULT_VALIDITY_STATE,
         value: data.initialValue,
@@ -270,16 +264,12 @@ export function FieldLabel({
   const placement = useFieldLabelPlacement();
   const label = (
     <FieldPrimitive.Label
-      className={cn(
-        slotClass("field-label", props),
-        "items-center gap-2",
-        className,
-      )}
+      className={cn(slotClass('field-label', props), 'items-center gap-2', className)}
       data-slot="field-label"
       {...props}
     />
   );
-  if (!hasFieldHelp(tooltip) || placement === "floating") return label;
+  if (!hasFieldHelp(tooltip) || placement === 'floating') return label;
   return (
     <span className="sp-field-label-row" data-slot="field-label-row">
       {label}
@@ -296,7 +286,7 @@ export function FieldItem({
 }: WithStringClassName<FieldPrimitive.Item.Props>): React.ReactElement {
   return (
     <FieldPrimitive.Item
-      className={cn(slotClass("field-item", props), "flex", className)}
+      className={cn(slotClass('field-item', props), 'flex', className)}
       data-slot="field-item"
       {...props}
     />
@@ -314,18 +304,14 @@ export function FieldDescription({
 }: WithStringClassName<FieldPrimitive.Description.Props>): React.ReactElement {
   return (
     <FieldPrimitive.Description
-      className={cn(
-        slotClass("field-description", props),
-        "text-muted-foreground",
-        className,
-      )}
+      className={cn(slotClass('field-description', props), 'text-muted-foreground', className)}
       data-slot="field-description"
       {...props}
     />
   );
 }
 
-export type FieldErrorVariant = "inline" | "tooltip";
+export type FieldErrorVariant = 'inline' | 'tooltip';
 
 /**
  * The message of a failed validation. It expands with a fade when it appears
@@ -357,10 +343,9 @@ export function FieldError({
 }): React.ReactElement {
   const state = useFieldErrorState();
   const placement = useFieldLabelPlacement();
-  const resolvedVariant =
-    variant ?? (placement === "floating" ? "tooltip" : "inline");
+  const resolvedVariant = variant ?? (placement === 'floating' ? 'tooltip' : 'inline');
 
-  if (resolvedVariant === "tooltip")
+  if (resolvedVariant === 'tooltip')
     return (
       <FieldErrorTooltip
         className={className}
@@ -371,10 +356,7 @@ export function FieldError({
     );
 
   return (
-    <MotionReveal
-      className="-mt-(--field-gap)"
-      open={isFieldErrorShown(match, state)}
-    >
+    <MotionReveal className="-mt-(--field-gap)" open={isFieldErrorShown(match, state)}>
       <FieldErrorStateProvider {...state}>
         {/* The motion component decides whether the error is shown, so the
             element itself always is. */}
@@ -383,8 +365,8 @@ export function FieldError({
             // Its text and its start padding are the description's, which
             // follow the size of the Field's control and its choice indent
             // (design-rework.css).
-            slotClass("field-error", props),
-            "pt-(--field-gap) text-destructive-foreground",
+            slotClass('field-error', props),
+            'pt-(--field-gap) text-destructive-foreground',
             className,
           )}
           data-slot="field-error"
@@ -398,11 +380,11 @@ export function FieldError({
 
 /** Parts of a Field that are not its control. */
 const fieldParts = new Set([
-  "field-error-anchor",
-  "field-error-description",
-  "field-description",
-  "field-label",
-  "motion-reveal",
+  'field-error-anchor',
+  'field-error-description',
+  'field-description',
+  'field-label',
+  'motion-reveal',
 ]);
 
 /**
@@ -416,8 +398,8 @@ function fieldControlOf(element: Element | null): Element | null {
   for (const child of Array.from(field.children)) {
     if (
       child instanceof HTMLInputElement ||
-      child.hasAttribute("hidden") ||
-      fieldParts.has(child.getAttribute("data-slot") ?? "")
+      child.hasAttribute('hidden') ||
+      fieldParts.has(child.getAttribute('data-slot') ?? '')
     )
       continue;
     return child;
@@ -453,12 +435,9 @@ function FieldErrorTooltip({
   const bubbleProps = { ...props, id: undefined };
   const anchorRef = React.useRef<HTMLSpanElement>(null);
   const focused = React.useContext(FieldFocusContext);
-  const beside = useMediaQuery("sm");
+  const beside = useMediaQuery('sm');
   const [heldState, setHeldState] = React.useState(state);
-  if (
-    shown &&
-    (heldState.field !== state.field || heldState.form !== state.form)
-  )
+  if (shown && (heldState.field !== state.field || heldState.form !== state.form))
     setHeldState(state);
 
   return (
@@ -472,7 +451,7 @@ function FieldErrorTooltip({
       />
       {shown ? (
         <FieldPrimitive.Error
-          className={cn(slotClass("field-error-description", props), "sr-only")}
+          className={cn(slotClass('field-error-description', props), 'sr-only')}
           data-slot="field-error-description"
           match
           {...props}
@@ -480,11 +459,11 @@ function FieldErrorTooltip({
       ) : null}
       <Tooltip open={shown && focused}>
         <TooltipPopup
-          align={beside ? "center" : "start"}
+          align={beside ? 'center' : 'start'}
           anchor={() => fieldControlOf(anchorRef.current)}
           arrow
           interactive={false}
-          side={beside ? "inline-end" : "bottom"}
+          side={beside ? 'inline-end' : 'bottom'}
           tone="error"
         >
           <FieldErrorStateProvider {...heldState}>
@@ -493,10 +472,7 @@ function FieldErrorTooltip({
             <LabelableProvider>
               <FieldPrimitive.Error
                 aria-hidden="true"
-                className={cn(
-                  slotClass("field-error", undefined, bubbleProps.render),
-                  className,
-                )}
+                className={cn(slotClass('field-error', undefined, bubbleProps.render), className)}
                 data-slot="field-error"
                 data-variant="tooltip"
                 match
@@ -513,10 +489,8 @@ function FieldErrorTooltip({
 // Base UI's own Control type, with className narrowed to a string: its ref
 // still takes any HTMLElement, as a rendered textarea needs.
 export const FieldControl: React.ForwardRefExoticComponent<
-  WithStringClassName<Omit<FieldPrimitive.Control.Props, "ref">> &
-    React.RefAttributes<HTMLElement>
+  WithStringClassName<Omit<FieldPrimitive.Control.Props, 'ref'>> & React.RefAttributes<HTMLElement>
 > = FieldPrimitive.Control;
-export const FieldValidity: typeof FieldPrimitive.Validity =
-  FieldPrimitive.Validity;
+export const FieldValidity: typeof FieldPrimitive.Validity = FieldPrimitive.Validity;
 
 export { FieldPrimitive };

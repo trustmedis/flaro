@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { useSiteplaneMotionPreset } from "./siteplane-motion-provider";
+import { useSiteplaneMotionPreset } from './siteplane-motion-provider';
 
-const systemQuery = "(prefers-reduced-motion: reduce)";
+const systemQuery = '(prefers-reduced-motion: reduce)';
 
 /**
  * Reduced motion as the kit understands it: the system preference or
@@ -15,29 +15,25 @@ const systemQuery = "(prefers-reduced-motion: reduce)";
  * scope a portal carries along, it reads as reduced too.
  */
 export function readReducedMotion(element?: Element | null): boolean {
-  if (typeof document === "undefined") return false;
+  if (typeof document === 'undefined') return false;
   return (
-    document.documentElement.dataset.motionReduce === "true" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia(systemQuery).matches) ||
+    document.documentElement.dataset.motionReduce === 'true' ||
+    (typeof window.matchMedia === 'function' && window.matchMedia(systemQuery).matches) ||
     Boolean(element?.closest('[data-sp-motion="reduced"]'))
   );
 }
 
 function subscribe(onChange: () => void): () => void {
   const cleanups: Array<() => void> = [];
-  if (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function"
-  ) {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     const query = window.matchMedia(systemQuery);
-    query.addEventListener("change", onChange);
-    cleanups.push(() => query.removeEventListener("change", onChange));
+    query.addEventListener('change', onChange);
+    cleanups.push(() => query.removeEventListener('change', onChange));
   }
-  if (typeof MutationObserver !== "undefined") {
+  if (typeof MutationObserver !== 'undefined') {
     const observer = new MutationObserver(onChange);
     observer.observe(document.documentElement, {
-      attributeFilter: ["data-motion-reduce"],
+      attributeFilter: ['data-motion-reduce'],
       attributes: true,
     });
     cleanups.push(() => observer.disconnect());
@@ -59,10 +55,6 @@ function subscribe(onChange: () => void): () => void {
  */
 export function useReducedMotionPreference(): boolean {
   const preset = useSiteplaneMotionPreset();
-  const reduced = React.useSyncExternalStore(
-    subscribe,
-    readReducedMotion,
-    () => false,
-  );
-  return reduced || preset === "reduced";
+  const reduced = React.useSyncExternalStore(subscribe, readReducedMotion, () => false);
+  return reduced || preset === 'reduced';
 }

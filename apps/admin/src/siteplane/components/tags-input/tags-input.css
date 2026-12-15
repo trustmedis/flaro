@@ -43,7 +43,7 @@
 
   /* The text keeps 48 px, the least width of the text of Combobox chips, and
    * moves to a row of its own where less is left beside the tags. */
-  .sp-tags-input-area > .sp-base-input[data-profile="input-group"] .sp-input {
+  .sp-tags-input-area > .sp-base-input[data-profile='input-group'] .sp-input {
     flex: 1 1 var(--sp-rw-space-12);
   }
 
@@ -66,17 +66,17 @@
     margin-inline-end: calc((var(--sp-rw-space-6) - var(--sp-rw-space-4)) / -2);
   }
 
-  .sp-tags-input:has([aria-invalid="true"]) > .sp-field-status[data-alert] {
+  .sp-tags-input:has([aria-invalid='true']) > .sp-field-status[data-alert] {
     display: flex;
   }
 
-  .sp-tags-input:has([aria-invalid="true"])
+  .sp-tags-input:has([aria-invalid='true'])
     > .sp-field-status[data-alert]
     > .sp-input-invalid-icon {
     display: block;
   }
 
-  .sp-tags-input:has([aria-invalid="true"])
+  .sp-tags-input:has([aria-invalid='true'])
     > .sp-field-status[data-alert]
     > .sp-input-group-tooltip {
     display: none;

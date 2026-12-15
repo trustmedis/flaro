@@ -51,17 +51,13 @@
     white-space: nowrap;
   }
 
-  :where(
-    .sp-avatar-label-group[data-size="md"] .sp-avatar-label-group-subtitle
-  ) {
+  :where(.sp-avatar-label-group[data-size='md'] .sp-avatar-label-group-subtitle) {
     font-size: var(--sp-rw-font-14);
     line-height: var(--sp-rw-line-20);
   }
 
-  :where(.sp-avatar-label-group[data-size="lg"] .sp-avatar-label-group-title),
-  :where(
-    .sp-avatar-label-group[data-size="lg"] .sp-avatar-label-group-subtitle
-  ) {
+  :where(.sp-avatar-label-group[data-size='lg'] .sp-avatar-label-group-title),
+  :where(.sp-avatar-label-group[data-size='lg'] .sp-avatar-label-group-subtitle) {
     font-size: var(--sp-rw-font-16);
     line-height: var(--sp-rw-line-24);
   }

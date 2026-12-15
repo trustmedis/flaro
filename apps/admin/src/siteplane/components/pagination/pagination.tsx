@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   ArrowLeftIcon,
@@ -6,58 +6,51 @@ import {
   CaretLeftIcon,
   CaretRightIcon,
   DotsThreeIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import * as React from "react";
+} from '@phosphor-icons/react/dist/ssr';
+import * as React from 'react';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
   useSiteplaneUI,
-} from "../../system/provider/siteplane-ui-provider";
-import type { PaginationLabels } from "../../system/locale/messages";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import {
-  type Button,
-  type ButtonBaseProps,
-  type ButtonStandardProps,
-} from "../button";
-import { KitButton, type KitButtonProps } from "../button/button-internal";
+} from '../../system/provider/siteplane-ui-provider';
+import type { PaginationLabels } from '../../system/locale/messages';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { type Button, type ButtonBaseProps, type ButtonStandardProps } from '../button';
+import { KitButton, type KitButtonProps } from '../button/button-internal';
 
 const paginationIconSizeByControlSize = {
-  sm: "icon-sm",
-  md: "icon-md",
-  lg: "icon-lg",
-  xl: "icon-xl",
-} as const satisfies Record<
-  SiteplaneControlSize,
-  React.ComponentProps<typeof Button>["size"]
->;
+  sm: 'icon-sm',
+  md: 'icon-md',
+  lg: 'icon-lg',
+  xl: 'icon-xl',
+} as const satisfies Record<SiteplaneControlSize, React.ComponentProps<typeof Button>['size']>;
 
 export type { PaginationLabels };
 
 // Outside a Pagination the parts read the messages themselves (null here).
 const PaginationContext = React.createContext<{
   labels: PaginationLabels;
-  variant: NonNullable<PaginationProps["variant"]>;
+  variant: NonNullable<PaginationProps['variant']>;
 } | null>(null);
 
 /** The words and the variant of the Pagination around a part. */
 function usePagination(): {
   labels: PaginationLabels;
-  variant: NonNullable<PaginationProps["variant"]>;
+  variant: NonNullable<PaginationProps['variant']>;
 } {
-  const messages = useSiteplaneMessages("pagination");
+  const messages = useSiteplaneMessages('pagination');
   return (
     React.useContext(PaginationContext) ?? {
       labels: messages,
-      variant: "default",
+      variant: 'default',
     }
   );
 }
 
-export interface PaginationProps extends React.ComponentProps<"nav"> {
+export interface PaginationProps extends React.ComponentProps<'nav'> {
   animate?: boolean | undefined;
   /**
    * Replaces words of the parts for this Pagination, such as Previous and
@@ -65,7 +58,7 @@ export interface PaginationProps extends React.ComponentProps<"nav"> {
    * default).
    */
   labels?: Partial<PaginationLabels> | undefined;
-  variant?: "default" | "ghost" | undefined;
+  variant?: 'default' | 'ghost' | undefined;
 }
 
 export function Pagination({
@@ -73,25 +66,22 @@ export function Pagination({
   children,
   className,
   labels: labelsProp,
-  variant = "default",
+  variant = 'default',
   ...props
 }: PaginationProps): React.ReactElement {
-  const messages = useSiteplaneMessages("pagination");
-  const labels = React.useMemo(
-    () => ({ ...messages, ...labelsProp }),
-    [labelsProp, messages],
-  );
+  const messages = useSiteplaneMessages('pagination');
+  const labels = React.useMemo(() => ({ ...messages, ...labelsProp }), [labelsProp, messages]);
   const context = React.useMemo(() => ({ labels, variant }), [labels, variant]);
   return (
     <PaginationContext.Provider value={context}>
       <nav
         aria-label={labels.navigation}
         className={cn(
-          slotClass("pagination", props),
-          "mx-auto flex w-full justify-center",
+          slotClass('pagination', props),
+          'mx-auto flex w-full justify-center',
           className,
         )}
-        data-animate={animate ? undefined : "false"}
+        data-animate={animate ? undefined : 'false'}
         data-slot="pagination"
         data-variant={variant}
         {...props}
@@ -106,7 +96,7 @@ export function PaginationContent({
   className,
   ref,
   ...props
-}: React.ComponentProps<"ul">): React.ReactElement {
+}: React.ComponentProps<'ul'>): React.ReactElement {
   const listRef = React.useRef<HTMLUListElement>(null);
   React.useImperativeHandle(ref, () => listRef.current as HTMLUListElement);
   // The active fill sits under the current page's link. It is measured in one
@@ -126,23 +116,11 @@ export function PaginationContent({
       }
       const listRect = list.getBoundingClientRect();
       const activeRect = activeLink.getBoundingClientRect();
-      list.style.setProperty(
-        "--pagination-active-left",
-        `${activeRect.left - listRect.left}px`,
-      );
-      list.style.setProperty(
-        "--pagination-active-top",
-        `${activeRect.top - listRect.top}px`,
-      );
-      list.style.setProperty(
-        "--pagination-active-width",
-        `${activeRect.width}px`,
-      );
-      list.style.setProperty(
-        "--pagination-active-height",
-        `${activeRect.height}px`,
-      );
-      list.dataset.activeIndicator = "";
+      list.style.setProperty('--pagination-active-left', `${activeRect.left - listRect.left}px`);
+      list.style.setProperty('--pagination-active-top', `${activeRect.top - listRect.top}px`);
+      list.style.setProperty('--pagination-active-width', `${activeRect.width}px`);
+      list.style.setProperty('--pagination-active-height', `${activeRect.height}px`);
+      list.dataset.activeIndicator = '';
     };
     updateIndicator();
     const resizeObserver = new ResizeObserver(updateIndicator);
@@ -151,7 +129,7 @@ export function PaginationContent({
     // links or their text.
     const changeObserver = new MutationObserver(updateIndicator);
     changeObserver.observe(list, {
-      attributeFilter: ["data-active"],
+      attributeFilter: ['data-active'],
       attributes: true,
       characterData: true,
       childList: true,
@@ -166,8 +144,8 @@ export function PaginationContent({
   return (
     <ul
       className={cn(
-        slotClass("pagination-content", props),
-        "relative z-0 flex flex-row items-center gap-0.5 before:pointer-events-none before:absolute before:top-0 before:left-0 before:-z-1 before:h-(--pagination-active-height) before:w-(--pagination-active-width) before:translate-x-(--pagination-active-left) before:translate-y-(--pagination-active-top) before:opacity-0 data-[active-indicator]:before:opacity-100",
+        slotClass('pagination-content', props),
+        'relative z-0 flex flex-row items-center gap-0.5 before:pointer-events-none before:absolute before:top-0 before:left-0 before:-z-1 before:h-(--pagination-active-height) before:w-(--pagination-active-width) before:translate-x-(--pagination-active-left) before:translate-y-(--pagination-active-top) before:opacity-0 data-[active-indicator]:before:opacity-100',
         className,
       )}
       data-slot="pagination-content"
@@ -177,14 +155,12 @@ export function PaginationContent({
   );
 }
 
-export function PaginationItem(
-  props: React.ComponentProps<"li">,
-): React.ReactElement {
+export function PaginationItem(props: React.ComponentProps<'li'>): React.ReactElement {
   return (
     <li
       data-slot="pagination-item"
       {...props}
-      className={cn(slotClass("pagination-item", props), props.className)}
+      className={cn(slotClass('pagination-item', props), props.className)}
     />
   );
 }
@@ -198,9 +174,7 @@ export type PaginationLinkProps = ButtonStandardProps & PaginationActiveProps;
 
 type PaginationDirectionalProps = ButtonBaseProps & PaginationActiveProps;
 
-export function PaginationLink(
-  linkProps: PaginationLinkProps,
-): React.ReactElement {
+export function PaginationLink(linkProps: PaginationLinkProps): React.ReactElement {
   // Previous and Next pass the internal responsive-navigation profile through
   // KitPaginationLink, the same function with the wider props type.
   const { active, className, disabled, size, render, ...props } =
@@ -209,7 +183,7 @@ export function PaginationLink(
   const resolvedSize = size ?? paginationIconSizeByControlSize[controlSize];
   return (
     <KitButton
-      aria-current={active ? "page" : undefined}
+      aria-current={active ? 'page' : undefined}
       className={className}
       data-active={active}
       data-slot="pagination-link"
@@ -224,15 +198,9 @@ export function PaginationLink(
 
 type KitPaginationLinkProps = KitButtonProps & PaginationActiveProps;
 
-const KitPaginationLink = PaginationLink as (
-  props: KitPaginationLinkProps,
-) => React.ReactElement;
+const KitPaginationLink = PaginationLink as (props: KitPaginationLinkProps) => React.ReactElement;
 
-const linkVariants: ReadonlySet<string> = new Set([
-  "link",
-  "link-accent",
-  "link-destructive",
-]);
+const linkVariants: ReadonlySet<string> = new Set(['link', 'link-accent', 'link-destructive']);
 
 /**
  * Previous and Next. In the default Pagination they are links of their own,
@@ -251,13 +219,13 @@ function PaginationDirection({
   variant,
   ...props
 }: PaginationDirectionalProps & {
-  direction: "previous" | "next";
+  direction: 'previous' | 'next';
 }): React.ReactElement {
   const resolvedSize = useResolvedControlSize(size);
   const { labels, variant: paginationVariant } = usePagination();
-  const compact = paginationVariant === "ghost";
-  const resolvedVariant = variant ?? (compact ? "ghost" : "link");
-  const previous = direction === "previous";
+  const compact = paginationVariant === 'ghost';
+  const resolvedVariant = variant ?? (compact ? 'ghost' : 'link');
+  const previous = direction === 'previous';
   const Glyph = compact
     ? previous
       ? CaretLeftIcon
@@ -266,10 +234,7 @@ function PaginationDirection({
       ? ArrowLeftIcon
       : ArrowRightIcon;
   const glyph = (
-    <Glyph
-      aria-hidden="true"
-      className="in-data-[profile-mode=compact]:m-0 rtl:-scale-x-100"
-    />
+    <Glyph aria-hidden="true" className="in-data-[profile-mode=compact]:m-0 rtl:-scale-x-100" />
   );
   const word = (
     <span className="max-sm:hidden in-data-[profile-mode=compact]:hidden">
@@ -278,9 +243,9 @@ function PaginationDirection({
   );
   const children = previous ? [glyph, word] : [word, glyph];
   const shared = {
-    "aria-label": previous ? labels.previousPage : labels.nextPage,
+    'aria-label': previous ? labels.previousPage : labels.nextPage,
     className,
-    "data-direction": direction,
+    'data-direction': direction,
     size: resolvedSize,
     variant: resolvedVariant,
   };
@@ -295,7 +260,7 @@ function PaginationDirection({
     <KitPaginationLink
       {...shared}
       profile="responsive-navigation"
-      profileMode={compact ? "compact" : "responsive"}
+      profileMode={compact ? 'compact' : 'responsive'}
       {...props}
     >
       {children[0]}
@@ -304,15 +269,11 @@ function PaginationDirection({
   );
 }
 
-export function PaginationPrevious(
-  props: PaginationDirectionalProps,
-): React.ReactElement {
+export function PaginationPrevious(props: PaginationDirectionalProps): React.ReactElement {
   return <PaginationDirection {...props} direction="previous" />;
 }
 
-export function PaginationNext(
-  props: PaginationDirectionalProps,
-): React.ReactElement {
+export function PaginationNext(props: PaginationDirectionalProps): React.ReactElement {
   return <PaginationDirection {...props} direction="next" />;
 }
 
@@ -322,7 +283,7 @@ export function PaginationNext(
 export function PaginationEllipsis({
   className,
   ...props
-}: React.ComponentProps<"span">): React.ReactElement {
+}: React.ComponentProps<'span'>): React.ReactElement {
   const { labels } = usePagination();
   const { controlSize } = useSiteplaneUI();
   // The dots are decoration; the words after them say that pages are left
@@ -330,8 +291,8 @@ export function PaginationEllipsis({
   return (
     <span
       className={cn(
-        slotClass("pagination-ellipsis", props),
-        "flex shrink-0 items-center justify-center",
+        slotClass('pagination-ellipsis', props),
+        'flex shrink-0 items-center justify-center',
         className,
       )}
       data-size={controlSize}
@@ -356,7 +317,7 @@ export function PaginationStatus({
   page,
   total,
   ...props
-}: React.ComponentProps<"span"> & {
+}: React.ComponentProps<'span'> & {
   /** The current page, from 1, or an element that stands for it. */
   page: React.ReactNode;
   /** The number of pages. */
@@ -365,18 +326,18 @@ export function PaginationStatus({
   const { labels } = usePagination();
   return (
     <span
-      className={cn(slotClass("pagination-status", props), className)}
+      className={cn(slotClass('pagination-status', props), className)}
       data-slot="pagination-status"
       {...props}
     >
       {labels.pageStatus.split(/(\{page\}|\{total\})/).map((part, index) =>
-        part === "{page}" || part === "{total}" ? (
+        part === '{page}' || part === '{total}' ? (
           <span
             className="sp-pagination-status-value"
             data-slot="pagination-status-value"
             key={index}
           >
-            {part === "{page}" ? page : total}
+            {part === '{page}' ? page : total}
           </span>
         ) : (
           part

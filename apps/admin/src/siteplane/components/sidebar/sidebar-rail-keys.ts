@@ -1,8 +1,8 @@
 export type SidebarRailKeyAction =
-  | { type: "none" }
-  | { type: "open"; width?: number }
-  | { type: "resize"; width: number }
-  | { type: "toggle" };
+  | { type: 'none' }
+  | { type: 'open'; width?: number }
+  | { type: 'resize'; width: number }
+  | { type: 'toggle' };
 
 /** The step of an arrow key, a share of the provider's width. */
 export const sidebarRailKeyStep = 0.05;
@@ -40,22 +40,15 @@ export function sidebarRailKeyAction(
 ): SidebarRailKeyAction | null {
   const { expanded, max, min, physicalRight, step, width } = sidebar;
   const clamp = (value: number) => Math.min(max, Math.max(min, value));
-  const grow = physicalRight ? "ArrowLeft" : "ArrowRight";
-  const shrink = physicalRight ? "ArrowRight" : "ArrowLeft";
-  if (key === "Enter") return { type: "toggle" };
-  if (key === "End")
-    return expanded
-      ? { type: "resize", width: max }
-      : { type: "open", width: max };
-  if (key === "Home")
-    return expanded ? { type: "resize", width: min } : { type: "none" };
+  const grow = physicalRight ? 'ArrowLeft' : 'ArrowRight';
+  const shrink = physicalRight ? 'ArrowRight' : 'ArrowLeft';
+  if (key === 'Enter') return { type: 'toggle' };
+  if (key === 'End')
+    return expanded ? { type: 'resize', width: max } : { type: 'open', width: max };
+  if (key === 'Home') return expanded ? { type: 'resize', width: min } : { type: 'none' };
   if (key === grow)
-    return expanded
-      ? { type: "resize", width: clamp(width + step) }
-      : { type: "open" };
+    return expanded ? { type: 'resize', width: clamp(width + step) } : { type: 'open' };
   if (key === shrink)
-    return expanded
-      ? { type: "resize", width: clamp(width - step) }
-      : { type: "none" };
+    return expanded ? { type: 'resize', width: clamp(width - step) } : { type: 'none' };
   return null;
 }

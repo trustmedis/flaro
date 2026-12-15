@@ -54,6 +54,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/siteplane/components/select';
+import { Switch } from '@/siteplane/components/switch';
 import {
   Table,
   TableBody,
@@ -63,6 +64,7 @@ import {
   TableRow,
 } from '@/siteplane/components/table';
 import { api } from '../api';
+import { notify } from '../notify';
 import type { AdminApp, Credential } from '../api';
 import type { SecretValue } from './secret-dialog';
 
@@ -76,19 +78,32 @@ type AppDetail = { app: AdminApp; credentials: Array<Credential> };
 
 interface ApplicationsViewProps {
   apps: Array<AdminApp>;
-  refresh: () => Promise<void>;
   run: (fn: () => Promise<void>) => void;
   setSecret: (secret: SecretValue) => void;
   setActiveAppId: (id: string) => void;
 }
 
 function statusVariant(status: string): 'success' | 'error' | 'secondary' {
-  if (status === 'active') {return 'success';}
-  if (status === 'disabled' || status === 'revoked') {return 'error';}
+  if (status === 'active') {
+    return 'success';
+  }
+  if (status === 'disabled' || status === 'revoked') {
+    return 'error';
+  }
   return 'secondary';
 }
 
-function ConfirmDangerDialog({ confirmLabel, description, error, errorTitle, onConfirm, onOpenChange, open, pending, title }: {
+function ConfirmDangerDialog({
+  confirmLabel,
+  description,
+  error,
+  errorTitle,
+  onConfirm,
+  onOpenChange,
+  open,
+  pending,
+  title,
+}: {
   confirmLabel: string;
   description: ReactNode;
   error: string;
@@ -128,7 +143,14 @@ function ConfirmDangerDialog({ confirmLabel, description, error, errorTitle, onC
   );
 }
 
-function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret }: {
+function AppDetailDrawer({
+  detail,
+  onClose,
+  onRevoke,
+  onUpdated,
+  run,
+  setSecret,
+}: {
   detail: AppDetail | null;
   onClose: () => void;
   onRevoke: (credential: Credential) => void;
@@ -139,31 +161,51 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
   const appId = detail?.app.id;
 
   const newCredential = () => {
-    if (!appId) {return;}
+    if (!appId) {
+      return;
+    }
     run(async () => {
-      const r = await api<{ apiKey: string }>(
-        `/apps/${appId}/credentials`,
-        { method: 'POST', body: JSON.stringify({ scopes: ['events:publish'] }) },
-      );
+      const r = await api<{ apiKey: string }>(`/apps/${appId}/credentials`, {
+        method: 'POST',
+        body: JSON.stringify({ scopes: ['events:publish'] }),
+      });
       setSecret({ title: 'New API key', value: r.apiKey });
       onUpdated(await api<AppDetail>(`/apps/${appId}`));
+      notify.success('Credential created');
     });
   };
 
   const rotateSecret = () => {
-    if (!appId) {return;}
+    if (!appId) {
+      return;
+    }
     run(async () => {
-      const r = await api<{ tokenSecret: string }>(
-        `/apps/${appId}/token-secret`,
-        { method: 'POST' },
-      );
+      const r = await api<{ tokenSecret: string }>(`/apps/${appId}/token-secret`, {
+        method: 'POST',
+      });
       setSecret({ title: 'Rotated tokenSecret', value: r.tokenSecret });
+      notify.success('Token secret rotated — old tokens stop verifying immediately');
+    });
+  };
+
+  const toggleStatus = (enabled: boolean) => {
+    if (!appId) {
+      return;
+    }
+    run(async () => {
+      await api(`/apps/${appId}/${enabled ? 'enable' : 'disable'}`, { method: 'POST' });
+      onUpdated(await api<AppDetail>(`/apps/${appId}`));
+      notify.success(enabled ? 'Application enabled' : 'Application disabled');
     });
   };
 
   return (
     <DetailDrawer
-      onOpenChange={(open) => { if (!open) {onClose();} }}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
       open={detail !== null}
     >
       <DetailDrawerPopup>
@@ -191,24 +233,33 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
                 <DataListItem>
                   <DataListLabel>Status</DataListLabel>
                   <DataListValue>
-                    <Badge variant={statusVariant(detail.app.status)}>{detail.app.status}</Badge>
+                    <span className="flex items-center gap-2">
+                      <Switch
+                        aria-label="Enable application"
+                        checked={detail.app.status === 'active'}
+                        onCheckedChange={toggleStatus}
+                      />
+                      <Badge variant={statusVariant(detail.app.status)}>{detail.app.status}</Badge>
+                    </span>
                   </DataListValue>
                 </DataListItem>
                 <DataListItem>
                   <DataListLabel>Created</DataListLabel>
-                  <DataListValue>
-                    {new Date(detail.app.createdAt).toLocaleString()}
-                  </DataListValue>
+                  <DataListValue>{new Date(detail.app.createdAt).toLocaleString()}</DataListValue>
                 </DataListItem>
               </DataList>
 
               <h3 className="mt-5 mb-2 font-medium text-sm">Credentials</h3>
               <Table aria-label="Credentials" size="xs">
                 <TableHeader>
-                  <TableHead id="keyId" isRowHeader>Key ID</TableHead>
+                  <TableHead id="keyId" isRowHeader>
+                    Key ID
+                  </TableHead>
                   <TableHead id="scopes">Scopes</TableHead>
                   <TableHead id="status">Status</TableHead>
-                  <TableHead id="actions" align="end">Actions</TableHead>
+                  <TableHead id="actions" align="end">
+                    Actions
+                  </TableHead>
                 </TableHeader>
                 <TableBody
                   renderEmptyState={() => (
@@ -249,9 +300,7 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
               </Table>
             </DetailDrawerBody>
             <DetailDrawerFooter>
-              <Button onClick={newCredential}>
-                New credential
-              </Button>
+              <Button onClick={newCredential}>New credential</Button>
               <Button onClick={rotateSecret} variant="outline">
                 Rotate token secret
               </Button>
@@ -263,9 +312,8 @@ function AppDetailDrawer({ detail, onClose, onRevoke, onUpdated, run, setSecret 
   );
 }
 
-export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId }: ApplicationsViewProps) {
+export function ApplicationsView({ apps, run, setSecret, setActiveAppId }: ApplicationsViewProps) {
   const [detail, setDetail] = useState<AppDetail | null>(null);
-  const [disableTarget, setDisableTarget] = useState<AdminApp | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<Credential | null>(null);
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -290,28 +338,14 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
       });
       setSecret({ title: `tokenSecret for ${r.id}`, value: r.tokenSecret });
       form.reset();
+      notify.success(`Application ${r.id} created`);
     });
   }
 
-  function confirmDisable() {
-    if (!disableTarget) {return;}
-    setPending(true);
-    setActionError('');
-    void (async () => {
-      try {
-        await api(`/apps/${disableTarget.id}/disable`, { method: 'POST' });
-        setDisableTarget(null);
-        await refresh();
-      } catch (error) {
-        setActionError(error instanceof Error ? error.message : String(error));
-      } finally {
-        setPending(false);
-      }
-    })();
-  }
-
   function confirmRevoke() {
-    if (!revokeTarget || !detail) {return;}
+    if (!revokeTarget || !detail) {
+      return;
+    }
     const appId = detail.app.id;
     const keyId = revokeTarget.keyId;
     setPending(true);
@@ -321,6 +355,7 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
         await api(`/apps/${appId}/credentials/${keyId}/revoke`, { method: 'POST' });
         setDetail(await api<AppDetail>(`/apps/${appId}`));
         setRevokeTarget(null);
+        notify.success(`Credential ${keyId} revoked`);
       } catch (error) {
         setActionError(error instanceof Error ? error.message : String(error));
       } finally {
@@ -361,7 +396,9 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
                 </SelectPopup>
               </Select>
             </Field>
-            <Button type="submit" variant="accent">Create</Button>
+            <Button type="submit" variant="accent">
+              Create
+            </Button>
           </Form>
         </CardPanel>
       </Card>
@@ -378,11 +415,15 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
         <CardPanel className="overflow-clip rounded-b-[inherit] p-0">
           <Table aria-label="Applications">
             <TableHeader>
-              <TableHead id="id" isRowHeader>ID</TableHead>
+              <TableHead id="id" isRowHeader>
+                ID
+              </TableHead>
               <TableHead id="name">Name</TableHead>
               <TableHead id="environment">Environment</TableHead>
               <TableHead id="status">Status</TableHead>
-              <TableHead id="actions" align="end">Actions</TableHead>
+              <TableHead id="actions" align="end">
+                Actions
+              </TableHead>
             </TableHeader>
             <TableBody
               renderEmptyState={() => (
@@ -413,24 +454,9 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
                     <Badge variant={statusVariant(app.status)}>{app.status}</Badge>
                   </TableCell>
                   <TableCell align="end">
-                    <span className="flex justify-end gap-2">
-                      <Button
-                        onClick={() => manage(app)}
-                        size="xs"
-                        variant="outline"
-                      >
-                        Manage
-                      </Button>
-                      {app.status === 'active' ? (
-                        <Button
-                          onClick={() => { setActionError(''); setDisableTarget(app); }}
-                          size="xs"
-                          variant="outline-destructive"
-                        >
-                          Disable
-                        </Button>
-                      ) : null}
-                    </span>
+                    <Button onClick={() => manage(app)} size="xs" variant="outline">
+                      Manage
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -442,41 +468,31 @@ export function ApplicationsView({ apps, refresh, run, setSecret, setActiveAppId
       <AppDetailDrawer
         detail={detail}
         onClose={() => setDetail(null)}
-        onRevoke={(credential) => { setActionError(''); setRevokeTarget(credential); }}
+        onRevoke={(credential) => {
+          setActionError('');
+          setRevokeTarget(credential);
+        }}
         onUpdated={setDetail}
         run={run}
         setSecret={setSecret}
       />
 
       <ConfirmDangerDialog
-        confirmLabel="Disable"
-        description={(
-          <>
-            Subscribers and publishers of <span className="font-mono">{disableTarget?.id}</span> will
-            lose access. Credentials stay on record.
-          </>
-        )}
-        error={actionError}
-        errorTitle="Couldn't disable the application"
-        onConfirm={confirmDisable}
-        onOpenChange={(open) => { if (!open && !pending) {setDisableTarget(null);} }}
-        open={disableTarget !== null}
-        pending={pending}
-        title={`Disable ${disableTarget?.name}?`}
-      />
-
-      <ConfirmDangerDialog
         confirmLabel="Revoke"
-        description={(
+        description={
           <>
             Publishers using <span className="font-mono">{revokeTarget?.keyId}</span> will be
             rejected immediately. This can&apos;t be undone.
           </>
-        )}
+        }
         error={actionError}
         errorTitle="Couldn't revoke the credential"
         onConfirm={confirmRevoke}
-        onOpenChange={(open) => { if (!open && !pending) {setRevokeTarget(null);} }}
+        onOpenChange={(open) => {
+          if (!open && !pending) {
+            setRevokeTarget(null);
+          }
+        }}
         open={revokeTarget !== null}
         pending={pending}
         title="Revoke credential?"

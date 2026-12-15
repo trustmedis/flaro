@@ -8,19 +8,15 @@ export type ToastOffset =
       left?: number | string | undefined;
     };
 
-const edges = ["top", "right", "bottom", "left"] as const;
+const edges = ['top', 'right', 'bottom', 'left'] as const;
 
-function edgeProperties(
-  offset: ToastOffset | undefined,
-  prefix: string,
-): Record<string, string> {
+function edgeProperties(offset: ToastOffset | undefined, prefix: string): Record<string, string> {
   const properties: Record<string, string> = {};
   if (offset === undefined) return properties;
   for (const edge of edges) {
-    const value = typeof offset === "object" ? offset[edge] : offset;
+    const value = typeof offset === 'object' ? offset[edge] : offset;
     if (value === undefined) continue;
-    properties[`${prefix}-${edge}`] =
-      typeof value === "number" ? `${value}px` : value;
+    properties[`${prefix}-${edge}`] = typeof value === 'number' ? `${value}px` : value;
   }
   return properties;
 }
@@ -37,7 +33,7 @@ export function toastOffsetProperties(
   mobileOffset: ToastOffset | undefined,
 ): Record<string, string> {
   return {
-    ...edgeProperties(offset, "--toast-offset"),
-    ...edgeProperties(mobileOffset, "--toast-mobile-offset"),
+    ...edgeProperties(offset, '--toast-offset'),
+    ...edgeProperties(mobileOffset, '--toast-mobile-offset'),
   };
 }

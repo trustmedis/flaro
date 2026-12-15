@@ -24,14 +24,12 @@
    * it. */
   .animate-toast-success-odd,
   .animate-toast-success-even {
-    animation: toast-success var(--motion-duration-slow)
-      var(--motion-ease-toast-replay);
+    animation: toast-success var(--motion-duration-slow) var(--motion-ease-toast-replay);
   }
 
   .animate-toast-error-odd,
   .animate-toast-error-even {
-    animation: toast-error calc(var(--motion-duration-slow) * 0.875)
-      var(--motion-ease-toast-replay);
+    animation: toast-error calc(var(--motion-duration-slow) * 0.875) var(--motion-ease-toast-replay);
   }
 
   @keyframes toast-success {
@@ -90,26 +88,26 @@
     }
   }
 
-  html[data-motion-reduce="true"] .sp-toast-replay-motion,
-  [data-sp-motion="reduced"] .sp-toast-replay-motion {
+  html[data-motion-reduce='true'] .sp-toast-replay-motion,
+  [data-sp-motion='reduced'] .sp-toast-replay-motion {
     animation: none;
     transition: none;
   }
 
   /* The viewport portals out of a SiteplaneMotionProvider and carries its preset. */
-  html[data-motion-reduce="true"] .sp-toast-viewport,
-  [data-sp-motion="reduced"] .sp-toast-viewport,
-  .sp-toast-viewport[data-sp-motion="reduced"] {
+  html[data-motion-reduce='true'] .sp-toast-viewport,
+  [data-sp-motion='reduced'] .sp-toast-viewport,
+  .sp-toast-viewport[data-sp-motion='reduced'] {
     transition: none;
   }
 
-  html[data-motion-reduce="true"] .sp-toast-replay-motion .sp-spinner-motion,
-  [data-sp-motion="reduced"] .sp-toast-replay-motion .sp-spinner-motion {
+  html[data-motion-reduce='true'] .sp-toast-replay-motion .sp-spinner-motion,
+  [data-sp-motion='reduced'] .sp-toast-replay-motion .sp-spinner-motion {
     animation: none;
   }
 
-  html[data-motion-reduce="true"] .sp-toast-content-motion,
-  [data-sp-motion="reduced"] .sp-toast-content-motion {
+  html[data-motion-reduce='true'] .sp-toast-content-motion,
+  [data-sp-motion='reduced'] .sp-toast-content-motion {
     transition: none;
   }
 }

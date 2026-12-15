@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { CSPProvider } from "@base-ui/react/csp-provider";
-import * as React from "react";
-import { useSiteplaneMotionPreset } from "../motion/siteplane-motion-provider";
-import { cn } from "../utils/cn";
+import { CSPProvider } from '@base-ui/react/csp-provider';
+import * as React from 'react';
+import { useSiteplaneMotionPreset } from '../motion/siteplane-motion-provider';
+import { cn } from '../utils/cn';
 
-export type SiteplaneControlSize = "sm" | "md" | "lg" | "xl";
-export type SiteplaneDensity = "compact" | "default";
-export type SiteplaneRadius = "none" | "sm" | "md" | "lg" | "xl";
+export type SiteplaneControlSize = 'sm' | 'md' | 'lg' | 'xl';
+export type SiteplaneDensity = 'compact' | 'default';
+export type SiteplaneRadius = 'none' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface SiteplaneUIConfig {
   controlSize: SiteplaneControlSize;
@@ -19,7 +19,7 @@ export interface SiteplaneUIConfig {
 export interface SiteplaneUIProviderProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   controlSize?: SiteplaneControlSize;
-  "data-theme"?: "dark" | "light";
+  'data-theme'?: 'dark' | 'light';
   density?: SiteplaneDensity;
   /**
    * Whether the edges, rims and dividers of every kit component inside, and of
@@ -48,28 +48,24 @@ export interface SiteplaneUIProviderProps extends React.HTMLAttributes<HTMLDivEl
 }
 
 export const siteplaneUIDefaults = {
-  controlSize: "sm",
-  density: "default",
+  controlSize: 'sm',
+  density: 'default',
   hairline: true,
-  radius: "md",
+  radius: 'md',
 } as const satisfies SiteplaneUIConfig;
 
 /** The base `--radius` of each provider radius, as the kit's stylesheet sets it. */
 export const siteplaneRadiusValues = {
-  none: "0rem",
-  sm: "0.5rem",
-  md: "0.625rem",
-  lg: "0.875rem",
-  xl: "1.25rem",
+  none: '0rem',
+  sm: '0.5rem',
+  md: '0.625rem',
+  lg: '0.875rem',
+  xl: '1.25rem',
 } as const satisfies Record<SiteplaneRadius, string>;
 
 const SiteplaneUIContext = React.createContext<SiteplaneUIConfig | null>(null);
-const SiteplaneNonceContext = React.createContext<string | undefined>(
-  undefined,
-);
-const SiteplaneUIThemeContext = React.createContext<
-  "dark" | "light" | undefined
->(undefined);
+const SiteplaneNonceContext = React.createContext<string | undefined>(undefined);
+const SiteplaneUIThemeContext = React.createContext<'dark' | 'light' | undefined>(undefined);
 
 export function resolveControlSize<T extends string>(
   size: T | null | undefined,
@@ -107,7 +103,7 @@ export function useResolvedControlSize<T extends string>(
  * The control sizes from the smallest, 32, 36, 40, 44 and 48 px; only a part
  * that is xs at the default uses xs.
  */
-const controlSizeSteps = ["xs", "sm", "md", "lg", "xl"] as const;
+const controlSizeSteps = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 
 /**
  * The size of a part designed for the default control size, at another control
@@ -122,37 +118,30 @@ export function resolveRelativeControlSize(
   controlSize: SiteplaneControlSize,
 ): SiteplaneControlSize;
 export function resolveRelativeControlSize(
-  sizeAtDefault: "xs" | SiteplaneControlSize,
+  sizeAtDefault: 'xs' | SiteplaneControlSize,
   controlSize: SiteplaneControlSize,
-): "xs" | SiteplaneControlSize;
+): 'xs' | SiteplaneControlSize;
 export function resolveRelativeControlSize(
-  sizeAtDefault: "xs" | SiteplaneControlSize,
+  sizeAtDefault: 'xs' | SiteplaneControlSize,
   controlSize: SiteplaneControlSize,
-): "xs" | SiteplaneControlSize {
+): 'xs' | SiteplaneControlSize {
   const step =
     controlSizeSteps.indexOf(controlSize) +
     controlSizeSteps.indexOf(sizeAtDefault) -
     controlSizeSteps.indexOf(siteplaneUIDefaults.controlSize);
-  const lowest = sizeAtDefault === "xs" ? 0 : 1;
-  return controlSizeSteps[
-    Math.min(controlSizeSteps.length - 1, Math.max(lowest, step))
-  ]!;
+  const lowest = sizeAtDefault === 'xs' ? 0 : 1;
+  return controlSizeSteps[Math.min(controlSizeSteps.length - 1, Math.max(lowest, step))]!;
 }
 
 /** `resolveRelativeControlSize` at the provider's control size. */
+export function useRelativeControlSize(sizeAtDefault: SiteplaneControlSize): SiteplaneControlSize;
 export function useRelativeControlSize(
-  sizeAtDefault: SiteplaneControlSize,
-): SiteplaneControlSize;
+  sizeAtDefault: 'xs' | SiteplaneControlSize,
+): 'xs' | SiteplaneControlSize;
 export function useRelativeControlSize(
-  sizeAtDefault: "xs" | SiteplaneControlSize,
-): "xs" | SiteplaneControlSize;
-export function useRelativeControlSize(
-  sizeAtDefault: "xs" | SiteplaneControlSize,
-): "xs" | SiteplaneControlSize {
-  return resolveRelativeControlSize(
-    sizeAtDefault,
-    useSiteplaneUI().controlSize,
-  );
+  sizeAtDefault: 'xs' | SiteplaneControlSize,
+): 'xs' | SiteplaneControlSize {
+  return resolveRelativeControlSize(sizeAtDefault, useSiteplaneUI().controlSize);
 }
 
 /**
@@ -174,11 +163,7 @@ export function SiteplaneControlSizeScope({
     () => ({ ...parent, controlSize }),
     [parent, controlSize],
   );
-  return (
-    <SiteplaneUIContext.Provider value={value}>
-      {children}
-    </SiteplaneUIContext.Provider>
-  );
+  return <SiteplaneUIContext.Provider value={value}>{children}</SiteplaneUIContext.Provider>;
 }
 
 /** The provider's CSP nonce, for a kit part that hands it to a library that adds an inline style. */
@@ -219,7 +204,7 @@ export function SiteplaneUIPortalScope({
     <div
       data-control-size={value.controlSize}
       data-density={value.density}
-      data-hairline={value.hairline ? "true" : "false"}
+      data-hairline={value.hairline ? 'true' : 'false'}
       data-radius={value.radius}
       className="sp-siteplane-ui-portal-scope"
       data-slot="siteplane-ui-portal-scope"
@@ -238,14 +223,13 @@ export function SiteplaneUIProvider({
   hairline,
   nonce,
   radius,
-  "data-theme": theme,
+  'data-theme': theme,
   ...props
 }: SiteplaneUIProviderProps): React.ReactElement {
   const parent = useSiteplaneUI();
   const parentNonce = React.useContext(SiteplaneNonceContext);
   const parentTheme = React.useContext(SiteplaneUIThemeContext);
-  const resolvedTheme =
-    theme === "dark" || theme === "light" ? theme : parentTheme;
+  const resolvedTheme = theme === 'dark' || theme === 'light' ? theme : parentTheme;
   // An empty nonce is none.
   const ownNonce = nonce || undefined;
   const resolvedNonce = ownNonce ?? parentNonce;
@@ -273,10 +257,10 @@ export function SiteplaneUIProvider({
         <SiteplaneNonceContext.Provider value={resolvedNonce}>
           <div
             {...props}
-            className={cn("sp-siteplane-ui-provider", props.className)}
+            className={cn('sp-siteplane-ui-provider', props.className)}
             data-control-size={value.controlSize}
             data-density={value.density}
-            data-hairline={value.hairline ? "true" : "false"}
+            data-hairline={value.hairline ? 'true' : 'false'}
             data-radius={value.radius}
             data-slot="siteplane-ui-provider"
             data-theme={theme}
@@ -288,11 +272,7 @@ export function SiteplaneUIProvider({
                 by its other attributes, so hydration keeps it. Only the
                 provider that brings a nonce renders it. */}
             {ownNonce && ownNonce !== parentNonce ? (
-              <meta
-                nonce={ownNonce}
-                property="csp-nonce"
-                suppressHydrationWarning
-              />
+              <meta nonce={ownNonce} property="csp-nonce" suppressHydrationWarning />
             ) : null}
             {/* Base UI renders no <style> of its own: the kit stylesheet holds
                 its scrollbar rules (design-rework.css). Any inline element it

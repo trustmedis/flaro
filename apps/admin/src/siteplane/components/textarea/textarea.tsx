@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import { Field as FieldPrimitive } from "@base-ui/react/field";
-import type * as React from "react";
+import { Field as FieldPrimitive } from '@base-ui/react/field';
+import type * as React from 'react';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
+} from '../../system/provider/siteplane-ui-provider';
 import {
   surfaceClassNames,
   type FormControlVariant,
   type FormControlTextSize,
-} from "../../system/styles/surface";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { useFieldLabelPlacement } from "../field";
+} from '../../system/styles/surface';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { useFieldLabelPlacement } from '../field';
 
-import type { KitTextareaProps } from "./textarea-internal";
+import type { KitTextareaProps } from './textarea-internal';
 
-import "./textarea.css";
+import './textarea.css';
 
-export type TextareaProps = React.ComponentPropsWithoutRef<"textarea"> &
+export type TextareaProps = React.ComponentPropsWithoutRef<'textarea'> &
   React.RefAttributes<HTMLTextAreaElement> & {
     size?: SiteplaneControlSize | undefined;
     textSize?: FormControlTextSize | undefined;
@@ -46,7 +46,7 @@ export type TextareaProps = React.ComponentPropsWithoutRef<"textarea"> &
      * lines. `none` hides the grip, so the textarea only grows with its
      * content.
      */
-    resize?: "none" | "vertical" | undefined;
+    resize?: 'none' | 'vertical' | undefined;
     /**
      * How the height follows the text. `content`, the default, grows the
      * textarea with its text from the least height of its size, or
@@ -54,7 +54,7 @@ export type TextareaProps = React.ComponentPropsWithoutRef<"textarea"> &
      * `rows`, two lines when unset: longer text scrolls, and the grip still
      * drags the height.
      */
-    fieldSizing?: "content" | "fixed" | undefined;
+    fieldSizing?: 'content' | 'fixed' | undefined;
   };
 
 export function Textarea(ownProps: TextareaProps): React.ReactElement {
@@ -64,14 +64,14 @@ export function Textarea(ownProps: TextareaProps): React.ReactElement {
     className,
     size,
     textSize,
-    variant = "default",
+    variant = 'default',
     unstyled = false,
-    profile = "default",
+    profile = 'default',
     insetEnd = false,
     minLines,
     maxLines,
-    resize = "vertical",
-    fieldSizing = "content",
+    resize = 'vertical',
+    fieldSizing = 'content',
     ref,
     style,
     ...props
@@ -83,12 +83,9 @@ export function Textarea(ownProps: TextareaProps): React.ReactElement {
   // A floating Field lays out the textarea it holds (design-rework.css,
   // "Floating label fields"); a textarea inside an InputGroup keeps the
   // group's layout. A blank placeholder lets CSS tell an empty field.
-  const floating =
-    useFieldLabelPlacement() === "floating" && profile !== "input-group";
+  const floating = useFieldLabelPlacement() === 'floating' && profile !== 'input-group';
   const textareaProps =
-    floating && props.placeholder === undefined
-      ? { ...props, placeholder: " " }
-      : props;
+    floating && props.placeholder === undefined ? { ...props, placeholder: ' ' } : props;
 
   const isLineCount = (value: number | undefined): value is number =>
     value !== undefined && Number.isFinite(value) && value > 0;
@@ -100,37 +97,36 @@ export function Textarea(ownProps: TextareaProps): React.ReactElement {
   const lineStyle =
     hasMinLines || hasMaxLines
       ? ({
-          ...(hasMinLines ? { "--textarea-min-lines": minLines } : {}),
-          ...(hasMaxLines ? { "--textarea-max-lines": maxLines } : {}),
+          ...(hasMinLines ? { '--textarea-min-lines': minLines } : {}),
+          ...(hasMaxLines ? { '--textarea-max-lines': maxLines } : {}),
         } as React.CSSProperties)
       : undefined;
   // `className` and `style` style the field, its outer span, with the line
   // counts (Lukas, 4 November 2026). The textarea of an InputGroup has no box
   // of its own (textarea.css), so its style stays on the native textarea.
-  const inGroup = profile === "input-group";
-  const rootStyle =
-    !inGroup && style !== undefined ? { ...style, ...lineStyle } : lineStyle;
+  const inGroup = profile === 'input-group';
+  const rootStyle = !inGroup && style !== undefined ? { ...style, ...lineStyle } : lineStyle;
 
   return (
     <span
       className={
         cn(
-          "sp-textarea-control sp-base-textarea",
-          profile !== "input-group" && "sp-field-scale",
+          'sp-textarea-control sp-base-textarea',
+          profile !== 'input-group' && 'sp-field-scale',
           !unstyled && surfaceClassNames.formControl,
           className,
         ) || undefined
       }
       data-foundation="textarea"
-      data-field-sizing={fieldSizing === "fixed" ? "fixed" : undefined}
-      data-inset-end={(profile === "input-group" && insetEnd) || undefined}
-      data-label-placement={floating ? "floating" : undefined}
+      data-field-sizing={fieldSizing === 'fixed' ? 'fixed' : undefined}
+      data-inset-end={(profile === 'input-group' && insetEnd) || undefined}
+      data-label-placement={floating ? 'floating' : undefined}
       data-max-lines={hasMaxLines ? maxLines : undefined}
       data-min-lines={hasMinLines ? minLines : undefined}
       data-profile={profile}
       // The vertical grip is the default (design-rework.css); textarea.css
       // takes it away for resize="none".
-      data-resize={resize === "none" ? "none" : undefined}
+      data-resize={resize === 'none' ? 'none' : undefined}
       data-size={resolvedSize}
       data-slot="textarea-control"
       // Only an explicit textSize replaces the text of the size.
@@ -149,17 +145,15 @@ export function Textarea(ownProps: TextareaProps): React.ReactElement {
       <FieldPrimitive.Control
         className={cn(
           // Field's own props carry no slot; the app's may.
-          slotClass("textarea", textareaProps),
-          fieldSizing !== "fixed" && "field-sizing-content",
-          "w-full outline-none disabled:cursor-not-allowed",
+          slotClass('textarea', textareaProps),
+          fieldSizing !== 'fixed' && 'field-sizing-content',
+          'w-full outline-none disabled:cursor-not-allowed',
         )}
         data-slot="textarea"
         {...(textareaProps as FieldPrimitive.Control.Props)}
         {...(inGroup && style !== undefined ? { style } : {})}
         ref={ref}
-        render={(controlProps: React.ComponentProps<"textarea">) => (
-          <textarea {...controlProps} />
-        )}
+        render={(controlProps: React.ComponentProps<'textarea'>) => <textarea {...controlProps} />}
       />
     </span>
   );

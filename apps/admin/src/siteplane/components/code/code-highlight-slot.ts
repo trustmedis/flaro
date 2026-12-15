@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useState } from 'react';
 
 /*
  * The seam between CodeBlock and syntax highlighting, and the only highlight
@@ -40,10 +40,7 @@ export type HighlightedLine = readonly HighlightedToken[];
  * `code`, or `null` while it has none to show: no language, a language it does
  * not highlight, still loading, and always on the server.
  */
-export type CodeHighlightHook = (
-  code: string,
-  language?: string,
-) => HighlightedLine[] | null;
+export type CodeHighlightHook = (code: string, language?: string) => HighlightedLine[] | null;
 
 let registered: CodeHighlightHook | undefined;
 
@@ -63,12 +60,7 @@ const withoutHighlighting: CodeHighlightHook = () => null;
  * the block stays plain text. The hook is read once per block, on its first
  * render, so a registration that comes late changes no block's hooks.
  */
-export function useCodeHighlight(
-  code: string,
-  language?: string,
-): HighlightedLine[] | null {
-  const [useHighlight] = useState<CodeHighlightHook>(
-    () => registered ?? withoutHighlighting,
-  );
+export function useCodeHighlight(code: string, language?: string): HighlightedLine[] | null {
+  const [useHighlight] = useState<CodeHighlightHook>(() => registered ?? withoutHighlighting);
   return useHighlight(code, language);
 }

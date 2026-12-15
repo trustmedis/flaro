@@ -1,4 +1,4 @@
-import type { SiteplaneControlSize } from "../provider/siteplane-ui-provider";
+import type { SiteplaneControlSize } from '../provider/siteplane-ui-provider';
 
 // The check and the indeterminate dash of a checkbox, sized for the box of its
 // control size: 12 px in the 16 px box at sm and 14 px in the 20 px box at md,
@@ -24,10 +24,10 @@ import type { SiteplaneControlSize } from "../provider/siteplane-ui-provider";
 export const checkGlyphStrokeWidth = 36;
 
 const checkboxGlyphSizeClassName = {
-  sm: "size-3",
-  md: "size-3.5",
-  lg: "size-4",
-  xl: "size-4.5",
+  sm: 'size-3',
+  md: 'size-3.5',
+  lg: 'size-4',
+  xl: 'size-4.5',
 } as const satisfies Record<SiteplaneControlSize, string>;
 
 export function CheckboxGlyph({ size }: { size: SiteplaneControlSize }) {
@@ -45,16 +45,8 @@ export function CheckboxGlyph({ size }: { size: SiteplaneControlSize }) {
       width="24"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path
-        className="sp-check-path-motion"
-        d="M40 144 96 200 224 72"
-        pathLength={24}
-      />
-      <path
-        className="sp-checkbox-indeterminate"
-        d="M53 128h150"
-        pathLength={24}
-      />
+      <path className="sp-check-path-motion" d="M40 144 96 200 224 72" pathLength={24} />
+      <path className="sp-checkbox-indeterminate" d="M53 128h150" pathLength={24} />
     </svg>
   );
 }

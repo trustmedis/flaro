@@ -1,32 +1,32 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
-import { cn } from "../../system/utils/cn";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
+import { cn } from '../../system/utils/cn';
 import {
   followed,
   useFollowDerived,
   useFollowValue,
   useTweenedRows,
   type TweenOptions,
-} from "../motion";
-import { panelSwitchClassName } from "../motion/motion-presence";
+} from '../motion';
+import { panelSwitchClassName } from '../motion/motion-presence';
 import {
   advanceGeneration,
   presenceOf,
   tickPosition,
   type ChartPresence,
   type Generation,
-} from "./chart-model";
+} from './chart-model';
 import {
   estimateLabelWidth,
   labelGap,
   labelStep,
   readableLabels,
   truncateLabel,
-} from "./chart-scales";
-import { useChartHeight, useChartWidth } from "./use-chart-width";
+} from './chart-scales';
+import { useChartHeight, useChartWidth } from './use-chart-width';
 
 /** The space around the plot, in px, for the labels of the axes. */
 export type ChartMargins = {
@@ -95,17 +95,13 @@ export function cartesianLayout({
   yAxis: boolean;
   legend: boolean;
 }): CartesianLayout {
-  const widest = yAxis
-    ? Math.ceil(Math.max(0, ...yLabels.map(estimateLabelWidth)))
-    : 0;
+  const widest = yAxis ? Math.ceil(Math.max(0, ...yLabels.map(estimateLabelWidth))) : 0;
   const margin: ChartMargins = {
     top: marginTop,
     right: marginRight,
     bottom: xAxis ? marginBottomWithLabels : marginSide,
     left:
-      yAxis && widest > 0
-        ? Math.min(widest + labelColumnSlack, labelColumn(width))
-        : marginSide,
+      yAxis && widest > 0 ? Math.min(widest + labelColumnSlack, labelColumn(width)) : marginSide,
   };
   const svgHeight = Math.max(0, height - (legend ? CHART_LEGEND_BAND : 0));
   return {
@@ -127,13 +123,13 @@ export function useCartesianLayout(options: {
   legend: boolean;
 }): CartesianLayout {
   const { width, height, xAxis, yAxis, legend } = options;
-  const yLabels = options.yLabels.join("\n");
+  const yLabels = options.yLabels.join('\n');
   return React.useMemo(
     () =>
       cartesianLayout({
         width,
         height,
-        yLabels: yLabels === "" ? [] : yLabels.split("\n"),
+        yLabels: yLabels === '' ? [] : yLabels.split('\n'),
         xAxis,
         yAxis,
         legend,
@@ -157,7 +153,7 @@ export type ChartBox = {
   /** The classes of the box while the chart fills it. */
   className: string | undefined;
   /** The box's `data-height`: `fill` while the chart fills it. */
-  dataHeight: "fill" | undefined;
+  dataHeight: 'fill' | undefined;
   /** The style of the box while the chart fills it: its least height. */
   style: React.CSSProperties | undefined;
 };
@@ -180,12 +176,12 @@ export function useChartBox(
     height = CHART_DEFAULT_HEIGHT,
     minHeight = CHART_DEFAULT_HEIGHT,
   }: {
-    height?: number | "fill" | undefined;
+    height?: number | 'fill' | undefined;
     minHeight?: number | undefined;
   },
 ): ChartBox {
   const width = useChartWidth(root);
-  const fill = height === "fill";
+  const fill = height === 'fill';
   const measured = useChartHeight(root, fill);
   if (!fill)
     return {
@@ -196,8 +192,8 @@ export function useChartBox(
       width,
     };
   return {
-    className: "h-full [contain:size]",
-    dataHeight: "fill",
+    className: 'h-full [contain:size]',
+    dataHeight: 'fill',
     height: Math.max(minHeight, measured ?? minHeight),
     style: { minHeight },
     width,
@@ -226,9 +222,9 @@ export function placeAxisLabel(
   text: string,
   position: number,
   layout: CartesianLayout,
-  side: "bottom" | "left",
+  side: 'bottom' | 'left',
 ): { text: string; x: number } {
-  if (side === "left")
+  if (side === 'left')
     return {
       text: truncateLabel(text, chartLabelRoom(layout)),
       x: -labelInset,
@@ -327,7 +323,7 @@ export function useGlidingLabels({
   signature,
 }: {
   /** The element whose motion tokens set the timing: the chart. */
-  container: NonNullable<TweenOptions["container"]>;
+  container: NonNullable<TweenOptions['container']>;
   /** The labels the axis has for the data now, none when it draws none. */
   labels: readonly {
     id: string;
@@ -372,7 +368,7 @@ export function useGlidingTicks({
   ticks,
 }: {
   /** The element whose motion tokens set the timing: the chart. */
-  container: NonNullable<TweenOptions["container"]>;
+  container: NonNullable<TweenOptions['container']>;
   /** How long the axis is, in px. */
   length: number;
   /** A value as a position along the axis now, which is moving while the axis glides. */
@@ -401,16 +397,13 @@ export function useGlidingTicks({
 
 /** The fade of a part that comes and goes, over the micro duration (M1). */
 const microFadeClassName =
-  "transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-standard)";
+  'transition-opacity duration-(--motion-duration-micro) ease-(--motion-ease-standard)';
 
 // Parts that come and go fade over the micro duration, and not at all for
 // reduced motion (rulebook M5).
 export function useFadeClassName(): string {
   const reduced = useReducedMotionPreference();
-  return cn(
-    "opacity-0 data-visible:opacity-100",
-    !reduced && microFadeClassName,
-  );
+  return cn('opacity-0 data-visible:opacity-100', !reduced && microFadeClassName);
 }
 
 /**
@@ -429,23 +422,19 @@ function useAxisPart(
   fading = false,
 ): {
   className?: string;
-  "data-ending-style"?: string | undefined;
+  'data-ending-style'?: string | undefined;
 } {
   const reduced = useReducedMotionPreference();
-  const hidden = presence === "leaving" || covered ? "" : undefined;
-  if (presence)
-    return { className: panelSwitchClassName, "data-ending-style": hidden };
+  const hidden = presence === 'leaving' || covered ? '' : undefined;
+  if (presence) return { className: panelSwitchClassName, 'data-ending-style': hidden };
   // A label at rest carries nothing, unless it can be covered by a pill: it
   // takes the classes of the fade before that happens, so that its first fade
   // out does not snap, and keeps them to fade back in. With reduced motion a
   // label that is covered is out of sight at once and comes back at once (M5).
   if (!covered && !fading) return {};
   return {
-    className: cn(
-      "data-[ending-style]:opacity-0",
-      !reduced && microFadeClassName,
-    ),
-    "data-ending-style": hidden,
+    className: cn('data-[ending-style]:opacity-0', !reduced && microFadeClassName),
+    'data-ending-style': hidden,
   };
 }
 
@@ -455,7 +444,7 @@ function FadingText({
   fading,
   presence,
   ...props
-}: React.ComponentProps<"text"> & {
+}: React.ComponentProps<'text'> & {
   /** Something sits on the label: it fades out until it is clear. */
   covered?: boolean | undefined;
   /** The label is ready to fade although it is at rest. */
@@ -463,19 +452,13 @@ function FadingText({
   presence?: ChartPresence | undefined;
 }) {
   const fade = useAxisPart(presence, covered, fading);
-  return (
-    <text
-      {...props}
-      {...fade}
-      className={cn(className, fade.className) || undefined}
-    />
-  );
+  return <text {...props} {...fade} className={cn(className, fade.className) || undefined} />;
 }
 
 function GridLine({
   presence,
   ...props
-}: React.ComponentProps<"line"> & { presence?: ChartPresence | undefined }) {
+}: React.ComponentProps<'line'> & { presence?: ChartPresence | undefined }) {
   const part = useAxisPart(presence);
   return <line {...props} {...part} />;
 }
@@ -485,14 +468,14 @@ export function ChartGrid({
   positions,
   presences,
   layout,
-  direction = "horizontal",
+  direction = 'horizontal',
 }: {
   /** Where the lines are, in px from the top (horizontal) or the left (vertical) of the plot. */
   positions: readonly number[];
   /** Which lines come or go with new data, in the order of `positions`. */
   presences?: readonly (ChartPresence | undefined)[];
   layout: CartesianLayout;
-  direction?: "horizontal" | "vertical";
+  direction?: 'horizontal' | 'vertical';
 }): React.ReactElement {
   return (
     <g
@@ -507,10 +490,10 @@ export function ChartGrid({
         <GridLine
           key={index}
           presence={presences?.[index]}
-          x1={direction === "horizontal" ? 0 : position}
-          x2={direction === "horizontal" ? layout.plotWidth : position}
-          y1={direction === "horizontal" ? position : 0}
-          y2={direction === "horizontal" ? position : layout.plotHeight}
+          x1={direction === 'horizontal' ? 0 : position}
+          x2={direction === 'horizontal' ? layout.plotWidth : position}
+          y1={direction === 'horizontal' ? position : 0}
+          y2={direction === 'horizontal' ? position : layout.plotHeight}
         />
       ))}
     </g>
@@ -518,8 +501,7 @@ export function ChartGrid({
 }
 
 /** The labels of both axes, and the value labels of a Bar Chart: 12 px, muted, in tabular figures. */
-export const chartAxisLabelClassName =
-  "fill-muted-foreground text-xs tabular-nums";
+export const chartAxisLabelClassName = 'fill-muted-foreground text-xs tabular-nums';
 const axisLabelClassName = chartAxisLabelClassName;
 
 /**
@@ -527,7 +509,7 @@ const axisLabelClassName = chartAxisLabelClassName;
  * bars: the text colour and the medium weight, where the other labels are
  * muted.
  */
-export const chartHighlightedTextClassName = "fill-foreground font-medium";
+export const chartHighlightedTextClassName = 'fill-foreground font-medium';
 
 /** The room a label of a left axis takes in a column of them: as tall as a line of 12 px text, in px. */
 export const CHART_LABEL_HEIGHT = 14;
@@ -548,41 +530,33 @@ export function ChartValueAxis({
     presence?: ChartPresence | undefined;
   }[];
   layout: CartesianLayout;
-  side: "left" | "bottom";
+  side: 'left' | 'bottom';
 }): React.ReactElement {
-  const placed = ticks.map((tick) =>
-    placeAxisLabel(tick.text, tick.position, layout, side),
-  );
+  const placed = ticks.map((tick) => placeAxisLabel(tick.text, tick.position, layout, side));
   // While new data stretches the axis its labels glide with it, and could end up
   // on top of each other: the ones that come or go are left out until they clear.
   const readable = readableLabels(
-    ticks.map((tick, index) =>
-      side === "left" ? tick.position : placed[index]!.x,
-    ),
-    placed.map((label) =>
-      side === "left" ? CHART_LABEL_HEIGHT : estimateLabelWidth(label.text),
-    ),
+    ticks.map((tick, index) => (side === 'left' ? tick.position : placed[index]!.x)),
+    placed.map((label) => (side === 'left' ? CHART_LABEL_HEIGHT : estimateLabelWidth(label.text))),
     ticks.map((tick) => tick.presence),
-    side === "left" ? CHART_LABEL_COLUMN_GAP : labelGap,
+    side === 'left' ? CHART_LABEL_COLUMN_GAP : labelGap,
   );
   return (
     <g
       aria-hidden="true"
-      className={cn("sp-chart-axis", axisLabelClassName)}
+      className={cn('sp-chart-axis', axisLabelClassName)}
       data-slot="chart-axis"
       data-side={side}
     >
       {ticks.map((tick, index) =>
         readable[index] ? (
           <FadingText
-            dy={side === "left" ? "0.32em" : "0.71em"}
+            dy={side === 'left' ? '0.32em' : '0.71em'}
             key={tick.value}
             presence={tick.presence}
-            textAnchor={side === "left" ? "end" : "middle"}
+            textAnchor={side === 'left' ? 'end' : 'middle'}
             x={placed[index]!.x}
-            y={
-              side === "left" ? tick.position : layout.plotHeight + labelOffset
-            }
+            y={side === 'left' ? tick.position : layout.plotHeight + labelOffset}
           >
             {placed[index]!.text}
           </FadingText>
@@ -617,51 +591,41 @@ export function ChartCategoryAxis({
     highlighted?: boolean | undefined;
   }[];
   layout: CartesianLayout;
-  side: "bottom" | "left";
+  side: 'bottom' | 'left';
   /** Whether to leave labels out so that none collide. A chart that places its labels itself turns this off. */
   thin?: boolean;
   /** Draws the labels ready to fade, which a chart that shows a pill asks for once the pill has been shown. */
   fading?: boolean;
 }): React.ReactElement {
-  const placed = labels.map((label) =>
-    placeAxisLabel(label.text, label.position, layout, side),
-  );
+  const placed = labels.map((label) => placeAxisLabel(label.text, label.position, layout, side));
   const step = thin
     ? labelStep(
         labels.map((label) => label.position),
         placed.map((label) =>
-          side === "bottom"
-            ? estimateLabelWidth(label.text)
-            : CHART_LABEL_HEIGHT,
+          side === 'bottom' ? estimateLabelWidth(label.text) : CHART_LABEL_HEIGHT,
         ),
-        side === "bottom" ? labelGap : CHART_LABEL_COLUMN_GAP,
+        side === 'bottom' ? labelGap : CHART_LABEL_COLUMN_GAP,
       )
     : 1;
   return (
     <g
       aria-hidden="true"
-      className={cn("sp-chart-axis", axisLabelClassName)}
+      className={cn('sp-chart-axis', axisLabelClassName)}
       data-slot="chart-axis"
       data-side={side}
     >
       {labels.map((label, index) =>
         index % step === 0 ? (
           <FadingText
-            className={
-              label.highlighted ? chartHighlightedTextClassName : undefined
-            }
+            className={label.highlighted ? chartHighlightedTextClassName : undefined}
             covered={label.covered}
-            dy={side === "bottom" ? "0.71em" : "0.32em"}
+            dy={side === 'bottom' ? '0.71em' : '0.32em'}
             fading={fading}
             key={label.key}
             presence={label.presence}
-            textAnchor={side === "bottom" ? "middle" : "end"}
+            textAnchor={side === 'bottom' ? 'middle' : 'end'}
             x={placed[index]!.x}
-            y={
-              side === "bottom"
-                ? layout.plotHeight + labelOffset
-                : label.position
-            }
+            y={side === 'bottom' ? layout.plotHeight + labelOffset : label.position}
           >
             {placed[index]!.text}
           </FadingText>
@@ -680,14 +644,14 @@ export function ChartCrosshair({
   container,
   position,
   layout,
-  direction = "vertical",
+  direction = 'vertical',
 }: {
   /** The element whose motion tokens set the glide: the chart. */
   container?: React.RefObject<Element | null> | undefined;
   /** Where the line is, in px from the left (vertical) or the top (horizontal) of the plot; null for none. */
   position: number | null;
   layout: CartesianLayout;
-  direction?: "vertical" | "horizontal";
+  direction?: 'vertical' | 'horizontal';
 }): React.ReactElement {
   const fade = useFadeClassName();
   // It appears at the item and glides from then on, so it does not slide in
@@ -699,14 +663,14 @@ export function ChartCrosshair({
   return (
     <followed.line
       aria-hidden="true"
-      className={cn("sp-chart-crosshair", "stroke-border-strong", fade)}
+      className={cn('sp-chart-crosshair', 'stroke-border-strong', fade)}
       data-slot="chart-crosshair"
-      data-visible={position !== null ? "" : undefined}
+      data-visible={position !== null ? '' : undefined}
       strokeWidth={1}
-      x1={direction === "vertical" ? at : 0}
-      x2={direction === "vertical" ? at : layout.plotWidth}
-      y1={direction === "vertical" ? 0 : at}
-      y2={direction === "vertical" ? layout.plotHeight : at}
+      x1={direction === 'vertical' ? at : 0}
+      x2={direction === 'vertical' ? at : layout.plotWidth}
+      y1={direction === 'vertical' ? 0 : at}
+      y2={direction === 'vertical' ? layout.plotHeight : at}
     />
   );
 }
@@ -748,14 +712,14 @@ export function ChartActiveDot({
     <followed.circle
       aria-hidden="true"
       className={cn(
-        "sp-chart-active-dot",
-        "stroke-(--sp-rw-surface-color,var(--sp-rw-bg-base))",
+        'sp-chart-active-dot',
+        'stroke-(--sp-rw-surface-color,var(--sp-rw-bg-base))',
         fade,
       )}
       cx={x}
       cy={trace ? riding : free}
       data-slot="chart-active-dot"
-      data-visible={visible ? "" : undefined}
+      data-visible={visible ? '' : undefined}
       fill={color}
       r={4}
       strokeWidth={2}
@@ -764,7 +728,7 @@ export function ChartActiveDot({
 }
 
 // The empty state of every chart: 14 px, muted.
-const emptyClassName = "text-sm text-muted-foreground";
+const emptyClassName = 'text-sm text-muted-foreground';
 
 /**
  * What a chart shows in place of its marks when there is nothing to draw: the
@@ -786,8 +750,8 @@ export function ChartEmptyState({
       <div
         aria-hidden="true"
         className={cn(
-          "sp-chart-empty",
-          "pointer-events-none absolute inset-0 flex items-center justify-center text-center",
+          'sp-chart-empty',
+          'pointer-events-none absolute inset-0 flex items-center justify-center text-center',
           emptyClassName,
         )}
         data-slot="chart-empty"
@@ -798,7 +762,7 @@ export function ChartEmptyState({
   return (
     <text
       aria-hidden="true"
-      className={cn("sp-chart-empty", "fill-current", emptyClassName)}
+      className={cn('sp-chart-empty', 'fill-current', emptyClassName)}
       data-slot="chart-empty"
       dominantBaseline="middle"
       textAnchor="middle"

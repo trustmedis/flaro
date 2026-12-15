@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
 /**
  * The width a chart lays out at where nothing can be measured: in an
@@ -13,13 +13,8 @@ export const CHART_FALLBACK_WIDTH = 640;
  * pixels, or the one before it when the element has none to give (hidden, or
  * not laid out yet), which is null while the chart has never been measured.
  */
-export function nextChartWidth(
-  previous: number | null,
-  measured: number,
-): number | null {
-  return Number.isFinite(measured) && measured > 0
-    ? Math.round(measured)
-    : previous;
+export function nextChartWidth(previous: number | null, measured: number): number | null {
+  return Number.isFinite(measured) && measured > 0 ? Math.round(measured) : previous;
 }
 
 // The width inside the padding, which is the width the chart draws in.
@@ -60,9 +55,7 @@ function contentHeight(element: HTMLElement): number {
  * skip the widths in between instead of drawing every frame, and the chart
  * ends at the final width. The first width is drawn at once.
  */
-export function useChartWidth(
-  ref: React.RefObject<HTMLElement | null>,
-): number | null {
+export function useChartWidth(ref: React.RefObject<HTMLElement | null>): number | null {
   const [width, setWidth] = React.useState<number | null>(null);
 
   React.useLayoutEffect(() => {
@@ -74,11 +67,9 @@ export function useChartWidth(
       setWidth((previous) => nextChartWidth(previous, value));
     };
     const first = contentWidth(element);
-    if (typeof ResizeObserver === "undefined") {
+    if (typeof ResizeObserver === 'undefined') {
       // Nothing measures it again: the first width, else the fallback.
-      setWidth(
-        (previous) => nextChartWidth(previous, first) ?? CHART_FALLBACK_WIDTH,
-      );
+      setWidth((previous) => nextChartWidth(previous, first) ?? CHART_FALLBACK_WIDTH);
       return;
     }
     measure(first);
@@ -120,7 +111,7 @@ export function useChartHeight(
       setHeight((previous) => nextChartWidth(previous, value));
     };
     measure(contentHeight(element));
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1];
       if (!entry) return;

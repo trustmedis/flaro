@@ -1,31 +1,20 @@
-export const defaultNumberLocales = "en-US";
+export const defaultNumberLocales = 'en-US';
 
 export type NumberToken =
-  | { kind: "digit"; text: string; value: number }
-  | { kind: "group" | "decimal"; text: string }
-  | { kind: "text"; text: string };
+  | { kind: 'digit'; text: string; value: number }
+  | { kind: 'group' | 'decimal'; text: string }
+  | { kind: 'text'; text: string };
 
 export type NumberCell =
-  | { key: string; kind: "digit"; text: string; value: number }
-  | { key: string; kind: "static"; text: string };
+  | { key: string; kind: 'digit'; text: string; value: number }
+  | { key: string; kind: 'static'; text: string };
 
 export function localeKey(locales: Intl.LocalesArgument): string {
-  if (locales === undefined) return "";
-  return Array.isArray(locales) ? locales.join(",") : String(locales);
+  if (locales === undefined) return '';
+  return Array.isArray(locales) ? locales.join(',') : String(locales);
 }
 
-const latinDigits: readonly string[] = [
-  "0",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-];
+const latinDigits: readonly string[] = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const glyphCache = new Map<string, readonly string[]>();
 const decimalCache = new Map<string, string>();
 
@@ -55,11 +44,10 @@ export function decimalSeparator(locales: Intl.LocalesArgument): string {
   if (!separator) {
     try {
       separator =
-        new Intl.NumberFormat(locales)
-          .formatToParts(1.1)
-          .find((part) => part.type === "decimal")?.value ?? ".";
+        new Intl.NumberFormat(locales).formatToParts(1.1).find((part) => part.type === 'decimal')
+          ?.value ?? '.';
     } catch {
-      separator = ".";
+      separator = '.';
     }
     decimalCache.set(id, separator);
   }
@@ -74,22 +62,18 @@ export function numberTokens(
 ): NumberToken[] {
   const glyphs = digitGlyphs(locales);
   const tokens: NumberToken[] = [];
-  for (const part of new Intl.NumberFormat(locales, format).formatToParts(
-    value,
-  )) {
-    if (part.type === "integer" || part.type === "fraction") {
+  for (const part of new Intl.NumberFormat(locales, format).formatToParts(value)) {
+    if (part.type === 'integer' || part.type === 'fraction') {
       for (const char of part.value) {
         const digit = glyphs.indexOf(char);
         tokens.push(
-          digit >= 0
-            ? { kind: "digit", text: char, value: digit }
-            : { kind: "text", text: char },
+          digit >= 0 ? { kind: 'digit', text: char, value: digit } : { kind: 'text', text: char },
         );
       }
-    } else if (part.type === "group" || part.type === "decimal") {
+    } else if (part.type === 'group' || part.type === 'decimal') {
       tokens.push({ kind: part.type, text: part.value });
     } else {
-      tokens.push({ kind: "text", text: part.value });
+      tokens.push({ kind: 'text', text: part.value });
     }
   }
   return tokens;
@@ -98,8 +82,7 @@ export function numberTokens(
 // A number inside a string: digits, with group and decimal separators between
 // them. A space is a separator only when exactly three digits follow it, so
 // "4 12" stays two numbers.
-const numericRun =
-  /[0-9]+(?:(?:[,.\u00A0\u202F'\u2019]| (?=[0-9]{3}(?![0-9])))[0-9]+)*/g;
+const numericRun = /[0-9]+(?:(?:[,.\u00A0\u202F'\u2019]| (?=[0-9]{3}(?![0-9])))[0-9]+)*/g;
 // The rest of the string: a sign, a currency symbol or a percent sign alone, so
 // that each can come and go by itself, and any other text as one piece.
 const textPiece =
@@ -110,32 +93,26 @@ const textPiece =
  * digits; the locale says which separator is the decimal one. A string without
  * digits is text only.
  */
-export function stringTokens(
-  text: string,
-  locales: Intl.LocalesArgument,
-): NumberToken[] {
+export function stringTokens(text: string, locales: Intl.LocalesArgument): NumberToken[] {
   const decimal = decimalSeparator(locales);
   const tokens: NumberToken[] = [];
   const pushText = (segment: string) => {
-    for (const piece of segment.match(textPiece) ?? [])
-      tokens.push({ kind: "text", text: piece });
+    for (const piece of segment.match(textPiece) ?? []) tokens.push({ kind: 'text', text: piece });
   };
   let cursor = 0;
   for (const match of text.matchAll(numericRun)) {
     pushText(text.slice(cursor, match.index));
     const run = match[0];
-    const last = [...run].findLastIndex((char) => char < "0" || char > "9");
+    const last = [...run].findLastIndex((char) => char < '0' || char > '9');
     // The last separator is the decimal point when it is the locale's own and
     // the only one of its kind; "1.234.567" has none.
     const decimalAt =
-      last >= 0 && run[last] === decimal && run.split(decimal).length === 2
-        ? last
-        : -1;
+      last >= 0 && run[last] === decimal && run.split(decimal).length === 2 ? last : -1;
     [...run].forEach((char, index) => {
       tokens.push(
-        char >= "0" && char <= "9"
-          ? { kind: "digit", text: char, value: Number(char) }
-          : { kind: index === decimalAt ? "decimal" : "group", text: char },
+        char >= '0' && char <= '9'
+          ? { kind: 'digit', text: char, value: Number(char) }
+          : { kind: index === decimalAt ? 'decimal' : 'group', text: char },
       );
     });
     cursor = match.index + run.length;
@@ -146,20 +123,19 @@ export function stringTokens(
 
 /** The value a string stands for: its first number, negative after a minus sign. NaN without digits. */
 export function tokensValue(tokens: readonly NumberToken[]): number {
-  const first = tokens.findIndex((token) => token.kind === "digit");
+  const first = tokens.findIndex((token) => token.kind === 'digit');
   if (first < 0) return Number.NaN;
-  let digits = "";
+  let digits = '';
   for (const token of tokens.slice(first)) {
-    if (token.kind === "digit") digits += token.value;
-    else if (token.kind === "decimal") digits += ".";
-    else if (token.kind === "text") break;
+    if (token.kind === 'digit') digits += token.value;
+    else if (token.kind === 'decimal') digits += '.';
+    else if (token.kind === 'text') break;
   }
   const negative = tokens
     .slice(0, first)
     .some(
       (token) =>
-        token.kind === "text" &&
-        (token.text.includes("-") || token.text.includes("\u2212")),
+        token.kind === 'text' && (token.text.includes('-') || token.text.includes('\u2212')),
     );
   return Number(digits) * (negative ? -1 : 1);
 }
@@ -180,13 +156,13 @@ export function numberCells(tokens: readonly NumberToken[]): NumberCell[] {
   let index = 0;
   while (index < tokens.length) {
     const token = tokens[index]!;
-    if (token.kind === "text") {
+    if (token.kind === 'text') {
       const base = `t${gap}:${token.text}`;
       const count = seen.get(base) ?? 0;
       seen.set(base, count + 1);
       cells.push({
         key: count === 0 ? base : `${base}#${count}`,
-        kind: "static",
+        kind: 'static',
         text: token.text,
       });
       index += 1;
@@ -194,37 +170,29 @@ export function numberCells(tokens: readonly NumberToken[]): NumberCell[] {
     }
 
     let end = index;
-    while (end < tokens.length && tokens[end]!.kind !== "text") end += 1;
+    while (end < tokens.length && tokens[end]!.kind !== 'text') end += 1;
     run += 1;
     gap += 1;
     const numeric = tokens.slice(index, end);
-    const point = numeric.findIndex((entry) => entry.kind === "decimal");
+    const point = numeric.findIndex((entry) => entry.kind === 'decimal');
     const integerEnd = point < 0 ? numeric.length : point;
-    let toRight = numeric
-      .slice(0, integerEnd)
-      .filter((entry) => entry.kind === "digit").length;
+    let toRight = numeric.slice(0, integerEnd).filter((entry) => entry.kind === 'digit').length;
     let fraction = 0;
     numeric.forEach((entry, position) => {
       if (position === point) {
-        cells.push({ key: `r${run}.d`, kind: "static", text: entry.text });
-      } else if (entry.kind === "digit") {
-        const key =
-          position < integerEnd
-            ? `r${run}.i${(toRight -= 1)}`
-            : `r${run}.f${fraction++}`;
+        cells.push({ key: `r${run}.d`, kind: 'static', text: entry.text });
+      } else if (entry.kind === 'digit') {
+        const key = position < integerEnd ? `r${run}.i${(toRight -= 1)}` : `r${run}.f${fraction++}`;
         cells.push({
           key,
-          kind: "digit",
+          kind: 'digit',
           text: entry.text,
           value: entry.value,
         });
       } else {
         cells.push({
-          key:
-            position < integerEnd
-              ? `r${run}.g${toRight}`
-              : `r${run}.h${fraction}`,
-          kind: "static",
+          key: position < integerEnd ? `r${run}.g${toRight}` : `r${run}.h${fraction}`,
+          kind: 'static',
           text: entry.text,
         });
       }
@@ -239,8 +207,7 @@ export function numberTrend(from: number, to: number): 1 | -1 {
   return to < from ? -1 : 1;
 }
 
-export const mod = (value: number, size: number) =>
-  ((value % size) + size) % size;
+export const mod = (value: number, size: number) => ((value % size) + size) % size;
 
 /**
  * Where a wheel at `position` rolls to for `digit`: the nearest place beyond it
@@ -249,11 +216,7 @@ export const mod = (value: number, size: number) =>
  * odometer does. A wheel stopped between two digits (a change that arrives
  * while it still rolls) goes on from there.
  */
-export function wheelTarget(
-  position: number,
-  digit: number,
-  trend: 1 | -1,
-): number {
+export function wheelTarget(position: number, digit: number, trend: 1 | -1): number {
   if (trend > 0) {
     const from = Math.ceil(position);
     return from + mod(digit - from, 10);
@@ -263,10 +226,7 @@ export function wheelTarget(
 }
 
 /** The places a wheel shows on its way: `count` rows from `base`; a row's digit is its place modulo 10. */
-export function wheelRange(
-  from: number,
-  to: number,
-): { base: number; count: number } {
+export function wheelRange(from: number, to: number): { base: number; count: number } {
   const base = Math.floor(Math.min(from, to));
   return { base, count: Math.ceil(Math.max(from, to)) - base + 1 };
 }

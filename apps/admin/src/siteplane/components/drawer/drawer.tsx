@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
-import type React from "react";
+import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr';
+import type React from 'react';
 import {
   createContext,
   useCallback,
@@ -13,50 +13,47 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+} from 'react';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 import {
   type ChoiceIndicatorPosition,
   choiceMenuItemRadioCloseProps,
   menuRowStack,
-} from "../../system/styles/choice-menu-item";
-import { surfaceClassNames } from "../../system/styles/surface";
-import { CloseButton } from "../button";
-import { KitButton } from "../button/button-internal";
-import {
-  menuGroupLabelClassName,
-  menuSeparatorClassName,
-} from "./drawer-menu-shared";
-import { type CheckboxProps } from "../checkbox";
-import { KitCheckbox } from "../checkbox/checkbox-internal";
-import { type RadioGroupProps, type RadioProps } from "../radio-group";
-import { KitRadioGroup, KitRadio } from "../radio-group/radio-group-internal";
-import { ScrollArea } from "../scroll-area";
-import { type SwitchProps } from "../switch";
-import { KitSwitch } from "../switch/switch-internal";
+} from '../../system/styles/choice-menu-item';
+import { surfaceClassNames } from '../../system/styles/surface';
+import { CloseButton } from '../button';
+import { KitButton } from '../button/button-internal';
+import { menuGroupLabelClassName, menuSeparatorClassName } from './drawer-menu-shared';
+import { type CheckboxProps } from '../checkbox';
+import { KitCheckbox } from '../checkbox/checkbox-internal';
+import { type RadioGroupProps, type RadioProps } from '../radio-group';
+import { KitRadioGroup, KitRadio } from '../radio-group/radio-group-internal';
+import { ScrollArea } from '../scroll-area';
+import { type SwitchProps } from '../switch';
+import { KitSwitch } from '../switch/switch-internal';
 import {
   type SiteplaneControlSize,
   SiteplaneUIPortalScope,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
+} from '../../system/provider/siteplane-ui-provider';
 import {
   BAR_TAP_SLOP,
   FIT_SNAP_POINT,
   fitSnapPointHeight,
   nextSnapPointIndex,
   resolveSnapPointHeight,
-} from "./drawer-snap-points";
+} from './drawer-snap-points';
 
-import "./drawer.css";
+import './drawer.css';
 
-type DrawerPosition = "right" | "left" | "top" | "bottom";
+type DrawerPosition = 'right' | 'left' | 'top' | 'bottom';
 
 type DrawerSnapPoint = DrawerPrimitive.Root.SnapPoint;
 
 /** How the grab bar moves the drawer: a tap, Enter or Space, or an arrow key. */
-type DrawerSnapMove = "toggle" | "up" | "down";
+type DrawerSnapMove = 'toggle' | 'up' | 'down';
 
 /** The snap points of a bottom drawer, which its popup and its bar act on. */
 type DrawerSnapContextValue = {
@@ -107,16 +104,15 @@ type DrawerContextValue = {
    * Base UI's `modal`. A drawer that is not modal leaves the page in reach:
    * its popup draws no scrim of its own and lets the page take its taps.
    */
-  modal: boolean | "trap-focus";
+  modal: boolean | 'trap-focus';
   /** The snap points of a bottom drawer that has them. */
   snap?: DrawerSnapContextValue | undefined;
 };
 
-const DrawerContext: React.Context<DrawerContextValue> =
-  createContext<DrawerContextValue>({
-    modal: true,
-    position: "bottom",
-  });
+const DrawerContext: React.Context<DrawerContextValue> = createContext<DrawerContextValue>({
+  modal: true,
+  position: 'bottom',
+});
 
 /**
  * The ways a user dismisses a drawer; `dismissible={false}` turns them down.
@@ -124,11 +120,11 @@ const DrawerContext: React.Context<DrawerContextValue> =
  * still close it.
  */
 const userDismissals: ReadonlySet<string> = new Set([
-  "close-watcher",
-  "escape-key",
-  "focus-out",
-  "outside-press",
-  "swipe",
+  'close-watcher',
+  'escape-key',
+  'focus-out',
+  'outside-press',
+  'swipe',
 ]);
 
 /**
@@ -162,18 +158,14 @@ function snapPointChangeDetails(
   } as DrawerPrimitive.Root.SnapPointChangeEventDetails;
 }
 
-const directionMap: Record<
-  DrawerPosition,
-  DrawerPrimitive.Root.Props["swipeDirection"]
-> = {
-  bottom: "down",
-  left: "left",
-  right: "right",
-  top: "up",
+const directionMap: Record<DrawerPosition, DrawerPrimitive.Root.Props['swipeDirection']> = {
+  bottom: 'down',
+  left: 'left',
+  right: 'right',
+  top: 'up',
 };
 
-export const DrawerCreateHandle: typeof DrawerPrimitive.createHandle =
-  DrawerPrimitive.createHandle;
+export const DrawerCreateHandle: typeof DrawerPrimitive.createHandle = DrawerPrimitive.createHandle;
 
 type DrawerProps = DrawerPrimitive.Root.Props & {
   position?: DrawerPosition;
@@ -209,7 +201,7 @@ type DrawerProps = DrawerPrimitive.Root.Props & {
 export function Drawer({
   actionsRef,
   swipeDirection,
-  position = "bottom",
+  position = 'bottom',
   modal = true,
   dismissible = true,
   disablePointerDismissal = false,
@@ -236,34 +228,26 @@ export function Drawer({
   // a drawer that cannot be dismissed on its lowest point. The app controls
   // it with `snapPoint` or leaves it to the kit, from `defaultSnapPoint`.
   const points = snapPoints && snapPoints.length > 0 ? snapPoints : undefined;
-  const firstPoint =
-    defaultSnapPoint !== undefined ? defaultSnapPoint : (points?.[0] ?? null);
+  const firstPoint = defaultSnapPoint !== undefined ? defaultSnapPoint : (points?.[0] ?? null);
   const [ownPoint, setOwnPoint] = useState<DrawerSnapPoint | null>(firstPoint);
   const controlled = snapPointProp !== undefined;
   const chosen = controlled ? snapPointProp : ownPoint;
   const active =
-    points &&
-    !controlled &&
-    (chosen === null || !points.some((point) => Object.is(point, chosen)))
+    points && !controlled && (chosen === null || !points.some((point) => Object.is(point, chosen)))
       ? firstPoint
       : chosen;
-  const index = points
-    ? points.findIndex((point) => Object.is(point, active))
-    : -1;
+  const index = points ? points.findIndex((point) => Object.is(point, active)) : -1;
 
   // "fit" is the content's height, which the popup measures. Until it has,
   // the drawer takes fitMax, or its full height.
   const [fit, setFit] = useState<number | null>(null);
   const reportFit = useCallback(
-    (height: number) =>
-      setFit((current) => (current === height ? current : height)),
+    (height: number) => setFit((current) => (current === height ? current : height)),
     [],
   );
   const fitValue: DrawerSnapPoint = fit === null ? (fitMax ?? 1) : `${fit}px`;
-  const resolvePoint = (value: DrawerSnapPoint) =>
-    value === FIT_SNAP_POINT ? fitValue : value;
-  const toBase = (value: DrawerSnapPoint | null) =>
-    value === null ? null : resolvePoint(value);
+  const resolvePoint = (value: DrawerSnapPoint) => (value === FIT_SNAP_POINT ? fitValue : value);
+  const toBase = (value: DrawerSnapPoint | null) => (value === null ? null : resolvePoint(value));
   const basePoints = points?.map(resolvePoint);
   const fromBase = (value: DrawerSnapPoint | null) => {
     if (value === null || !points || !basePoints) return value;
@@ -284,27 +268,22 @@ export function Drawer({
     if (!controlled) setOwnPoint(next);
   };
 
-  const bottomSnap = position === "bottom" && points !== undefined;
+  const bottomSnap = position === 'bottom' && points !== undefined;
   const fitIndex = points ? points.indexOf(FIT_SNAP_POINT) : -1;
   const lowest = points?.[0];
   const collapsed =
-    bottomSnap &&
-    !dismissible &&
-    points.length > 1 &&
-    index === 0 &&
-    lowest !== FIT_SNAP_POINT;
+    bottomSnap && !dismissible && points.length > 1 && index === 0 && lowest !== FIT_SNAP_POINT;
   // At `fadeFromIndex` and above it the scrim dims the page, and the drawer
   // is modal, as Apple's sheet is above its largest undimmed detent: Base UI
   // keeps the focus in it, hides the page from assistive technology and locks
   // its scroll. Below that point it takes the app's `modal` again.
-  const dimmed =
-    bottomSnap && fadeFromIndex !== undefined && index >= fadeFromIndex;
+  const dimmed = bottomSnap && fadeFromIndex !== undefined && index >= fadeFromIndex;
 
   const move = (kind: DrawerSnapMove, event: Event, trigger?: Element) => {
     if (!points) return;
     const next = points[nextSnapPointIndex(index, points.length, kind)];
     if (next === undefined) return;
-    commit(next, snapPointChangeDetails("trigger-press", event, trigger));
+    commit(next, snapPointChangeDetails('trigger-press', event, trigger));
   };
   // The bar's handlers keep one function, which calls the latest move.
   const moveRef = useRef(move);
@@ -317,31 +296,19 @@ export function Drawer({
     [],
   );
 
-  const handleOpenChange = (
-    open: boolean,
-    details: DrawerPrimitive.Root.ChangeEventDetails,
-  ) => {
+  const handleOpenChange = (open: boolean, details: DrawerPrimitive.Root.ChangeEventDetails) => {
     if (!open && !dismissible && userDismissals.has(details.reason)) {
       // The drawer stays. A swipe past its lowest point rests it there, and
       // Escape inside it lowers it from its highest point to the next.
       details.cancel();
       if (!bottomSnap) return;
-      if (details.reason === "swipe") {
-        if (lowest !== undefined)
-          commit(lowest, snapPointChangeDetails("swipe", details.event));
-      } else if (
-        details.reason === "escape-key" &&
-        index > 0 &&
-        index === points.length - 1
-      ) {
+      if (details.reason === 'swipe') {
+        if (lowest !== undefined) commit(lowest, snapPointChangeDetails('swipe', details.event));
+      } else if (details.reason === 'escape-key' && index > 0 && index === points.length - 1) {
         const target = details.event.target;
         const below = points[index - 1];
-        if (
-          below !== undefined &&
-          target instanceof Node &&
-          popupRef.current?.contains(target)
-        )
-          commit(below, snapPointChangeDetails("escape-key", details.event));
+        if (below !== undefined && target instanceof Node && popupRef.current?.contains(target))
+          commit(below, snapPointChangeDetails('escape-key', details.event));
       }
       return;
     }
@@ -423,7 +390,7 @@ export function Drawer({
 
 // Base UI's own Portal type, with className narrowed to a string.
 export const DrawerPortal: (
-  props: WithStringClassName<Omit<DrawerPrimitive.Portal.Props, "ref">> &
+  props: WithStringClassName<Omit<DrawerPrimitive.Portal.Props, 'ref'>> &
     React.RefAttributes<HTMLDivElement>,
 ) => React.JSX.Element | null = DrawerPrimitive.Portal;
 
@@ -434,7 +401,7 @@ export function DrawerTrigger(
     <DrawerPrimitive.Trigger
       data-slot="drawer-trigger"
       {...props}
-      className={cn(slotClass("drawer-trigger", props), props.className)}
+      className={cn(slotClass('drawer-trigger', props), props.className)}
     />
   );
 }
@@ -446,7 +413,7 @@ export function DrawerClose(
     <DrawerPrimitive.Close
       data-slot="drawer-close"
       {...props}
-      className={cn(slotClass("drawer-close", props), props.className)}
+      className={cn(slotClass('drawer-close', props), props.className)}
     />
   );
 }
@@ -464,12 +431,12 @@ export function DrawerSwipeArea({
   return (
     <DrawerPrimitive.SwipeArea
       className={cn(
-        slotClass("drawer-swipe-area", props),
-        "fixed z-50 touch-none",
-        position === "bottom" && "inset-x-0 bottom-0 h-8",
-        position === "top" && "inset-x-0 top-0 h-8",
-        position === "left" && "inset-y-0 left-0 w-8",
-        position === "right" && "inset-y-0 right-0 w-8",
+        slotClass('drawer-swipe-area', props),
+        'fixed z-50 touch-none',
+        position === 'bottom' && 'inset-x-0 bottom-0 h-8',
+        position === 'top' && 'inset-x-0 top-0 h-8',
+        position === 'left' && 'inset-y-0 left-0 w-8',
+        position === 'right' && 'inset-y-0 right-0 w-8',
         className,
       )}
       data-slot="drawer-swipe-area"
@@ -486,8 +453,8 @@ export function DrawerBackdrop({
     <DrawerPrimitive.Backdrop
       className={cn(
         // The fade is drawer.css's, so reduced motion can make it instant.
-        slotClass("drawer-backdrop", props),
-        "fixed inset-0 z-50 opacity-[calc(1-var(--drawer-swipe-progress))] data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
+        slotClass('drawer-backdrop', props),
+        'fixed inset-0 z-50 opacity-[calc(1-var(--drawer-swipe-progress))] data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute',
         className,
       )}
       data-slot="drawer-backdrop"
@@ -499,25 +466,25 @@ export function DrawerBackdrop({
 export function DrawerViewport({
   className,
   position,
-  variant = "default",
+  variant = 'default',
   ...props
 }: WithStringClassName<DrawerPrimitive.Viewport.Props> & {
   position?: DrawerPosition;
-  variant?: "default" | "straight" | "inset";
+  variant?: 'default' | 'straight' | 'inset';
 }): React.ReactElement {
   return (
     <DrawerPrimitive.Viewport
       className={cn(
-        slotClass("drawer-viewport", props),
-        "fixed inset-0 z-50 [--bleed:--spacing(12)] [--inset:0px]",
-        "touch-none",
-        position === "bottom" && "grid grid-rows-[1fr_auto] pt-12",
-        position === "top" && "grid grid-rows-[auto_1fr] pb-12",
-        position === "left" && "flex justify-start",
-        position === "right" && "flex justify-end",
-        variant === "inset" && "px-(--inset) sm:[--inset:--spacing(4)]",
-        variant === "inset" && position !== "bottom" && "pt-(--inset)",
-        variant === "inset" && position !== "top" && "pb-(--inset)",
+        slotClass('drawer-viewport', props),
+        'fixed inset-0 z-50 [--bleed:--spacing(12)] [--inset:0px]',
+        'touch-none',
+        position === 'bottom' && 'grid grid-rows-[1fr_auto] pt-12',
+        position === 'top' && 'grid grid-rows-[auto_1fr] pb-12',
+        position === 'left' && 'flex justify-start',
+        position === 'right' && 'flex justify-end',
+        variant === 'inset' && 'px-(--inset) sm:[--inset:--spacing(4)]',
+        variant === 'inset' && position !== 'bottom' && 'pt-(--inset)',
+        variant === 'inset' && position !== 'top' && 'pb-(--inset)',
         className,
       )}
       data-slot="drawer-viewport"
@@ -528,7 +495,7 @@ export function DrawerViewport({
 
 /** Sets a ref the app passed, a callback or an object. */
 function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
+  if (typeof ref === 'function') ref(value);
   else if (ref) ref.current = value;
 }
 
@@ -543,11 +510,10 @@ function fitParts(popup: HTMLElement): HTMLElement[] {
   for (const child of Array.from(popup.children)) {
     if (!(child instanceof HTMLElement)) continue;
     const { display, position } = getComputedStyle(child);
-    if (display === "none" || position === "absolute" || position === "fixed")
-      continue;
-    const content = child.classList.contains("sp-base-scroll-area")
+    if (display === 'none' || position === 'absolute' || position === 'fixed') continue;
+    const content = child.classList.contains('sp-base-scroll-area')
       ? child.querySelector<HTMLElement>(
-          ":scope > .sp-scroll-area-viewport > .sp-scroll-area-content",
+          ':scope > .sp-scroll-area-viewport > .sp-scroll-area-content',
         )
       : null;
     parts.push(content ?? child);
@@ -560,10 +526,7 @@ function fitParts(popup: HTMLElement): HTMLElement[] {
  * content's own height, the safe area below it, at most `fitMax` and the
  * room the viewport leaves the popup. Null while the popup has no viewport.
  */
-function measureFitHeight(
-  popup: HTMLElement,
-  fitMax: DrawerSnapPoint | undefined,
-): number | null {
+function measureFitHeight(popup: HTMLElement, fitMax: DrawerSnapPoint | undefined): number | null {
   const viewport = popup.parentElement;
   if (!viewport) return null;
   const viewportStyle = getComputedStyle(viewport);
@@ -574,21 +537,19 @@ function measureFitHeight(
   const popupStyle = getComputedStyle(popup);
   let content =
     (Number.parseFloat(popupStyle.paddingTop) || 0) +
-    (Number.parseFloat(popupStyle.getPropertyValue("--safe-area-bottom")) || 0);
+    (Number.parseFloat(popupStyle.getPropertyValue('--safe-area-bottom')) || 0);
   for (const part of fitParts(popup)) {
-    const outer = part.classList.contains("sp-scroll-area-content")
-      ? part.closest<HTMLElement>(".sp-base-scroll-area")
+    const outer = part.classList.contains('sp-scroll-area-content')
+      ? part.closest<HTMLElement>('.sp-base-scroll-area')
       : part;
     const margins = outer ? getComputedStyle(outer) : null;
     content +=
       part.offsetHeight +
-      (Number.parseFloat(margins?.marginTop ?? "") || 0) +
-      (Number.parseFloat(margins?.marginBottom ?? "") || 0);
+      (Number.parseFloat(margins?.marginTop ?? '') || 0) +
+      (Number.parseFloat(margins?.marginBottom ?? '') || 0);
   }
   const rootFontSize =
-    Number.parseFloat(
-      getComputedStyle(popup.ownerDocument.documentElement).fontSize,
-    ) || 16;
+    Number.parseFloat(getComputedStyle(popup.ownerDocument.documentElement).fontSize) || 16;
   const max =
     fitMax === undefined
       ? null
@@ -599,10 +560,10 @@ function measureFitHeight(
 export function DrawerPopup({
   className,
   children,
-  elevation = "default",
+  elevation = 'default',
   showCloseButton = false,
   position: positionProp,
-  variant = "default",
+  variant = 'default',
   width,
   showBar = false,
   closeProps,
@@ -610,30 +571,26 @@ export function DrawerPopup({
   ref,
   ...props
 }: WithStringClassName<DrawerPrimitive.Popup.Props> & {
-  elevation?: "default" | "none";
+  elevation?: 'default' | 'none';
   showCloseButton?: boolean;
   position?: DrawerPosition;
-  variant?: "default" | "straight" | "inset";
+  variant?: 'default' | 'straight' | 'inset';
   /**
    * Width of a bottom or top panel on a wide screen. `readable` caps it at
    * `max-w-lg` (512 px) and centres it; `full` spans the whole edge. A `straight` panel stays attached along the whole edge, so it is
    * `full` unless you ask for `readable`. Left and right panels keep their own
    * width.
    */
-  width?: "readable" | "full";
+  width?: 'readable' | 'full';
   showBar?: boolean;
   closeProps?: WithStringClassName<DrawerPrimitive.Close.Props>;
   portalProps?: WithStringClassName<DrawerPrimitive.Portal.Props>;
 }): React.ReactElement {
-  const {
-    modal,
-    position: contextPosition,
-    snap: rootSnap,
-  } = useContext(DrawerContext);
+  const { modal, position: contextPosition, snap: rootSnap } = useContext(DrawerContext);
   const position = positionProp ?? contextPosition;
-  const snap = position === "bottom" ? rootSnap : undefined;
-  const resolvedElevation = variant === "straight" ? "none" : elevation;
-  const resolvedWidth = width ?? (variant === "straight" ? "full" : "readable");
+  const snap = position === 'bottom' ? rootSnap : undefined;
+  const resolvedElevation = variant === 'straight' ? 'none' : elevation;
+  const resolvedWidth = width ?? (variant === 'straight' ? 'full' : 'readable');
   // A drawer that is not modal leaves the page in reach, as Base UI's own
   // non-modal drawer does: no scrim, and a viewport that lets the page take
   // its taps while the popup takes them again (surfaceClassNames, the owner
@@ -673,7 +630,7 @@ export function DrawerPopup({
       if (height !== null) reportFit(height);
     };
     measure();
-    if (typeof ResizeObserver !== "function") return;
+    if (typeof ResizeObserver !== 'function') return;
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     for (const part of fitParts(popup)) observer.observe(part);
@@ -689,13 +646,8 @@ export function DrawerPopup({
     if (!(focused instanceof HTMLElement) || !popup.contains(focused)) return;
     let part: Element | null = focused;
     while (part && part.parentElement !== popup) part = part.parentElement;
-    if (
-      !part?.matches(
-        ".sp-base-scroll-area, .sp-drawer-panel, .sp-drawer-footer",
-      )
-    )
-      return;
-    const handle = popup.querySelector<HTMLElement>(".sp-drawer-bar-button");
+    if (!part?.matches('.sp-base-scroll-area, .sp-drawer-panel, .sp-drawer-footer')) return;
+    const handle = popup.querySelector<HTMLElement>('.sp-drawer-bar-button');
     (handle ?? popup).focus({ preventScroll: true });
   }, [collapsed, popupNode]);
 
@@ -720,12 +672,11 @@ export function DrawerPopup({
               // taps and touch scrolls; below it a drawer that is not modal
               // leaves the page in reach. Between the last two points it
               // follows the drag, as Base UI fades it.
-              fadeFromIndex !== undefined &&
-                (dimmed ? "opacity-100" : "opacity-0"),
+              fadeFromIndex !== undefined && (dimmed ? 'opacity-100' : 'opacity-0'),
               fadeFromIndex !== undefined &&
                 fadeFromIndex === lastIndex &&
-                "data-swiping:opacity-[calc(1-var(--drawer-swipe-progress))]",
-              nonModal && (dimmed ? "touch-none" : "pointer-events-none"),
+                'data-swiping:opacity-[calc(1-var(--drawer-swipe-progress))]',
+              nonModal && (dimmed ? 'touch-none' : 'pointer-events-none'),
             )}
           />
         )}
@@ -736,67 +687,67 @@ export function DrawerPopup({
         >
           <DrawerPrimitive.Popup
             className={cn(
-              slotClass("drawer-popup", props),
+              slotClass('drawer-popup', props),
               surfaceClassNames.edgeOverlay,
-              "flex max-h-full min-h-0 w-full min-w-0 flex-col outline-none will-change-transform [--peek:calc(--spacing(6)-1px)] [--scale-base:calc(max(0,1-(var(--nested-drawers)*var(--stack-step))))] [--scale:clamp(0,calc(var(--scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--shrink:calc(1-var(--scale))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-step:0.05] after:pointer-events-none after:absolute data-swiping:select-none data-nested-drawer-open:overflow-hidden data-nested-drawer-open:bg-[color-mix(in_srgb,var(--sp-rw-surface-color),var(--color-black)_calc(2%*(var(--nested-drawers)-var(--stack-progress))))] data-ending-style:shadow-transparent data-starting-style:shadow-transparent dark:data-nested-drawer-open:bg-[color-mix(in_srgb,var(--sp-rw-surface-color),var(--color-black)_calc(6%*(var(--nested-drawers)-var(--stack-progress))))]",
-              "touch-none",
+              'flex max-h-full min-h-0 w-full min-w-0 flex-col outline-none will-change-transform [--peek:calc(--spacing(6)-1px)] [--scale-base:calc(max(0,1-(var(--nested-drawers)*var(--stack-step))))] [--scale:clamp(0,calc(var(--scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--shrink:calc(1-var(--scale))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-step:0.05] after:pointer-events-none after:absolute data-swiping:select-none data-nested-drawer-open:overflow-hidden data-nested-drawer-open:bg-[color-mix(in_srgb,var(--sp-rw-surface-color),var(--color-black)_calc(2%*(var(--nested-drawers)-var(--stack-progress))))] data-ending-style:shadow-transparent data-starting-style:shadow-transparent dark:data-nested-drawer-open:bg-[color-mix(in_srgb,var(--sp-rw-surface-color),var(--color-black)_calc(6%*(var(--nested-drawers)-var(--stack-progress))))]',
+              'touch-none',
               nonModal && surfaceClassNames.nonModalPopup,
               // The panel follows its snap point: it moves down by the point's
               // offset and keeps a bottom padding of that offset, so its
               // footer stays at the bottom edge of what shows.
-              position === "bottom" &&
-                "transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] data-ending-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] data-starting-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] pb-[max(0px,calc(env(safe-area-inset-bottom,0px)+var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))] [--safe-area-bottom:env(safe-area-inset-bottom,0px)] after:inset-x-0 after:top-full after:h-(--bleed) has-data-[slot=drawer-bar]:pt-2 data-ending-style:mb-0 data-starting-style:mb-0 data-ending-style:pb-0 data-starting-style:pb-0",
+              position === 'bottom' &&
+                'transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] data-ending-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] data-starting-style:transform-[translateY(calc(100%+env(safe-area-inset-bottom,0px)+var(--inset)))] pb-[max(0px,calc(env(safe-area-inset-bottom,0px)+var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))] [--safe-area-bottom:env(safe-area-inset-bottom,0px)] after:inset-x-0 after:top-full after:h-(--bleed) has-data-[slot=drawer-bar]:pt-2 data-ending-style:mb-0 data-starting-style:mb-0 data-ending-style:pb-0 data-starting-style:pb-0',
               // A panel as high as its content gives up the height its point
               // hides with a negative margin. One with a snap point above
               // "fit" stands as high as the viewport lets it, so that point
               // can be higher than its content.
-              position === "bottom" &&
+              position === 'bottom' &&
                 (fullHeight
-                  ? "row-span-2 row-start-1"
-                  : "row-start-2 -mb-[max(0px,calc(var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))]"),
-              position === "top" &&
-                "data-starting-style:transform-[translateY(calc(-100%-var(--inset)))] data-ending-style:transform-[translateY(calc(-100%-var(--inset)))] transform-[translateY(var(--drawer-swipe-movement-y))] after:inset-x-0 after:bottom-full after:h-(--bleed) has-data-[slot=drawer-bar]:pb-2",
-              position === "left" &&
-                "data-starting-style:transform-[translateX(calc(-100%-var(--inset)))] data-ending-style:transform-[translateX(calc(-100%-var(--inset)))] transform-[translateX(var(--drawer-swipe-movement-x))] w-[calc(100%-(--spacing(12)))] max-w-100 after:inset-y-0 after:end-full after:w-(--bleed) has-data-[slot=drawer-bar]:pe-2",
-              position === "right" &&
-                "transform-[translateX(var(--drawer-swipe-movement-x))] data-ending-style:transform-[translateX(calc(100%+var(--inset)))] data-starting-style:transform-[translateX(calc(100%+var(--inset)))] col-start-2 w-[calc(100%-(--spacing(12)))] max-w-100 after:inset-y-0 after:start-full after:w-(--bleed) has-data-[slot=drawer-bar]:ps-2",
+                  ? 'row-span-2 row-start-1'
+                  : 'row-start-2 -mb-[max(0px,calc(var(--drawer-snap-point-offset,0px)+clamp(0,1,var(--drawer-snap-point-offset,0px)/1px)*var(--drawer-swipe-movement-y,0px)))]'),
+              position === 'top' &&
+                'data-starting-style:transform-[translateY(calc(-100%-var(--inset)))] data-ending-style:transform-[translateY(calc(-100%-var(--inset)))] transform-[translateY(var(--drawer-swipe-movement-y))] after:inset-x-0 after:bottom-full after:h-(--bleed) has-data-[slot=drawer-bar]:pb-2',
+              position === 'left' &&
+                'data-starting-style:transform-[translateX(calc(-100%-var(--inset)))] data-ending-style:transform-[translateX(calc(-100%-var(--inset)))] transform-[translateX(var(--drawer-swipe-movement-x))] w-[calc(100%-(--spacing(12)))] max-w-100 after:inset-y-0 after:end-full after:w-(--bleed) has-data-[slot=drawer-bar]:pe-2',
+              position === 'right' &&
+                'transform-[translateX(var(--drawer-swipe-movement-x))] data-ending-style:transform-[translateX(calc(100%+var(--inset)))] data-starting-style:transform-[translateX(calc(100%+var(--inset)))] col-start-2 w-[calc(100%-(--spacing(12)))] max-w-100 after:inset-y-0 after:start-full after:w-(--bleed) has-data-[slot=drawer-bar]:ps-2',
               // A panel that reaches the screen's bottom edge keeps its
               // content and its footer clear of the safe area there: the
               // popup is the inset's one owner (a bottom panel adds it to its
               // snap padding above), so the footers add none of their own.
-              (position === "left" || position === "right") &&
-                "pb-[env(safe-area-inset-bottom,0px)]",
-              variant === "default" &&
+              (position === 'left' || position === 'right') &&
+                'pb-[env(safe-area-inset-bottom,0px)]',
+              variant === 'default' &&
                 cn(
-                  position === "bottom" && "before:rounded-t-[inherit]",
-                  position === "top" && "before:rounded-b-[inherit]",
-                  position === "left" && "before:rounded-e-[inherit]",
-                  position === "right" && "before:rounded-s-[inherit]",
+                  position === 'bottom' && 'before:rounded-t-[inherit]',
+                  position === 'top' && 'before:rounded-b-[inherit]',
+                  position === 'left' && 'before:rounded-e-[inherit]',
+                  position === 'right' && 'before:rounded-s-[inherit]',
                 ),
-              variant === "inset" && "sm:before:rounded-[inherit]",
-              variant === "straight" && "[--stack-step:0]",
-              (position === "bottom" || position === "top") &&
+              variant === 'inset' && 'sm:before:rounded-[inherit]',
+              variant === 'straight' && '[--stack-step:0]',
+              (position === 'bottom' || position === 'top') &&
                 cn(
-                  fullHeight ? "h-full" : "h-(--drawer-height,auto)",
-                  "[--height:max(0px,calc(var(--drawer-frontmost-height,var(--drawer-height))))] data-nested-drawer-open:h-(--height)",
+                  fullHeight ? 'h-full' : 'h-(--drawer-height,auto)',
+                  '[--height:max(0px,calc(var(--drawer-frontmost-height,var(--drawer-height))))] data-nested-drawer-open:h-(--height)',
                 ),
               // On a wide screen a bottom or top sheet keeps a readable width
               // of 512 px and centres itself; `width="full"` lets it span the
               // whole edge, as a straight sheet does by default.
-              (position === "bottom" || position === "top") &&
-                resolvedWidth === "readable" &&
-                "mx-auto max-w-lg",
-              position === "bottom" &&
-                "data-nested-drawer-open:transform-[translateY(calc(var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--shrink)*var(--height))))_scale(var(--scale))] origin-[50%_calc(100%-var(--inset))]",
-              position === "top" &&
-                "data-nested-drawer-open:transform-[translateY(calc(var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--shrink)*var(--height))))_scale(var(--scale))] origin-[50%_var(--inset)]",
-              position === "left" &&
-                "data-nested-drawer-open:transform-[translateX(calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)))_scale(var(--scale))] origin-right",
-              position === "right" &&
-                "data-nested-drawer-open:transform-[translateX(calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)))_scale(var(--scale))] origin-left",
+              (position === 'bottom' || position === 'top') &&
+                resolvedWidth === 'readable' &&
+                'mx-auto max-w-lg',
+              position === 'bottom' &&
+                'data-nested-drawer-open:transform-[translateY(calc(var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--shrink)*var(--height))))_scale(var(--scale))] origin-[50%_calc(100%-var(--inset))]',
+              position === 'top' &&
+                'data-nested-drawer-open:transform-[translateY(calc(var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--shrink)*var(--height))))_scale(var(--scale))] origin-[50%_var(--inset)]',
+              position === 'left' &&
+                'data-nested-drawer-open:transform-[translateX(calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)))_scale(var(--scale))] origin-right',
+              position === 'right' &&
+                'data-nested-drawer-open:transform-[translateX(calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)))_scale(var(--scale))] origin-left',
               className,
             )}
-            data-collapsed={collapsed ? "" : undefined}
+            data-collapsed={collapsed ? '' : undefined}
             data-position={position}
             data-elevation={resolvedElevation}
             data-slot="drawer-popup"
@@ -835,22 +786,22 @@ export function DrawerHeader({
   allowSelection = false,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   allowSelection?: boolean;
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
-      slotClass("drawer-header", props, render),
-      "flex flex-col",
-      !allowSelection && "cursor-default",
+      slotClass('drawer-header', props, render),
+      'flex flex-col',
+      !allowSelection && 'cursor-default',
       className,
     ),
-    "data-slot": "drawer-header",
+    'data-slot': 'drawer-header',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render: allowSelection ? <SelectableContent render={render} /> : render,
   });
 }
@@ -862,7 +813,7 @@ export function DrawerFooter({
   divider = false,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   allowSelection?: boolean;
   /**
    * `fill` lets the Buttons of the footer share its row in equal widths, as
@@ -871,7 +822,7 @@ export function DrawerFooter({
    * side, and a label wider than the row wraps. Left unset the actions end
    * the row at their own widths.
    */
-  actionLayout?: "fill" | undefined;
+  actionLayout?: 'fill' | undefined;
   /**
    * The hairline above the footer. `true` draws it, and `"scroll"` draws it
    * while the content of the `DrawerPanel` before the footer lies under it,
@@ -880,26 +831,26 @@ export function DrawerFooter({
    * gives up its 16 px below its content, so the content still ends 16 px
    * above the actions. `false`, the default, draws none.
    */
-  divider?: boolean | "scroll" | undefined;
+  divider?: boolean | 'scroll' | undefined;
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
       // Actions that do not fit wrap onto another row with the same gap instead
       // of overflowing a narrow panel.
-      slotClass("drawer-footer", props, render),
-      "flex flex-wrap",
-      !allowSelection && "cursor-default",
+      slotClass('drawer-footer', props, render),
+      'flex flex-wrap',
+      !allowSelection && 'cursor-default',
       className,
     ),
-    "data-action-layout": actionLayout,
+    'data-action-layout': actionLayout,
     // The footer line's rules (design-rework.css, rulebook S15).
-    "data-divider": String(divider),
-    "data-slot": "drawer-footer",
+    'data-divider': String(divider),
+    'data-slot': 'drawer-footer',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render: allowSelection ? <SelectableContent render={render} /> : render,
   });
 }
@@ -910,11 +861,7 @@ export function DrawerTitle({
 }: WithStringClassName<DrawerPrimitive.Title.Props>): React.ReactElement {
   return (
     <DrawerPrimitive.Title
-      className={cn(
-        slotClass("drawer-title", props),
-        "font-heading wrap-anywhere",
-        className,
-      )}
+      className={cn(slotClass('drawer-title', props), 'font-heading wrap-anywhere', className)}
       data-slot="drawer-title"
       {...props}
     />
@@ -927,11 +874,7 @@ export function DrawerDescription({
 }: WithStringClassName<DrawerPrimitive.Description.Props>): React.ReactElement {
   return (
     <DrawerPrimitive.Description
-      className={cn(
-        slotClass("drawer-description", props),
-        "wrap-anywhere",
-        className,
-      )}
+      className={cn(slotClass('drawer-description', props), 'wrap-anywhere', className)}
       data-slot="drawer-description"
       {...props}
     />
@@ -945,23 +888,23 @@ export function DrawerPanel({
   allowSelection = true,
   render,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   scrollFade?: boolean;
   scrollable?: boolean;
   allowSelection?: boolean;
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
-      slotClass("drawer-panel", props, render),
-      !allowSelection && "cursor-default",
+      slotClass('drawer-panel', props, render),
+      !allowSelection && 'cursor-default',
       className,
     ),
-    "data-slot": "drawer-panel",
+    'data-slot': 'drawer-panel',
   };
 
   const content = useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render: allowSelection ? <SelectableContent render={render} /> : render,
   });
 
@@ -983,7 +926,7 @@ export function DrawerBar({
   label,
   children,
   ...props
-}: useRender.ComponentProps<"div"> & {
+}: useRender.ComponentProps<'div'> & {
   position?: DrawerPosition;
   /**
    * The name of the bar's button, which a bottom drawer with snap points
@@ -994,14 +937,14 @@ export function DrawerBar({
 }): React.ReactElement {
   const { position: contextPosition, snap } = useContext(DrawerContext);
   const position = positionProp ?? contextPosition;
-  const messages = useSiteplaneMessages("drawer");
-  const horizontal = position === "left" || position === "right";
+  const messages = useSiteplaneMessages('drawer');
+  const horizontal = position === 'left' || position === 'right';
   // On a bottom drawer with snap points the bar moves the drawer: a drag or a
   // flick as before, a tap one point up and from the highest point one down.
   // The strip takes the pointer, since Base UI starts no mouse drag on a
   // button; a button over the pill, which lets the pointer through, takes
   // the keyboard and screen readers.
-  const move = position === "bottom" ? snap?.move : undefined;
+  const move = position === 'bottom' ? snap?.move : undefined;
   const operable = move !== undefined && (snap?.points.length ?? 0) > 1;
   const expanded = (snap?.index ?? -1) > 0;
 
@@ -1014,17 +957,11 @@ export function DrawerBar({
         className="pointer-events-none absolute inset-x-0 top-0.5 mx-auto h-6 w-16 min-w-0 rounded-(--sp-rw-radius-control) p-0"
         data-flash={false}
         data-slot="drawer-bar-button"
-        onClick={(event) =>
-          move("toggle", event.nativeEvent, event.currentTarget)
-        }
+        onClick={(event) => move('toggle', event.nativeEvent, event.currentTarget)}
         onKeyDown={(event) => {
-          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
           event.preventDefault();
-          move(
-            event.key === "ArrowUp" ? "up" : "down",
-            event.nativeEvent,
-            event.currentTarget,
-          );
+          move(event.key === 'ArrowUp' ? 'up' : 'down', event.nativeEvent, event.currentTarget);
         }}
         profile="full-cell-action"
         variant="ghost"
@@ -1036,32 +973,25 @@ export function DrawerBar({
   const onPointerDown =
     operable && move
       ? (event: React.PointerEvent<HTMLDivElement>) => {
-          if (event.pointerType === "mouse" && event.button !== 0) return;
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
           const strip = event.currentTarget;
           const view = strip.ownerDocument.defaultView;
           if (!view) return;
           const start = { id: event.pointerId, y: event.clientY };
           const end = (release: PointerEvent) => {
             if (release.pointerId !== start.id) return;
-            view.removeEventListener("pointerup", end, true);
-            view.removeEventListener("pointercancel", end, true);
-            if (
-              release.type === "pointerup" &&
-              Math.abs(release.clientY - start.y) <= BAR_TAP_SLOP
-            )
-              move(
-                "toggle",
-                release,
-                strip.querySelector(".sp-drawer-bar-button") ?? undefined,
-              );
+            view.removeEventListener('pointerup', end, true);
+            view.removeEventListener('pointercancel', end, true);
+            if (release.type === 'pointerup' && Math.abs(release.clientY - start.y) <= BAR_TAP_SLOP)
+              move('toggle', release, strip.querySelector('.sp-drawer-bar-button') ?? undefined);
           };
-          view.addEventListener("pointerup", end, true);
-          view.addEventListener("pointercancel", end, true);
+          view.addEventListener('pointerup', end, true);
+          view.addEventListener('pointercancel', end, true);
         }
       : undefined;
 
   const defaultProps = {
-    "aria-hidden": operable ? undefined : (true as const),
+    'aria-hidden': operable ? undefined : (true as const),
     children: button ? (
       <>
         {button}
@@ -1071,24 +1001,22 @@ export function DrawerBar({
       children
     ),
     className: cn(
-      slotClass("drawer-bar", props, render),
-      "absolute flex cursor-grab touch-none items-center justify-center p-3 active:cursor-grabbing before:rounded-full",
-      horizontal
-        ? "inset-y-0 before:h-12 before:w-1"
-        : "inset-x-0 before:h-1 before:w-12",
-      position === "top" && "bottom-0",
-      position === "bottom" && "top-0",
-      position === "left" && "right-0",
-      position === "right" && "left-0",
+      slotClass('drawer-bar', props, render),
+      'absolute flex cursor-grab touch-none items-center justify-center p-3 active:cursor-grabbing before:rounded-full',
+      horizontal ? 'inset-y-0 before:h-12 before:w-1' : 'inset-x-0 before:h-1 before:w-12',
+      position === 'top' && 'bottom-0',
+      position === 'bottom' && 'top-0',
+      position === 'left' && 'right-0',
+      position === 'right' && 'left-0',
       className,
     ),
-    "data-slot": "drawer-bar",
+    'data-slot': 'drawer-bar',
     onPointerDown,
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -1098,7 +1026,7 @@ export function DrawerMenu({
   render,
   size,
   ...props
-}: useRender.ComponentProps<"nav"> & {
+}: useRender.ComponentProps<'nav'> & {
   /**
    * The row size; it follows the provider's control size. `xl` is the touch
    * size for navigation and sheets that are tapped: 48px rows with 16px text
@@ -1113,17 +1041,17 @@ export function DrawerMenu({
     // the labels start where the drawer's other text starts; the rows keep
     // 1 px above and below them in this flex column (design-rework.css).
     className: cn(
-      slotClass("drawer-menu", props, render),
-      "sp-menu-rows -mx-(--sp-rw-menu-row-padding-inline) -my-2 flex flex-col",
+      slotClass('drawer-menu', props, render),
+      'sp-menu-rows -mx-(--sp-rw-menu-row-padding-inline) -my-2 flex flex-col',
       className,
     ),
-    "data-size": resolvedSize,
-    "data-slot": "drawer-menu",
+    'data-size': resolvedSize,
+    'data-slot': 'drawer-menu',
   };
 
   return useRender({
-    defaultTagName: "nav",
-    props: mergeProps<"nav">(defaultProps, props),
+    defaultTagName: 'nav',
+    props: mergeProps<'nav'>(defaultProps, props),
     render,
   });
 }
@@ -1131,12 +1059,12 @@ export function DrawerMenu({
 export function DrawerMenuItem({
   children,
   className,
-  variant = "default",
+  variant = 'default',
   render,
   disabled,
   ...props
-}: useRender.ComponentProps<"button"> & {
-  variant?: "default" | "destructive";
+}: useRender.ComponentProps<'button'> & {
+  variant?: 'default' | 'destructive';
 }): React.ReactElement {
   return (
     <KitButton
@@ -1146,7 +1074,7 @@ export function DrawerMenuItem({
       multiline
       profile="menu-row"
       render={render}
-      variant={variant === "destructive" ? "ghost-destructive" : "link"}
+      variant={variant === 'destructive' ? 'ghost-destructive' : 'link'}
       width="full"
       {...props}
       // Last, so a host that renders the row, such as DrawerClose, cannot swap
@@ -1168,7 +1096,7 @@ export function DrawerMenuItemDescription({
   className,
   stacked,
   ...props
-}: React.ComponentProps<"span"> & {
+}: React.ComponentProps<'span'> & {
   /**
    * Puts the description under the name instead of after it, in one column
    * beside the row's avatar or icon, as an account row shows a name over its
@@ -1179,11 +1107,11 @@ export function DrawerMenuItemDescription({
   return (
     <span
       className={cn(
-        slotClass("drawer-menu-item-description", props),
-        "min-w-0 truncate",
+        slotClass('drawer-menu-item-description', props),
+        'min-w-0 truncate',
         className,
       )}
-      data-layout={stacked ? "stacked" : undefined}
+      data-layout={stacked ? 'stacked' : undefined}
       data-slot="drawer-menu-item-description"
       {...props}
     />
@@ -1194,19 +1122,19 @@ export function DrawerMenuSeparator({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   const defaultProps = {
     className: cn(
-      slotClass("drawer-menu-separator", props, render),
+      slotClass('drawer-menu-separator', props, render),
       menuSeparatorClassName,
       className,
     ),
-    "data-slot": "drawer-menu-separator",
+    'data-slot': 'drawer-menu-separator',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -1215,19 +1143,15 @@ export function DrawerMenuGroup({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   const defaultProps = {
-    className: cn(
-      slotClass("drawer-menu-group", props, render),
-      "flex flex-col",
-      className,
-    ),
-    "data-slot": "drawer-menu-group",
+    className: cn(slotClass('drawer-menu-group', props, render), 'flex flex-col', className),
+    'data-slot': 'drawer-menu-group',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -1236,19 +1160,19 @@ export function DrawerMenuGroupLabel({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">): React.ReactElement {
+}: useRender.ComponentProps<'div'>): React.ReactElement {
   const defaultProps = {
     className: cn(
-      slotClass("drawer-menu-group-label", props, render),
+      slotClass('drawer-menu-group-label', props, render),
       menuGroupLabelClassName,
       className,
     ),
-    "data-slot": "drawer-menu-group-label",
+    'data-slot': 'drawer-menu-group-label',
   };
 
   return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(defaultProps, props),
+    defaultTagName: 'div',
+    props: mergeProps<'div'>(defaultProps, props),
     render,
   });
 }
@@ -1257,22 +1181,13 @@ export function DrawerMenuTrigger({
   className,
   children,
   ...props
-}: Omit<
-  WithStringClassName<DrawerPrimitive.Trigger.Props>,
-  "render"
->): React.ReactElement {
+}: Omit<WithStringClassName<DrawerPrimitive.Trigger.Props>, 'render'>): React.ReactElement {
   return (
     <DrawerTrigger
       className={className}
       data-slot="drawer-menu-trigger"
       render={
-        <KitButton
-          align="start"
-          multiline
-          profile="submenu-trigger"
-          variant="link"
-          width="full"
-        />
+        <KitButton align="start" multiline profile="submenu-trigger" variant="link" width="full" />
       }
       {...props}
     >
@@ -1283,12 +1198,12 @@ export function DrawerMenuTrigger({
 }
 
 export function DrawerMenuCheckboxItem({
-  variant = "default",
+  variant = 'default',
   ...props
-}: Omit<CheckboxProps, "profile"> & {
-  variant?: "default" | "switch";
+}: Omit<CheckboxProps, 'profile'> & {
+  variant?: 'default' | 'switch';
 }): React.ReactElement {
-  if (variant === "switch") {
+  if (variant === 'switch') {
     return (
       <KitSwitch
         {...(props as SwitchProps)}
@@ -1298,19 +1213,13 @@ export function DrawerMenuCheckboxItem({
     );
   }
 
-  return (
-    <KitCheckbox
-      {...props}
-      data-slot="drawer-menu-checkbox-item"
-      profile="menu-item"
-    />
-  );
+  return <KitCheckbox {...props} data-slot="drawer-menu-checkbox-item" profile="menu-item" />;
 }
 
 export function DrawerMenuRadioGroup({
   className,
   ...props
-}: Omit<RadioGroupProps, "profile">): React.ReactElement {
+}: Omit<RadioGroupProps, 'profile'>): React.ReactElement {
   return (
     <KitRadioGroup
       className={className}
@@ -1326,7 +1235,7 @@ export function DrawerMenuRadioItem({
   indicatorPosition,
   onClick,
   ...props
-}: Omit<RadioProps, "profile"> & {
+}: Omit<RadioProps, 'profile'> & {
   value: string;
   /**
    * Whether picking the row closes the drawer, as picking a radio row closes
@@ -1353,11 +1262,7 @@ export function DrawerMenuRadioItem({
       // disabled row receives no click.
       onClick={(event) => {
         onClick?.(event);
-        if (
-          !closes ||
-          event.defaultPrevented ||
-          event.currentTarget.hasAttribute("data-readonly")
-        )
+        if (!closes || event.defaultPrevented || event.currentTarget.hasAttribute('data-readonly'))
           return;
         close?.();
       }}

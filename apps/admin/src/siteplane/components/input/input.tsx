@@ -1,34 +1,33 @@
-"use client";
+'use client';
 
-import { Input as InputPrimitive } from "@base-ui/react/input";
-import * as React from "react";
+import { Input as InputPrimitive } from '@base-ui/react/input';
+import * as React from 'react';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
+} from '../../system/provider/siteplane-ui-provider';
 import {
   surfaceClassNames,
   type FormControlTextSize,
   type FormControlVariant,
-} from "../../system/styles/surface";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { dropSlotClass, slotClass } from "../../system/utils/slot-class";
-import { useFieldLabelPlacement } from "../field";
-import { FieldStatus, hasFieldHelp } from "../input-group/field-status";
-import { InputGroup, InputGroupInput } from "../input-group/input-group";
-import type { KitInputProps } from "./input-internal";
+} from '../../system/styles/surface';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { dropSlotClass, slotClass } from '../../system/utils/slot-class';
+import { useFieldLabelPlacement } from '../field';
+import { FieldStatus, hasFieldHelp } from '../input-group/field-status';
+import { InputGroup, InputGroupInput } from '../input-group/input-group';
+import type { KitInputProps } from './input-internal';
 
-import "./input.css";
+import './input.css';
 
-type InputRenderElementProps = React.ComponentProps<"input"> & {
-  "data-slot"?: string;
+type InputRenderElementProps = React.ComponentProps<'input'> & {
+  'data-slot'?: string;
 };
 
 export type InputProps = Omit<
-  WithStringClassName<InputPrimitive.Props> &
-    React.RefAttributes<HTMLInputElement>,
-  "size" | "style"
+  WithStringClassName<InputPrimitive.Props> & React.RefAttributes<HTMLInputElement>,
+  'size' | 'style'
 > & {
   /**
    * The style of the field: it goes to the outer span, with `className`, as
@@ -89,11 +88,7 @@ export function ExternalInputOwner({
 }: {
   children?: React.ReactNode;
 }): React.ReactElement {
-  return (
-    <ExternalInputOwnerContext.Provider value>
-      {children}
-    </ExternalInputOwnerContext.Provider>
-  );
+  return <ExternalInputOwnerContext.Provider value>{children}</ExternalInputOwnerContext.Provider>;
 }
 
 export function Input(inputProps: InputProps): React.ReactElement {
@@ -103,13 +98,13 @@ export function Input(inputProps: InputProps): React.ReactElement {
     className,
     size,
     textSize,
-    variant = "default",
+    variant = 'default',
     unstyled = false,
     nativeInput = false,
     renderInput,
     insetEnd = false,
     insetStart = false,
-    profile = "default",
+    profile = 'default',
     profileMode,
     showInvalidIcon = true,
     style,
@@ -127,16 +122,15 @@ export function Input(inputProps: InputProps): React.ReactElement {
   // element, such as an icon, a Combobox or Autocomplete start addon or an
   // InputGroup addon, keeps the label above it.
   const floating =
-    useFieldLabelPlacement() === "floating" &&
+    useFieldLabelPlacement() === 'floating' &&
     !insetStart &&
-    props.type !== "hidden" &&
-    props.type !== "file" &&
-    (!externalElement ||
-      (profile === "combobox" && profileMode !== "embedded"));
+    props.type !== 'hidden' &&
+    props.type !== 'file' &&
+    (!externalElement || (profile === 'combobox' && profileMode !== 'embedded'));
   // A blank placeholder lets CSS tell an empty field (:placeholder-shown), so
   // the label rests in an empty field and floats over a value before hydration.
   const floatingPlaceholder =
-    floating && props.placeholder === undefined ? { placeholder: " " } : {};
+    floating && props.placeholder === undefined ? { placeholder: ' ' } : {};
   // The alert icon of an invalid field follows the field's text: the status
   // of the field (FieldStatus, input-group.css), in a plain Input as in the
   // InputGroup of `tooltip`, where it takes the place of the help icon. Never
@@ -149,21 +143,18 @@ export function Input(inputProps: InputProps): React.ReactElement {
     showInvalidIcon &&
     !externalElement &&
     !insetEnd &&
-    props.type !== "password" &&
-    props.type !== "file";
-  const invalidIcon =
-    alertAllowed && !floating && profile === "default" && !unstyled;
-  const visualSize = typeof size === "number" ? undefined : size;
-  const nativeSize = typeof size === "number" ? size : undefined;
+    props.type !== 'password' &&
+    props.type !== 'file';
+  const invalidIcon = alertAllowed && !floating && profile === 'default' && !unstyled;
+  const visualSize = typeof size === 'number' ? undefined : size;
+  const nativeSize = typeof size === 'number' ? size : undefined;
   const resolvedSize = useResolvedControlSize(visualSize);
   // The control is a field of its size (the field scale, design-rework.css):
   // its height, padding, icons and text follow it, and a Field reads it for
   // its hint. An Input in an InputGroup takes the group's, and an input that
   // assistive technology skips, such as the proxy of a date field, is none.
   const fieldScale =
-    profile !== "input-group" &&
-    props["aria-hidden"] !== true &&
-    props["aria-hidden"] !== "true";
+    profile !== 'input-group' && props['aria-hidden'] !== true && props['aria-hidden'] !== 'true';
   // The native input fills its control (input.css): the field has no border,
   // so a height per size left a 2 px strip under it, or overflowed below
   // 640 px. Its height, radius, inline padding, line, placeholder and disabled
@@ -171,35 +162,30 @@ export function Input(inputProps: InputProps): React.ReactElement {
   // styles no native date or time input: the date and time fields are its
   // own (rulebook K3).
   const inputClassName = cn(
-    "min-w-0 outline-none",
-    props.type === "search" &&
-      "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none",
+    'min-w-0 outline-none',
+    props.type === 'search' &&
+      '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none',
   );
-  const nativeInputProps = props as React.ComponentProps<"input">;
+  const nativeInputProps = props as React.ComponentProps<'input'>;
   // `className` and `style` style the field, its outer span (Lukas, 4 November
   // 2026). The input of an InputGroup has no box of its own: its span takes
   // no room (input.css), and the group draws the field. Its style stays on
   // the native input, its one box.
-  const controlStyle =
-    profile === "input-group" && style !== undefined ? { style } : {};
-  const rootStyle = profile === "input-group" ? undefined : style;
+  const controlStyle = profile === 'input-group' && style !== undefined ? { style } : {};
+  const rootStyle = profile === 'input-group' ? undefined : style;
 
   // A hidden input only carries form data. The Legacy wrapper would otherwise
   // produce an empty visible surface.
-  if (props.type === "hidden") {
+  if (props.type === 'hidden') {
     return (
-      <input
-        {...nativeInputProps}
-        type="hidden"
-        {...(style === undefined ? {} : { style })}
-      />
+      <input {...nativeInputProps} type="hidden" {...(style === undefined ? {} : { style })} />
     );
   }
 
   // A help text puts the Input in an InputGroup that shows its help icon: the
   // group draws the field and its status, and the Input in it is the group's
   // control. Without one the Input stays as it is.
-  if (profile === "default" && hasFieldHelp(tooltip)) {
+  if (profile === 'default' && hasFieldHelp(tooltip)) {
     return (
       <InputGroup
         className={className}
@@ -227,13 +213,13 @@ export function Input(inputProps: InputProps): React.ReactElement {
     <span
       className={
         cn(
-          "sp-input-control sp-base-input",
-          fieldScale && "sp-field-scale",
+          'sp-input-control sp-base-input',
+          fieldScale && 'sp-field-scale',
           !unstyled &&
-            (variant === "soft"
+            (variant === 'soft'
               ? surfaceClassNames.formControlSoft
               : surfaceClassNames.formControl),
-          profile === "sidebar" && "w-full",
+          profile === 'sidebar' && 'w-full',
           // A host's slot reaches the native input with the other props,
           // so its class stays off the control.
           dropSlotClass(className, props),
@@ -242,7 +228,7 @@ export function Input(inputProps: InputProps): React.ReactElement {
       data-foundation="input"
       data-inset-end={insetEnd || undefined}
       data-inset-start={insetStart || undefined}
-      data-label-placement={floating ? "floating" : undefined}
+      data-label-placement={floating ? 'floating' : undefined}
       data-profile={profile}
       data-profile-mode={profileMode}
       data-size={resolvedSize}
@@ -262,12 +248,8 @@ export function Input(inputProps: InputProps): React.ReactElement {
         React.cloneElement(renderInput ?? <input />, {
           ...nativeInputProps,
           ...floatingPlaceholder,
-          className: cn(
-            "sp-input",
-            inputClassName,
-            renderInput?.props.className,
-          ),
-          "data-slot": "input",
+          className: cn('sp-input', inputClassName, renderInput?.props.className),
+          'data-slot': 'input',
           size: nativeSize,
           ...controlStyle,
         })
@@ -276,11 +258,7 @@ export function Input(inputProps: InputProps): React.ReactElement {
         // default input, so FieldLabel, FieldDescription, FieldError and Field
         // state reach the rendered element.
         <InputPrimitive
-          className={
-            renderInput
-              ? undefined
-              : cn(slotClass("input", props), inputClassName)
-          }
+          className={renderInput ? undefined : cn(slotClass('input', props), inputClassName)}
           data-slot="input"
           size={nativeSize}
           {...controlStyle}
@@ -289,12 +267,8 @@ export function Input(inputProps: InputProps): React.ReactElement {
           render={
             renderInput
               ? React.cloneElement(renderInput, {
-                  className: cn(
-                    "sp-input",
-                    inputClassName,
-                    renderInput.props.className,
-                  ),
-                  "data-slot": "input",
+                  className: cn('sp-input', inputClassName, renderInput.props.className),
+                  'data-slot': 'input',
                 })
               : props.render
           }

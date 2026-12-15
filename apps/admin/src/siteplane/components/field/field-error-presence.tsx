@@ -1,14 +1,8 @@
-"use client";
+'use client';
 
-import {
-  FieldRootContext,
-  useFieldRootContext,
-} from "@base-ui/react/internals/field-root-context";
-import {
-  FormContext,
-  useFormContext,
-} from "@base-ui/react/internals/form-context";
-import type * as React from "react";
+import { FieldRootContext, useFieldRootContext } from '@base-ui/react/internals/field-root-context';
+import { FormContext, useFormContext } from '@base-ui/react/internals/form-context';
+import type * as React from 'react';
 
 /*
  * Kit-internal helpers of FieldError: when the error is shown, and the Field
@@ -42,20 +36,15 @@ export function useFieldErrorState(): FieldErrorState {
  */
 export function isFieldErrorShown(
   match: FieldErrorMatch,
-  { field, form }: Pick<FieldErrorState, "field" | "form">,
+  { field, form }: Pick<FieldErrorState, 'field' | 'form'>,
 ): boolean {
   if (match === true) return true;
   if (field.state.disabled) return false;
-  if (typeof match === "string")
-    return Boolean(field.validityData.state[match]);
+  if (typeof match === 'string') return Boolean(field.validityData.state[match]);
 
   const formError =
-    field.name && Object.hasOwn(form.errors, field.name)
-      ? form.errors[field.name]
-      : null;
-  const hasFormError = Array.isArray(formError)
-    ? formError.length > 0
-    : Boolean(formError);
+    field.name && Object.hasOwn(form.errors, field.name) ? form.errors[field.name] : null;
+  const hasFormError = Array.isArray(formError) ? formError.length > 0 : Boolean(formError);
   return hasFormError || field.validityData.state.valid === false;
 }
 

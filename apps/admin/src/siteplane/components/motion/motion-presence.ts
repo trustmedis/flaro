@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import type { Transition } from "motion/react";
-import * as React from "react";
+import type { Transition } from 'motion/react';
+import * as React from 'react';
 
-import { getMotionTransitionFromCss } from "../../system/motion/css-transition";
+import { getMotionTransitionFromCss } from '../../system/motion/css-transition';
 
 /**
  * The timing and the moves of the Motion parts, kept apart from the components
@@ -17,7 +17,7 @@ import { getMotionTransitionFromCss } from "../../system/motion/css-transition";
  * instant.
  */
 
-export type MotionLayout = "stack" | "flow";
+export type MotionLayout = 'stack' | 'flow';
 
 /** Used whenever motion is reduced (M5) and on the server. */
 export const instantTransition: Transition = { duration: 0 };
@@ -32,7 +32,7 @@ export function measureTiming(
   durationVariable: `--motion-${string}`,
   easingVariable: `--motion-${string}`,
 ): Transition {
-  if (typeof document === "undefined") return instantTransition;
+  if (typeof document === 'undefined') return instantTransition;
   return getMotionTransitionFromCss(
     element ?? document.documentElement,
     durationVariable,
@@ -61,11 +61,9 @@ export function measureNumber(
   variable: `--motion-${string}`,
   fallback: number,
 ): number {
-  if (typeof document === "undefined") return fallback;
+  if (typeof document === 'undefined') return fallback;
   const parsed = Number.parseFloat(
-    getComputedStyle(element ?? document.documentElement).getPropertyValue(
-      variable,
-    ),
+    getComputedStyle(element ?? document.documentElement).getPropertyValue(variable),
   );
   return parsed > 0 && parsed <= 1 ? parsed : fallback;
 }
@@ -84,8 +82,7 @@ export function keyframeTiming(
   const duration = styles.getPropertyValue(durationVariable).trim();
   const easing = styles.getPropertyValue(easingVariable).trim();
   return {
-    duration:
-      (Number.parseFloat(duration) || 0) * (duration.endsWith("ms") ? 1 : 1000),
+    duration: (Number.parseFloat(duration) || 0) * (duration.endsWith('ms') ? 1 : 1000),
     ...(easing ? { easing } : {}),
   };
 }
@@ -120,7 +117,7 @@ export function playFromSecondFrame(
   animation.pause();
   inSecondFrame(() => {
     // An animation that was cancelled or replaced meanwhile stays so.
-    if (animation.playState === "paused") animation.play();
+    if (animation.playState === 'paused') animation.play();
   });
   return animation;
 }
@@ -136,7 +133,7 @@ export function playFromSecondFrame(
  * cuts the element's own shadow at its bottom edge, so a shadow belongs on the
  * content inside.
  */
-export const heightClipPath = "inset(-100vmax -100vmax 0px -100vmax)";
+export const heightClipPath = 'inset(-100vmax -100vmax 0px -100vmax)';
 
 /** The element's own `clip-path` while a height animation clips it. */
 const clipped = new WeakMap<HTMLElement, string>();
@@ -171,7 +168,7 @@ function scaleOf(value: string): number {
  * shrinks out, without travel (M2), while its siblings glide
  * (`GlideOnChange`).
  */
-export type PresenceKind = "height" | "scale";
+export type PresenceKind = 'height' | 'scale';
 
 /**
  * The curve each kind of presence takes, over the expand duration: a block
@@ -181,8 +178,8 @@ export type PresenceKind = "height" | "scale";
  * standard curve it hardly showed and read as hectic).
  */
 const presenceEasing: Record<PresenceKind, `--motion-${string}`> = {
-  height: "--motion-ease-standard",
-  scale: "--motion-ease-presence",
+  height: '--motion-ease-standard',
+  scale: '--motion-ease-presence',
 };
 
 /**
@@ -202,10 +199,10 @@ const presenceNow: Record<PresenceKind, (element: HTMLElement) => Keyframe> = {
 
 /** The keyframe of an element that is gone. */
 const presenceGone: Record<PresenceKind, (element: HTMLElement) => Keyframe> = {
-  height: () => ({ height: "0px", opacity: 0 }),
+  height: () => ({ height: '0px', opacity: 0 }),
   scale: (element) => ({
     opacity: 0,
-    scale: measureNumber(element, "--motion-presence-scale", 0.8),
+    scale: measureNumber(element, '--motion-presence-scale', 0.8),
   }),
 };
 
@@ -223,25 +220,17 @@ export function playPresence(
   running: Animation | null,
   then: () => void,
 ): Animation {
-  const from = running
-    ? presenceNow[kind](element)
-    : present
-      ? presenceGone[kind](element)
-      : null;
+  const from = running ? presenceNow[kind](element) : present ? presenceGone[kind](element) : null;
   running?.cancel();
   const atRest = presenceNow[kind](element);
-  if (kind === "height") clip(element);
+  if (kind === 'height') clip(element);
   const animation = playFromSecondFrame(
     element,
     present ? [from!, atRest] : [from ?? atRest, presenceGone[kind](element)],
     {
-      ...keyframeTiming(
-        element,
-        "--motion-duration-expand",
-        presenceEasing[kind],
-      ),
+      ...keyframeTiming(element, '--motion-duration-expand', presenceEasing[kind]),
       // A leaving element keeps its last keyframe until it is removed.
-      fill: present ? "none" : "forwards",
+      fill: present ? 'none' : 'forwards',
     },
   );
   animation.onfinish = () => {
@@ -285,11 +274,8 @@ export function usePresenceMotion(
   });
 
   React.useLayoutEffect(() => {
-    updatePresence(
-      state.current,
-      ref.current,
-      { appear, kind, present, reduced },
-      () => gone.current?.(),
+    updatePresence(state.current, ref.current, { appear, kind, present, reduced }, () =>
+      gone.current?.(),
     );
   }, [appear, kind, present, reduced, ref]);
 
@@ -331,7 +317,7 @@ export function updatePresence(
   state.was = present;
   if (!element) return;
   const current = state.running;
-  if (reduced || typeof element.animate !== "function") {
+  if (reduced || typeof element.animate !== 'function') {
     current?.cancel();
     state.running = null;
     unclip(element);
@@ -394,7 +380,7 @@ type Before = { origin: DOMRect; places: Map<HTMLElement, Place> };
 const glides = new WeakMap<Element, Animation>();
 
 /** Marks the picture of a part that has left; it is no part itself. */
-export const motionGhostAttribute = "data-motion-ghost";
+export const motionGhostAttribute = 'data-motion-ghost';
 
 export type GlideOnChangeProps = {
   /** What the set is: a new value means it changed. */
@@ -432,18 +418,15 @@ export type GlideOnChangeProps = {
  * that compiles the installed source with `noImplicitOverride` passes.
  */
 export class GlideOnChange extends React.Component<GlideOnChangeProps> {
-  override getSnapshotBeforeUpdate(
-    previous: Readonly<GlideOnChangeProps>,
-  ): Before | null {
+  override getSnapshotBeforeUpdate(previous: Readonly<GlideOnChangeProps>): Before | null {
     if (previous.change === this.props.change || this.props.reduced) {
       return null;
     }
     const origin = this.props.origin();
-    if (!origin || typeof origin.animate !== "function") return null;
+    if (!origin || typeof origin.animate !== 'function') return null;
     const originBox = origin.getBoundingClientRect();
     const places = new Map<HTMLElement, Place>();
-    for (const part of this.props.parts())
-      places.set(part, placeIn(part, originBox));
+    for (const part of this.props.parts()) places.set(part, placeIn(part, originBox));
     return { origin: originBox, places };
   }
 
@@ -481,13 +464,13 @@ function glideParts(
   // of a stack glide on the standard one.
   const timing = keyframeTiming(
     origin,
-    "--motion-duration-expand",
-    flow || presence ? presenceEasing.scale : "--motion-ease-standard",
+    '--motion-duration-expand',
+    flow || presence ? presenceEasing.scale : '--motion-ease-standard',
   );
   // A part that comes or goes grows in or shrinks out as an item of a flow
   // list does, on the presence curve.
   const presenceTiming = presence
-    ? keyframeTiming(origin, "--motion-duration-expand", presenceEasing.scale)
+    ? keyframeTiming(origin, '--motion-duration-expand', presenceEasing.scale)
     : timing;
   for (const part of parts) {
     const was = before.get(part);
@@ -502,17 +485,14 @@ function glideParts(
     // A part that is leaving (Motion pops it out of the flow, against the
     // origin) fades where it was seen, without travel (M2), also when the
     // origin moved under it; the others glide home.
-    const leaving = part.hasAttribute("data-motion-pop-id");
+    const leaving = part.hasAttribute('data-motion-pop-id');
     const glide = playFromSecondFrame(
       part,
-      [
-        { translate: `${x}px ${y}px` },
-        { translate: leaving ? `${x}px ${y}px` : "0px 0px" },
-      ],
+      [{ translate: `${x}px ${y}px` }, { translate: leaving ? `${x}px ${y}px` : '0px 0px' }],
       {
         ...timing,
-        composite: "add",
-        ...(leaving ? { fill: "forwards" as const } : {}),
+        composite: 'add',
+        ...(leaving ? { fill: 'forwards' as const } : {}),
       },
     );
     glides.set(part, glide);
@@ -529,11 +509,7 @@ function glideParts(
 }
 
 function fadeIn(part: HTMLElement, timing: KeyframeAnimationOptions) {
-  playFromSecondFrame(
-    part,
-    [presenceGone.scale(part), presenceNow.scale(part)],
-    timing,
-  );
+  playFromSecondFrame(part, [presenceGone.scale(part), presenceNow.scale(part)], timing);
 }
 
 /**
@@ -544,13 +520,13 @@ function fadeIn(part: HTMLElement, timing: KeyframeAnimationOptions) {
  */
 export function pictureOf(part: HTMLElement, was: Place): HTMLElement {
   const picture = part.cloneNode(true) as HTMLElement;
-  for (const element of [picture, ...picture.querySelectorAll("[id]")])
-    element.removeAttribute("id");
+  for (const element of [picture, ...picture.querySelectorAll('[id]')])
+    element.removeAttribute('id');
   Object.assign(picture.style, {
     height: `${was.height}px`,
     left: `${was.left}px`,
-    margin: "0",
-    position: "absolute",
+    margin: '0',
+    position: 'absolute',
     top: `${was.top}px`,
     width: `${was.width}px`,
   });
@@ -565,23 +541,19 @@ export function pictureOf(part: HTMLElement, was: Place): HTMLElement {
  * part does not match. It is hidden from assistive technology, inert and takes
  * no pointer, and it clips what it holds to `box` when `clip` is set.
  */
-export function ghostHolder(
-  origin: HTMLElement,
-  box: Place,
-  clip = false,
-): HTMLElement {
-  const holder = origin.ownerDocument.createElement("div");
-  holder.setAttribute(motionGhostAttribute, "");
-  holder.setAttribute("aria-hidden", "true");
+export function ghostHolder(origin: HTMLElement, box: Place, clip = false): HTMLElement {
+  const holder = origin.ownerDocument.createElement('div');
+  holder.setAttribute(motionGhostAttribute, '');
+  holder.setAttribute('aria-hidden', 'true');
   holder.inert = true;
   Object.assign(holder.style, {
     height: `${box.height}px`,
     left: `${box.left}px`,
-    pointerEvents: "none",
-    position: "absolute",
+    pointerEvents: 'none',
+    position: 'absolute',
     top: `${box.top}px`,
     width: `${box.width}px`,
-    ...(clip ? { overflow: "clip" } : {}),
+    ...(clip ? { overflow: 'clip' } : {}),
   });
   origin.prepend(holder);
   return holder;
@@ -616,10 +588,10 @@ function leavePicture(
       { opacity: Number(getComputedStyle(picture).opacity) },
       {
         opacity: 0,
-        scale: measureNumber(picture, "--motion-presence-scale", 0.8),
+        scale: measureNumber(picture, '--motion-presence-scale', 0.8),
       },
     ],
-    { ...timing, fill: "forwards" },
+    { ...timing, fill: 'forwards' },
   );
   fade.onfinish = () => holder.remove();
   fade.oncancel = () => holder.remove();
@@ -648,8 +620,7 @@ export function glyphPresence({
   reduced,
   resolve,
 }: Timed & { appear: boolean; leaving: boolean }) {
-  const timing = (custom: unknown) =>
-    reduced ? instantTransition : resolve(custom);
+  const timing = (custom: unknown) => (reduced ? instantTransition : resolve(custom));
   const variants = {
     collapsed: (custom?: unknown) => ({
       opacity: 0,
@@ -658,16 +629,16 @@ export function glyphPresence({
     }),
     expanded: (custom?: unknown) => ({
       opacity: 1,
-      width: "auto",
+      width: 'auto',
       transition: timing(custom),
     }),
   };
   if (reduced) {
-    return { animate: "expanded", initial: false, variants } as const;
+    return { animate: 'expanded', initial: false, variants } as const;
   }
   return {
-    animate: leaving ? "collapsed" : "expanded",
-    initial: appear ? "collapsed" : false,
+    animate: leaving ? 'collapsed' : 'expanded',
+    initial: appear ? 'collapsed' : false,
     variants,
   } as const;
 }
@@ -683,11 +654,7 @@ export function glyphPresence({
  * beside a swap, such as the frame of an Editable's field, ends within it.
  */
 export function measureSwapTiming(element: Element | null): Transition {
-  return measureTiming(
-    element,
-    "--motion-duration-base",
-    "--motion-ease-standard",
-  );
+  return measureTiming(element, '--motion-duration-base', '--motion-ease-standard');
 }
 
 /**
@@ -704,7 +671,7 @@ export function measureSwapTiming(element: Element | null): Transition {
  * rule in motion.css), a Tabs indicator glides and a chart's axis moves with
  * its data. The class is the kit's panel-switch rule in motion.css.
  */
-export const panelSwitchClassName = "sp-panel-switch";
+export const panelSwitchClassName = 'sp-panel-switch';
 
 type Keyed = { key: React.Key | null };
 
@@ -728,21 +695,15 @@ export type Leaving<T = unknown> = {
  */
 export function mergeLeaving(
   present: readonly React.Key[],
-  leaving: ReadonlyArray<Pick<Leaving, "after" | "key">>,
+  leaving: ReadonlyArray<Pick<Leaving, 'after' | 'key'>>,
 ): React.Key[] {
   const order = [...present];
   const pending = leaving.filter((entry) => !order.includes(entry.key));
   while (pending.length > 0) {
     // An item waits until the item it followed is placed; chains are acyclic.
-    const ready = pending.findIndex(
-      (entry) => entry.after === null || order.includes(entry.after),
-    );
+    const ready = pending.findIndex((entry) => entry.after === null || order.includes(entry.after));
     const [entry] = pending.splice(Math.max(0, ready), 1);
-    order.splice(
-      entry!.after === null ? 0 : order.indexOf(entry!.after) + 1,
-      0,
-      entry!.key,
-    );
+    order.splice(entry!.after === null ? 0 : order.indexOf(entry!.after) + 1, 0, entry!.key);
   }
   return order;
 }
@@ -780,8 +741,7 @@ export function nextLeaving<T extends Keyed>(
       last: key === lastKey,
     });
   });
-  return next.length === leaving.length &&
-    next.every((entry, index) => entry === leaving[index])
+  return next.length === leaving.length && next.every((entry, index) => entry === leaving[index])
     ? leaving
     : next;
 }
@@ -830,9 +790,7 @@ export function dropLeaving<T>(
   if (!gone) return leaving;
   return leaving
     .filter((entry) => entry !== gone)
-    .map((entry) =>
-      entry.after === key ? { ...entry, after: gone.after } : entry,
-    );
+    .map((entry) => (entry.after === key ? { ...entry, after: gone.after } : entry));
 }
 
 /**
@@ -841,10 +799,7 @@ export function dropLeaving<T>(
  * item it followed; `remove` drops it once it has gone. `track` is off for
  * lists whose items leave at once, and for reduced motion, where nothing stays.
  */
-export function useLeavingEntries<T extends Keyed>(
-  present: readonly T[],
-  track: boolean,
-) {
+export function useLeavingEntries<T extends Keyed>(present: readonly T[], track: boolean) {
   const [leaving, setLeaving] = React.useState<ReadonlyArray<Leaving<T>>>([]);
   // What the list rendered in the last commit; a leaving item shows it again.
   const committed = React.useRef(present);
@@ -905,7 +860,7 @@ export function planStack(
   const is = new Map(after.map((block) => [block.key, block]));
   // Typed here, so that the keys stay React.Key in every program that compiles
   // this file; a `flatMap` over a conditional array let some of them widen.
-  const leaving: Array<Pick<Leaving, "after" | "key">> = [];
+  const leaving: Array<Pick<Leaving, 'after' | 'key'>> = [];
   before.forEach((block, index) => {
     if (is.has(block.key)) return;
     leaving.push({
@@ -921,8 +876,7 @@ export function planStack(
   )) {
     const old = was.get(key);
     const now = is.get(key);
-    const end = (move: StackMove, at: "from" | "to") =>
-      move[at].top + move[at].height;
+    const end = (move: StackMove, at: 'from' | 'to') => move[at].top + move[at].height;
     let move: StackMove;
     if (old && now) {
       move = {
@@ -932,9 +886,7 @@ export function planStack(
       };
     } else if (now) {
       // The space after the block before it is the one it has now.
-      const top = previous
-        ? end(previous, "from") + now.top - end(previous, "to")
-        : now.top;
+      const top = previous ? end(previous, 'from') + now.top - end(previous, 'to') : now.top;
       move = {
         from: { height: 0, top },
         key,
@@ -942,9 +894,7 @@ export function planStack(
       };
     } else {
       // The space after the block before it is the one it had.
-      const top = previous
-        ? end(previous, "to") + old!.top - end(previous, "from")
-        : old!.top;
+      const top = previous ? end(previous, 'to') + old!.top - end(previous, 'from') : old!.top;
       move = {
         from: { height: old!.height, top: old!.top },
         key,
@@ -967,21 +917,21 @@ export function planStack(
  * animation. The returned `ref` belongs on the animated element.
  */
 export function useClipWhileAnimating<T extends HTMLElement = HTMLElement>(
-  axis: "height" | "width" = "height",
+  axis: 'height' | 'width' = 'height',
 ) {
   const ref = React.useRef<T | null>(null);
   React.useEffect(() => {
     const element = ref.current;
-    if (!element || typeof MutationObserver === "undefined") return;
-    const overflow = axis === "height" ? "overflowY" : "overflowX";
+    if (!element || typeof MutationObserver === 'undefined') return;
+    const overflow = axis === 'height' ? 'overflowY' : 'overflowX';
     const follow = () => {
       const size = element.style[axis];
-      const next = size === "" || size === "auto" ? "" : "clip";
+      const next = size === '' || size === 'auto' ? '' : 'clip';
       if (element.style[overflow] !== next) element.style[overflow] = next;
     };
     follow();
     const observer = new MutationObserver(follow);
-    observer.observe(element, { attributeFilter: ["style"], attributes: true });
+    observer.observe(element, { attributeFilter: ['style'], attributes: true });
     return () => observer.disconnect();
   }, [axis]);
   return { ref };
@@ -995,8 +945,8 @@ export function useClipWhileAnimating<T extends HTMLElement = HTMLElement>(
 export function leavingProps(present: boolean, reduced = false) {
   if (present) return {};
   return {
-    "aria-hidden": true,
+    'aria-hidden': true,
     inert: true,
-    ...(reduced ? { style: { display: "none" } } : {}),
+    ...(reduced ? { style: { display: 'none' } } : {}),
   };
 }

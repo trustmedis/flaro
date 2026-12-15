@@ -1,21 +1,17 @@
-"use client";
+'use client';
 
-import {
-  MoonIcon,
-  PlusIcon,
-  SignOutIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import type * as React from "react";
+import { MoonIcon, PlusIcon, SignOutIcon } from '@phosphor-icons/react/dist/ssr';
+import type * as React from 'react';
 
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
   type AvatarShape,
   type AvatarStatus,
-} from "../avatar";
-import { AvatarLabelGroup } from "../avatar-label-group";
+} from '../avatar';
+import { AvatarLabelGroup } from '../avatar-label-group';
 import {
   MenuCheckboxItem,
   MenuGroup,
@@ -31,7 +27,7 @@ import {
   MenuSubPopup,
   MenuSubTrigger,
   MenuTriggerIcon,
-} from "../menu";
+} from '../menu';
 
 /*
  * The account menu of the kit, one owner for every account menu: Account
@@ -116,13 +112,11 @@ export function AccountMenuAvatar({
   ...props
 }: {
   account: AccountMenuAccount;
-} & Omit<React.ComponentProps<typeof Avatar>, "children">): React.ReactElement {
+} & Omit<React.ComponentProps<typeof Avatar>, 'children'>): React.ReactElement {
   return (
     <Avatar shape={account.shape} {...props}>
       <AvatarImage alt="" src={account.src} />
-      <AvatarFallback>
-        {account.initials ?? account.name.charAt(0)}
-      </AvatarFallback>
+      <AvatarFallback>{account.initials ?? account.name.charAt(0)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -162,9 +156,7 @@ function ActionRow({ action }: { action: AccountMenuAction }) {
         </MenuSubPopup>
       </MenuSub>
     );
-  const shortcut = action.shortcut ? (
-    <MenuShortcut>{action.shortcut}</MenuShortcut>
-  ) : null;
+  const shortcut = action.shortcut ? <MenuShortcut>{action.shortcut}</MenuShortcut> : null;
   if (action.href)
     return (
       <MenuLinkItem href={action.href} onClick={action.onClick}>
@@ -205,7 +197,7 @@ export function AccountMenuContent({
   secondaryItems = [],
   signOutLabel: signOutLabelProp,
 }: AccountMenuContentProps): React.ReactElement {
-  const messages = useSiteplaneMessages("accountCard");
+  const messages = useSiteplaneMessages('accountCard');
   const accountsLabel = accountsLabelProp ?? messages.accounts;
   const addAccountLabel = addAccountLabelProp ?? messages.addAccount;
   const darkModeLabel = darkModeLabelProp ?? messages.darkMode;
@@ -220,11 +212,7 @@ export function AccountMenuContent({
         // The menu opens with a header band of the account's avatar, name and
         // email, whose menu it is (Lukas, 15 November 2026).
         <MenuHeader>
-          <AvatarLabelGroup
-            size="md"
-            subtitle={header.email}
-            title={header.name}
-          >
+          <AvatarLabelGroup size="md" subtitle={header.email} title={header.name}>
             <AccountMenuAvatar account={header} aria-hidden="true" />
           </AvatarLabelGroup>
         </MenuHeader>
@@ -235,11 +223,7 @@ export function AccountMenuContent({
       {onDarkModeChange ? (
         // A switch row keeps its menu open on its own, and its icon comes
         // first, so the label starts at the other rows' x (I8).
-        <MenuCheckboxItem
-          checked={darkMode}
-          onCheckedChange={onDarkModeChange}
-          variant="switch"
-        >
+        <MenuCheckboxItem checked={darkMode} onCheckedChange={onDarkModeChange} variant="switch">
           <MoonIcon aria-hidden="true" />
           {darkModeLabel}
         </MenuCheckboxItem>

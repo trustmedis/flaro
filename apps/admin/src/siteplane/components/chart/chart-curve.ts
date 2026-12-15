@@ -1,4 +1,4 @@
-import type { ChartCurve } from "./chart-types";
+import type { ChartCurve } from './chart-types';
 
 /**
  * The curves of the charts, kept apart from the components so that they can be
@@ -23,12 +23,10 @@ function monotoneTangents(points: readonly ChartPoint[]): number[] {
   for (let i = 1; i < last; i++) {
     const before = slope(i - 1);
     const after = slope(i);
-    const weighted =
-      (before * width(i) + after * width(i - 1)) / (width(i - 1) + width(i));
+    const weighted = (before * width(i) + after * width(i - 1)) / (width(i - 1) + width(i));
     tangents[i] =
       (Math.sign(before) + Math.sign(after)) *
-        Math.min(Math.abs(before), Math.abs(after), Math.abs(weighted) / 2) ||
-      0;
+        Math.min(Math.abs(before), Math.abs(after), Math.abs(weighted) / 2) || 0;
   }
   tangents[0] = (3 * slope(0) - tangents[1]!) / 2;
   tangents[last] = (3 * slope(last - 1) - tangents[last - 1]!) / 2;
@@ -82,21 +80,14 @@ function naturalTangents(points: readonly ChartPoint[]): number[] {
 // tangent divides by a width of 0. A piece of two points is a straight line,
 // and a point on its own is level. A tangent that is still not a number is
 // level as well, so that the curve stays drawable whatever the points are.
-function tangentsOf(
-  points: readonly ChartPoint[],
-  curve: "smooth" | "monotone",
-): number[] {
+function tangentsOf(points: readonly ChartPoint[], curve: 'smooth' | 'monotone'): number[] {
   const tangents: number[] = [];
   let from = 0;
   for (let i = 1; i <= points.length; i++) {
     if (i < points.length && points[i]![0] !== points[i - 1]![0]) continue;
     const piece = points.slice(from, i);
     if (piece.length > 2)
-      tangents.push(
-        ...(curve === "monotone"
-          ? monotoneTangents(piece)
-          : naturalTangents(piece)),
-      );
+      tangents.push(...(curve === 'monotone' ? monotoneTangents(piece) : naturalTangents(piece)));
     else if (piece.length === 2) {
       const [[x0, y0], [x1, y1]] = piece as [ChartPoint, ChartPoint];
       const slope = (y1 - y0) / (x1 - x0);
@@ -124,13 +115,9 @@ function segmentControls(
 
 // The path of cubics through the points along the given tangents, or straight
 // lines for fewer than three points.
-function bentPath(
-  points: readonly ChartPoint[],
-  curve: "smooth" | "monotone",
-): string {
+function bentPath(points: readonly ChartPoint[], curve: 'smooth' | 'monotone'): string {
   const last = points.length - 1;
-  if (last < 2)
-    return points.map((point, i) => `${i ? "L" : "M"}${pair(point)}`).join(" ");
+  if (last < 2) return points.map((point, i) => `${i ? 'L' : 'M'}${pair(point)}`).join(' ');
   const tangents = tangentsOf(points, curve);
   let path = `M${pair(points[0]!)}`;
   for (let i = 0; i < last; i++) {
@@ -142,17 +129,17 @@ function bentPath(
 
 /** The path through the points: a natural spline, or straight lines for fewer than three. */
 export function naturalPath(points: readonly ChartPoint[]): string {
-  return bentPath(points, "smooth");
+  return bentPath(points, 'smooth');
 }
 
 /** The path through the points: a monotone curve, or straight lines for fewer than three. */
 export function monotonePath(points: readonly ChartPoint[]): string {
-  return bentPath(points, "monotone");
+  return bentPath(points, 'monotone');
 }
 
 /** The path of straight lines through every point. */
 export function linearPath(points: readonly ChartPoint[]): string {
-  return points.map((point, i) => `${i ? "L" : "M"}${pair(point)}`).join(" ");
+  return points.map((point, i) => `${i ? 'L' : 'M'}${pair(point)}`).join(' ');
 }
 
 /**
@@ -161,7 +148,7 @@ export function linearPath(points: readonly ChartPoint[]): string {
  * (d3's curveStep). It runs along horizontals and verticals only.
  */
 export function stepPath(points: readonly ChartPoint[]): string {
-  if (!points.length) return "";
+  if (!points.length) return '';
   let path = `M${pair(points[0]!)}`;
   for (let i = 1; i < points.length; i++) {
     const [x0] = points[i - 1]!;
@@ -172,13 +159,10 @@ export function stepPath(points: readonly ChartPoint[]): string {
 }
 
 /** The path through the points in the given curve. */
-export function curvePath(
-  points: readonly ChartPoint[],
-  curve: ChartCurve,
-): string {
-  if (curve === "linear") return linearPath(points);
-  if (curve === "step") return stepPath(points);
-  if (curve === "monotone") return monotonePath(points);
+export function curvePath(points: readonly ChartPoint[], curve: ChartCurve): string {
+  if (curve === 'linear') return linearPath(points);
+  if (curve === 'step') return stepPath(points);
+  if (curve === 'monotone') return monotonePath(points);
   return naturalPath(points);
 }
 
@@ -193,13 +177,11 @@ export function curvePath(
 export function sampleCurve(
   points: readonly ChartPoint[],
   count: number,
-  curve: ChartCurve = "smooth",
+  curve: ChartCurve = 'smooth',
 ): number[] {
   const last = points.length - 1;
   const tangents =
-    (curve === "smooth" || curve === "monotone") && last >= 2
-      ? tangentsOf(points, curve)
-      : [];
+    (curve === 'smooth' || curve === 'monotone') && last >= 2 ? tangentsOf(points, curve) : [];
   const start = points[0]![0];
   const span = points[last]![0] - start;
   let segment = 0;
@@ -210,17 +192,12 @@ export function sampleCurve(
     const [x1, y1] = points[segment + 1]!;
     const t = x1 === x0 ? 0 : (x - x0) / (x1 - x0);
     // A step holds the height of its point until the middle, then the next one.
-    if (curve === "step") return t < 0.5 ? y0 : y1;
-    if (curve === "linear" || last < 2) return y0 + (y1 - y0) * t;
+    if (curve === 'step') return t < 0.5 ? y0 : y1;
+    if (curve === 'linear' || last < 2) return y0 + (y1 - y0) * t;
     // The control points sit a third of the way apart, so x moves evenly with t.
     const [out, into] = segmentControls(points, tangents, segment);
     const u = 1 - t;
-    return (
-      u ** 3 * y0 +
-      3 * u ** 2 * t * out[1] +
-      3 * u * t ** 2 * into[1] +
-      t ** 3 * y1
-    );
+    return u ** 3 * y0 + 3 * u ** 2 * t * out[1] + 3 * u * t ** 2 * into[1] + t ** 3 * y1;
   });
 }
 
@@ -248,13 +225,10 @@ export function curveTrace(
     if (!run) return null;
     // A run whose points all share one x has no length to move along.
     const span = run.end - run.start;
-    const along =
-      span > 0 ? ((x - run.start) / span) * (run.heights.length - 1) : 0;
+    const along = span > 0 ? ((x - run.start) / span) * (run.heights.length - 1) : 0;
     const index = Math.min(run.heights.length - 2, Math.floor(along));
     const t = along - index;
-    return (
-      run.heights[index]! + (run.heights[index + 1]! - run.heights[index]!) * t
-    );
+    return run.heights[index]! + (run.heights[index + 1]! - run.heights[index]!) * t;
   };
 }
 
@@ -323,11 +297,5 @@ export function heldSampleCount(held: number, wanted: number): number {
 }
 
 /** The points of a sampled curve, spread over the width of the chart (300 by default). */
-export const morphPoints = (
-  heights: readonly number[],
-  width = 300,
-): ChartPoint[] =>
-  heights.map((y, k): ChartPoint => [
-    (width * k) / Math.max(1, heights.length - 1),
-    y,
-  ]);
+export const morphPoints = (heights: readonly number[], width = 300): ChartPoint[] =>
+  heights.map((y, k): ChartPoint => [(width * k) / Math.max(1, heights.length - 1), y]);

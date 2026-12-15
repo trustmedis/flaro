@@ -1,4 +1,6 @@
+import { useUser } from '@clerk/clerk-react';
 import { ScrollIcon } from '@phosphor-icons/react/dist/ssr';
+import { useState } from 'react';
 import {
   Card,
   CardDescription,
@@ -22,26 +24,51 @@ import {
   TableRow,
 } from '@/siteplane/components/table';
 import type { AuditEntry } from '../api';
+import { TablePagination } from './table-pagination';
+
+const PAGE_SIZE = 10;
+
+// `clerk:<userId>` actors resolve to the signed-in user's name/email when it
+// matches; anything else (other users, ADMIN_SECRET) renders as recorded.
+function ActorLabel({ actor }: { actor: string }) {
+  const { user } = useUser();
+  const clerkId = actor.startsWith('clerk:') ? actor.slice(6) : null;
+  const label =
+    clerkId !== null && user?.id === clerkId
+      ? (user.fullName ?? user.primaryEmailAddress?.emailAddress ?? clerkId)
+      : actor;
+  return (
+    <span className="text-xs" title={actor}>
+      {label}
+    </span>
+  );
+}
 
 interface AuditLogViewProps {
   audit: Array<AuditEntry>;
 }
 
 export function AuditLogView({ audit }: AuditLogViewProps) {
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(audit.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = audit.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   return (
     <Card>
       <CardHeader>
         <div>
           <CardTitle>Audit log</CardTitle>
           <CardDescription>
-            Administrative actions recorded by the hub, newest last.
+            Administrative actions recorded by the hub, newest first.
           </CardDescription>
         </div>
       </CardHeader>
       <CardPanel className="overflow-clip rounded-b-[inherit] p-0">
         <Table aria-label="Audit log">
           <TableHeader>
-            <TableHead id="time" isRowHeader>Time</TableHead>
+            <TableHead id="time" isRowHeader>
+              Time
+            </TableHead>
             <TableHead id="actor">Actor</TableHead>
             <TableHead id="action">Action</TableHead>
             <TableHead id="application">Application</TableHead>
@@ -61,7 +88,7 @@ export function AuditLogView({ audit }: AuditLogViewProps) {
               </Empty>
             )}
           >
-            {audit.map((entry) => (
+            {pageRows.map((entry) => (
               <TableRow
                 id={String(entry.id)}
                 key={entry.id}
@@ -71,7 +98,7 @@ export function AuditLogView({ audit }: AuditLogViewProps) {
                   <span className="text-xs">{new Date(entry.timestamp).toLocaleString()}</span>
                 </TableCell>
                 <TableCell>
-                  <span className="text-xs">{entry.actor}</span>
+                  <ActorLabel actor={entry.actor} />
                 </TableCell>
                 <TableCell>{entry.action}</TableCell>
                 <TableCell>
@@ -81,6 +108,9 @@ export function AuditLogView({ audit }: AuditLogViewProps) {
             ))}
           </TableBody>
         </Table>
+        {audit.length > PAGE_SIZE ? (
+          <TablePagination onPageChange={setPage} page={currentPage} totalPages={totalPages} />
+        ) : null}
       </CardPanel>
     </Card>
   );

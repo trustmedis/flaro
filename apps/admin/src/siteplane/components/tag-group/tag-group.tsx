@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { motion } from "motion/react";
-import * as React from "react";
+import { motion } from 'motion/react';
+import * as React from 'react';
 import {
   Button as TagButtonPrimitive,
   CollectionRendererContext,
@@ -12,20 +12,20 @@ import {
   TagList as TagListPrimitive,
   type CollectionRenderer,
   type Selection,
-} from "react-aria-components";
+} from 'react-aria-components';
 
 import {
   type SiteplaneControlSize,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { Badge } from "../badge";
-import { KitBadge } from "../badge/badge-internal";
-import { CloseGlyph, KitButton } from "../button/button-internal";
-import { Checkbox } from "../checkbox";
-import { MotionItem, MotionList } from "../motion";
-import { leavingTagProps } from "./tag-group-leaving";
+} from '../../system/provider/siteplane-ui-provider';
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { Badge } from '../badge';
+import { KitBadge } from '../badge/badge-internal';
+import { CloseGlyph, KitButton } from '../button/button-internal';
+import { Checkbox } from '../checkbox';
+import { MotionItem, MotionList } from '../motion';
+import { leavingTagProps } from './tag-group-leaving';
 
 const MotionTagPrimitive = motion.create(TagPrimitive);
 
@@ -33,19 +33,19 @@ const MotionTagPrimitive = motion.create(TagPrimitive);
 // text, as beside a label (rulebook S13): sm, 16 px, beside the 12 and 14 px
 // text of sm to lg, and md, 20 px, beside the 16 px text of xl.
 const tagCheckboxSizes = {
-  lg: "sm",
-  md: "sm",
-  sm: "sm",
-  xl: "md",
+  lg: 'sm',
+  md: 'sm',
+  sm: 'sm',
+  xl: 'md',
 } as const satisfies Record<SiteplaneControlSize, SiteplaneControlSize>;
 
 // The count of a tag is a badge with 12 px type at sm and
 // md, 14 px at lg and 16 px at xl, the Badge sizes sm, sm, lg and xl.
 const tagCountSizes = {
-  lg: "lg",
-  md: "sm",
-  sm: "sm",
-  xl: "xl",
+  lg: 'lg',
+  md: 'sm',
+  sm: 'sm',
+  xl: 'xl',
 } as const satisfies Record<SiteplaneControlSize, SiteplaneControlSize>;
 
 type InternalTagProps = TagProps & { collectionKey?: string };
@@ -73,9 +73,7 @@ type TagVisualContextValue = {
   size: SiteplaneControlSize;
 };
 
-const TagVisualContext = React.createContext<TagVisualContextValue | null>(
-  null,
-);
+const TagVisualContext = React.createContext<TagVisualContextValue | null>(null);
 
 function getTagEntries(children: React.ReactNode): TagEntry[] {
   const entries: TagEntry[] = [];
@@ -86,8 +84,7 @@ function getTagEntries(children: React.ReactNode): TagEntry[] {
       const position = `${path}${index}`;
       if (child.type === React.Fragment) {
         collect(
-          (child as React.ReactElement<{ children?: React.ReactNode }>).props
-            .children,
+          (child as React.ReactElement<{ children?: React.ReactNode }>).props.children,
           `${position}.`,
         );
         return;
@@ -101,28 +98,25 @@ function getTagEntries(children: React.ReactNode): TagEntry[] {
     });
   }
 
-  collect(children, "");
+  collect(children, '');
   return entries;
 }
 
 function getTextValue(children: React.ReactNode): string {
   return React.Children.toArray(children)
     .map((child) =>
-      typeof child === "string" || typeof child === "number"
+      typeof child === 'string' || typeof child === 'number'
         ? String(child)
         : React.isValidElement<{ children?: React.ReactNode }>(child)
           ? getTextValue(child.props.children)
-          : "",
+          : '',
     )
-    .join(" ")
+    .join(' ')
     .trim();
 }
 
-type CollectionRootProps = React.ComponentProps<
-  CollectionRenderer["CollectionRoot"]
->;
-type TagNode =
-  CollectionRootProps["collection"] extends Iterable<infer Node> ? Node : never;
+type CollectionRootProps = React.ComponentProps<CollectionRenderer['CollectionRoot']>;
+type TagNode = CollectionRootProps['collection'] extends Iterable<infer Node> ? Node : never;
 
 /**
  * A tag that has left the collection, drawn as it was. React Aria drops a
@@ -130,21 +124,13 @@ type TagNode =
  * did; this copy is only the picture that fades out and takes no input.
  */
 function LeavingTag({ node }: { node: TagNode }): React.ReactElement {
-  return (
-    <div {...leavingTagProps(node.props as Record<string, unknown>)}>
-      {node.rendered}
-    </div>
-  );
+  return <div {...leavingTagProps(node.props as Record<string, unknown>)}>{node.rendered}</div>;
 }
 
 /** A tag of the collection, or the picture of one that has just left it. */
 function TagSlot({ node }: { node: TagNode }): React.ReactNode {
   const state = React.useContext(ListStateContext);
-  return state?.collection.getItem(node.key) ? (
-    node.render?.(node)
-  ) : (
-    <LeavingTag node={node} />
-  );
+  return state?.collection.getItem(node.key) ? node.render?.(node) : <LeavingTag node={node} />;
 }
 
 /**
@@ -153,9 +139,7 @@ function TagSlot({ node }: { node: TagNode }): React.ReactNode {
  * place, and the height of the group follows when a row of tags appears or
  * goes. The tags themselves stay React Aria's rows.
  */
-function TagCollectionRoot({
-  collection,
-}: CollectionRootProps): React.ReactElement {
+function TagCollectionRoot({ collection }: CollectionRootProps): React.ReactElement {
   const context = React.useContext(TagVisualContext);
 
   return (
@@ -167,11 +151,7 @@ function TagCollectionRoot({
       render={<div role="presentation" />}
     >
       {[...collection].map((node) => (
-        <MotionItem
-          className="flex max-w-full min-w-0"
-          key={node.key}
-          render={<div />}
-        >
+        <MotionItem className="flex max-w-full min-w-0" key={node.key} render={<div />}>
           <TagSlot node={node} />
         </MotionItem>
       ))}
@@ -184,10 +164,7 @@ const tagCollectionRenderer: CollectionRenderer = {
   CollectionRoot: TagCollectionRoot,
 };
 
-export interface TagGroupProps extends Omit<
-  React.ComponentProps<"div">,
-  "role"
-> {
+export interface TagGroupProps extends Omit<React.ComponentProps<'div'>, 'role'> {
   size?: SiteplaneControlSize;
 }
 
@@ -217,9 +194,7 @@ export function TagGroup({
     element.props.defaultSelected ??
     false;
   const selectableEntries = entries.filter(isSelectableTag);
-  const removableEntries = entries.filter(({ element }) =>
-    Boolean(element.props.onRemove),
-  );
+  const removableEntries = entries.filter(({ element }) => Boolean(element.props.onRemove));
   const selectedKeys = entries.filter(isSelected).map(({ key }) => key);
   const disabledKeys = entries
     .filter(({ element }) => element.props.disabled)
@@ -230,7 +205,7 @@ export function TagGroup({
   );
 
   const handleSelectionChange = (selection: Selection) => {
-    if (selection === "all") return;
+    if (selection === 'all') return;
     const changed = new Map<string, boolean>();
     for (const entry of selectableEntries) {
       const nextSelected = selection.has(entry.key);
@@ -247,9 +222,7 @@ export function TagGroup({
 
   const handleRemove = (keys: Set<React.Key>) => {
     for (const key of keys) {
-      entries
-        .find((entry) => entry.key === String(key))
-        ?.element.props.onRemove?.();
+      entries.find((entry) => entry.key === String(key))?.element.props.onRemove?.();
     }
   };
 
@@ -260,23 +233,17 @@ export function TagGroup({
           ...props,
           tabIndex,
         } as unknown as React.ComponentProps<typeof TagGroupPrimitive>)}
-        className={cn(
-          "sp-tag-group sp-base-tag-group",
-          "relative flex flex-wrap gap-2",
-          className,
-        )}
+        className={cn('sp-tag-group sp-base-tag-group', 'relative flex flex-wrap gap-2', className)}
         data-foundation="tag-group"
         data-size={resolvedSize}
         data-slot="tag-group"
         disabledKeys={disabledKeys}
         {...(removableEntries.length > 0 ? { onRemove: handleRemove } : {})}
-        {...(selectableEntries.length > 0
-          ? { onSelectionChange: handleSelectionChange }
-          : {})}
+        {...(selectableEntries.length > 0 ? { onSelectionChange: handleSelectionChange } : {})}
         ref={groupRef}
         selectedKeys={selectedKeys}
         selectionBehavior="toggle"
-        selectionMode={selectableEntries.length > 0 ? "multiple" : "none"}
+        selectionMode={selectableEntries.length > 0 ? 'multiple' : 'none'}
       >
         <CollectionRendererContext.Provider value={tagCollectionRenderer}>
           <TagListPrimitive className="contents data-empty:block data-empty:outline-none">
@@ -296,13 +263,7 @@ export function TagGroup({
 
 export interface TagProps extends Omit<
   React.ComponentProps<typeof motion.span>,
-  | "children"
-  | "layout"
-  | "layoutDependency"
-  | "onClick"
-  | "role"
-  | "tabIndex"
-  | "transition"
+  'children' | 'layout' | 'layoutDependency' | 'onClick' | 'role' | 'tabIndex' | 'transition'
 > {
   children: React.ReactNode;
   /**
@@ -345,15 +306,14 @@ export function Tag({
   selected = false,
   ...props
 }: InternalTagProps): React.ReactElement {
-  const messages = useSiteplaneMessages("chip");
+  const messages = useSiteplaneMessages('chip');
   const context = React.useContext(TagVisualContext);
   const removeId = React.useId();
   if (!context || collectionKey === undefined) {
-    throw new Error("Tag must be rendered inside TagGroup.");
+    throw new Error('Tag must be rendered inside TagGroup.');
   }
 
-  const isSelectable =
-    selectable || Boolean(onSelectedChange) || defaultSelected !== undefined;
+  const isSelectable = selectable || Boolean(onSelectedChange) || defaultSelected !== undefined;
   const removable = Boolean(onRemove);
   const text = getTextValue(children);
 
@@ -361,13 +321,13 @@ export function Tag({
     <Badge
       {...(props as unknown as React.ComponentProps<typeof Badge>)}
       className={cn(
-        "sp-tag group",
+        'sp-tag group',
         // The tag renders a div, so Badge's :disabled styles never match it.
-        "data-disabled:opacity-(--sp-rw-disabled-opacity-action)",
-        disabled ? "cursor-not-allowed" : isSelectable && "cursor-pointer",
+        'data-disabled:opacity-(--sp-rw-disabled-opacity-action)',
+        disabled ? 'cursor-not-allowed' : isSelectable && 'cursor-pointer',
         className,
       )}
-      data-count={count === undefined ? undefined : ""}
+      data-count={count === undefined ? undefined : ''}
       data-disabled={disabled || undefined}
       data-removable={removable || undefined}
       data-selectable={selectable || undefined}
@@ -381,26 +341,18 @@ export function Tag({
         />
       }
       size={context.size}
-      variant={selected ? "info" : "secondary"}
+      variant={selected ? 'info' : 'secondary'}
     >
       {selectable ? (
         // The tag is the row that is selected: the checkbox only shows its
         // state. Inert, it takes no focus and no pointer, and assistive
         // technology reads the selection from the row. The tag dims a
         // disabled tag's checkbox once, so it is not disabled itself.
-        <Checkbox
-          checked={selected}
-          inert
-          size={tagCheckboxSizes[context.size]}
-        />
+        <Checkbox checked={selected} inert size={tagCheckboxSizes[context.size]} />
       ) : null}
       {children}
       {count === undefined ? null : (
-        <KitBadge
-          profile="tag-count"
-          size={tagCountSizes[context.size]}
-          variant="secondary"
-        >
+        <KitBadge profile="tag-count" size={tagCountSizes[context.size]} variant="secondary">
           {count}
         </KitBadge>
       )}
@@ -415,8 +367,7 @@ export function Tag({
         // sets its own word order.
         <KitButton
           aria-label={
-            removeLabel ??
-            messages.remove(count === undefined ? text : `${text} ${count}`)
+            removeLabel ?? messages.remove(count === undefined ? text : `${text} ${count}`)
           }
           aria-labelledby={removeId}
           id={removeId}

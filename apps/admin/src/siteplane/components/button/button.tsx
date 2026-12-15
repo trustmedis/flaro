@@ -1,34 +1,34 @@
-"use client";
+'use client';
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import { cva, type VariantProps } from "class-variance-authority";
-import * as React from "react";
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
-import { observeTruncation } from "../../system/hooks/use-truncated";
+import { observeTruncation } from '../../system/hooks/use-truncated';
 import {
   siteplaneUIDefaults,
   useResolvedControlSize,
-} from "../../system/provider/siteplane-ui-provider";
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { wrapTextRuns } from "../../system/utils/text-runs";
-import { Spinner } from "../spinner";
+} from '../../system/provider/siteplane-ui-provider';
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { wrapTextRuns } from '../../system/utils/text-runs';
+import { Spinner } from '../spinner';
 import type {
   KitButtonProfile,
   KitButtonProfileMode,
   KitButtonProfileTone,
-} from "./button-internal";
+} from './button-internal';
 
-import "./button.css";
+import './button.css';
 
 export const buttonVariants = cva(
-  "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  'pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     defaultVariants: {
       size: siteplaneUIDefaults.controlSize,
-      variant: "default",
+      variant: 'default',
     },
     variants: {
       // The icon and label of each size come from the control scale in
@@ -37,18 +37,18 @@ export const buttonVariants = cva(
       // the CloseButton's own 28 px step (design-rework.css, close profile),
       // not a size of the public Button.
       size: {
-        md: "",
-        "icon-md": "",
-        "icon-lg": "",
-        "icon-sm": "",
-        "icon-xl": "",
-        "icon-xs": "",
-        "icon-2xs": "",
-        "close-xs": "",
-        lg: "",
-        sm: "",
-        xl: "",
-        xs: "",
+        md: '',
+        'icon-md': '',
+        'icon-lg': '',
+        'icon-sm': '',
+        'icon-xl': '',
+        'icon-xs': '',
+        'icon-2xs': '',
+        'close-xs': '',
+        lg: '',
+        sm: '',
+        xl: '',
+        xs: '',
       },
       // Every variant's look is design-rework.css's: its chassis and skin, the
       // spinner of a loading Button in the text colour (currentColor), and the
@@ -56,91 +56,83 @@ export const buttonVariants = cva(
       // October 2026; the text variant was the link and is
       // gone (31 October 2026).
       variant: {
-        default: "",
-        accent: "",
-        destructive: "",
-        "frosted-accent": "backdrop-blur-md",
+        default: '',
+        accent: '',
+        destructive: '',
+        'frosted-accent': 'backdrop-blur-md',
         // The shared glass surface draws the fill, edge, shadow, sheen, blur
         // and text colour; the Button keeps its geometry, focus and
         // interaction layer.
-        glass: "",
+        glass: '',
         // The white destructive Button: the default Button with the
         // destructive text, rim and tint (Lukas, 30 October 2026).
-        "default-destructive": "",
-        "ghost-destructive": "",
-        inverse: "",
-        "outline-destructive": "",
-        ghost: "",
-        link: "",
+        'default-destructive': '',
+        'ghost-destructive': '',
+        inverse: '',
+        'outline-destructive': '',
+        ghost: '',
+        link: '',
         // The link in the text colour of its skin, as the default link does
         // (design-rework.css).
-        "link-accent": "",
-        "link-destructive": "",
-        "muted-accent": "",
-        outline: "",
+        'link-accent': '',
+        'link-destructive': '',
+        'muted-accent': '',
+        outline: '',
       },
     },
   },
 );
 
 const buttonVariantBindings = {
-  accent: { chassis: "solid", skin: "accent" },
-  default: { chassis: "solid", skin: "neutral" },
-  "default-destructive": { chassis: "solid", skin: "destructive" },
-  destructive: { chassis: "solid", skin: "destructive" },
-  "frosted-accent": { chassis: "frosted", skin: "accent" },
-  ghost: { chassis: "ghost", skin: "neutral" },
-  "ghost-destructive": { chassis: "ghost", skin: "destructive" },
-  glass: { chassis: "frosted", skin: "neutral" },
-  inverse: { chassis: "solid", skin: "inverse" },
-  link: { chassis: "link", skin: "neutral" },
-  "link-accent": { chassis: "link", skin: "accent" },
-  "link-destructive": { chassis: "link", skin: "destructive" },
-  "muted-accent": { chassis: "muted", skin: "accent" },
-  outline: { chassis: "outline", skin: "neutral" },
-  "outline-destructive": { chassis: "outline", skin: "destructive" },
+  accent: { chassis: 'solid', skin: 'accent' },
+  default: { chassis: 'solid', skin: 'neutral' },
+  'default-destructive': { chassis: 'solid', skin: 'destructive' },
+  destructive: { chassis: 'solid', skin: 'destructive' },
+  'frosted-accent': { chassis: 'frosted', skin: 'accent' },
+  ghost: { chassis: 'ghost', skin: 'neutral' },
+  'ghost-destructive': { chassis: 'ghost', skin: 'destructive' },
+  glass: { chassis: 'frosted', skin: 'neutral' },
+  inverse: { chassis: 'solid', skin: 'inverse' },
+  link: { chassis: 'link', skin: 'neutral' },
+  'link-accent': { chassis: 'link', skin: 'accent' },
+  'link-destructive': { chassis: 'link', skin: 'destructive' },
+  'muted-accent': { chassis: 'muted', skin: 'accent' },
+  outline: { chassis: 'outline', skin: 'neutral' },
+  'outline-destructive': { chassis: 'outline', skin: 'destructive' },
 } as const;
 
 const solidEffectLayers = [
-  "drop-shadow",
-  "interaction",
-  "spotlights",
-  "dome-overlay",
-  "rim",
-  "secondary-spotlights",
+  'drop-shadow',
+  'interaction',
+  'spotlights',
+  'dome-overlay',
+  'rim',
+  'secondary-spotlights',
 ] as const;
 
 const buttonVariantEffectLayers = {
   accent: solidEffectLayers,
   default: solidEffectLayers,
-  "default-destructive": solidEffectLayers,
+  'default-destructive': solidEffectLayers,
   destructive: solidEffectLayers,
-  "frosted-accent": [
-    "drop-shadow",
-    "interaction",
-    "spotlights",
-    "dome-overlay",
-    "rim",
-  ],
-  ghost: ["interaction"],
-  "ghost-destructive": ["interaction"],
-  glass: ["interaction"],
+  'frosted-accent': ['drop-shadow', 'interaction', 'spotlights', 'dome-overlay', 'rim'],
+  ghost: ['interaction'],
+  'ghost-destructive': ['interaction'],
+  glass: ['interaction'],
   inverse: solidEffectLayers,
   link: [],
-  "link-accent": [],
-  "link-destructive": [],
-  "muted-accent": ["interaction"],
-  outline: ["interaction", "rim"],
-  "outline-destructive": ["interaction", "rim"],
+  'link-accent': [],
+  'link-destructive': [],
+  'muted-accent': ['interaction'],
+  outline: ['interaction', 'rim'],
+  'outline-destructive': ['interaction', 'rim'],
 } as const;
 
 // A profile can add a layer its variant does not render. The navigation-link
 // profile keeps the layerless link variant but draws the current destination's
 // persistent fill through the same interaction layer the Sidebar rows use.
-const buttonProfileEffectLayers: Partial<
-  Record<KitButtonProfile, readonly string[]>
-> = {
-  "navigation-link": ["interaction"],
+const buttonProfileEffectLayers: Partial<Record<KitButtonProfile, readonly string[]>> = {
+  'navigation-link': ['interaction'],
 };
 
 // The Buttons that flash their border when a press ends (design-rework.css,
@@ -155,16 +147,16 @@ const buttonProfileEffectLayers: Partial<
 // default profile, such as a picker trigger, a Number Field stepper or a Copy
 // Button that is not the ghost one, opts out with `data-flash={false}`.
 const flashLeftOutProfiles: ReadonlySet<string> = new Set([
-  "accordion-trigger",
-  "collapsible-trigger",
-  "field-action",
-  "inline",
-  "morph-trigger",
-  "navigation-link",
-  "select-trigger",
-  "sidebar-rail",
-  "step-trigger",
-  "tabs-tab",
+  'accordion-trigger',
+  'collapsible-trigger',
+  'field-action',
+  'inline',
+  'morph-trigger',
+  'navigation-link',
+  'select-trigger',
+  'sidebar-rail',
+  'step-trigger',
+  'tabs-tab',
 ]);
 
 function flashesBorder({
@@ -179,8 +171,8 @@ function flashesBorder({
   sidebar: unknown;
 }): boolean {
   if (flash === false) return false;
-  if (flashLeftOutProfiles.has(profile) || sidebar === "trigger") return false;
-  return !(profile === "default" && chassis === "link");
+  if (flashLeftOutProfiles.has(profile) || sidebar === 'trigger') return false;
+  return !(profile === 'default' && chassis === 'link');
 }
 
 /**
@@ -188,23 +180,20 @@ function flashesBorder({
  * BadgeDot: an error behind the Button, a warning, a success, information or
  * something new in the accent.
  */
-export type ButtonIndicator =
-  "accent" | "error" | "info" | "success" | "warning";
+export type ButtonIndicator = 'accent' | 'error' | 'info' | 'success' | 'warning';
 
 /** Every size the chassis draws, the CloseButton's own step included. */
-type ButtonChassisSize = NonNullable<
-  VariantProps<typeof buttonVariants>["size"]
->;
+type ButtonChassisSize = NonNullable<VariantProps<typeof buttonVariants>['size']>;
 
-export interface ButtonBaseProps extends useRender.ComponentProps<"button"> {
-  variant?: VariantProps<typeof buttonVariants>["variant"];
-  size?: Exclude<ButtonChassisSize, "close-xs"> | null | undefined;
+export interface ButtonBaseProps extends useRender.ComponentProps<'button'> {
+  variant?: VariantProps<typeof buttonVariants>['variant'];
+  size?: Exclude<ButtonChassisSize, 'close-xs'> | null | undefined;
   /**
    * `square` is the icon-only box and inherits the matching square size.
    * `pill` rounds the control fully at every size; the size keeps its height
    * and padding, and the variant and its states keep their styling.
    */
-  shape?: "default" | "square" | "pill";
+  shape?: 'default' | 'square' | 'pill';
   /**
    * A loading Button is busy, not unavailable: it blocks activation and keeps
    * its focus and its fill. The spinner takes the middle of the Button and the
@@ -216,9 +205,9 @@ export interface ButtonBaseProps extends useRender.ComponentProps<"button"> {
    * a leading icon stands, and hides the Button's own icons.
    */
   showTextWhileLoading?: boolean;
-  align?: "center" | "start" | "between";
+  align?: 'center' | 'start' | 'between';
   multiline?: boolean;
-  width?: "auto" | "fit" | "full";
+  width?: 'auto' | 'fit' | 'full';
   /**
    * A status dot, such as an error in a panel the Button shows or something
    * new behind a bell: the kit's BadgeDot in the tone named, 8 px, cut out of
@@ -255,8 +244,7 @@ export interface ButtonBaseProps extends useRender.ComponentProps<"button"> {
  *   colour, and `profileTone` changes it.
  * - `navigation-link` is a navigation trigger or destination.
  */
-export type ButtonProfile =
-  "default" | "avatar" | "field-action" | "inline" | "navigation-link";
+export type ButtonProfile = 'default' | 'avatar' | 'field-action' | 'inline' | 'navigation-link';
 
 /**
  * The tones of the `inline` profile, whose link takes the accent text colour
@@ -268,15 +256,15 @@ export type ButtonProfile =
  * `destructive` rests in the text colour and takes the destructive text colour
  * on hover and press, for an action that removes something.
  */
-export type ButtonProfileTone = "muted" | "accent" | "neutral" | "destructive";
+export type ButtonProfileTone = 'muted' | 'accent' | 'neutral' | 'destructive';
 
 export interface ButtonDefaultProfileProps extends ButtonBaseProps {
-  profile?: Exclude<ButtonProfile, "inline">;
+  profile?: Exclude<ButtonProfile, 'inline'>;
   profileTone?: never;
 }
 
 export interface InlineButtonProps extends ButtonBaseProps {
-  profile: "inline";
+  profile: 'inline';
   profileTone?: ButtonProfileTone;
 }
 
@@ -285,9 +273,9 @@ export type ButtonStandardProps = ButtonDefaultProfileProps | InlineButtonProps;
 export type ButtonProps = ButtonStandardProps;
 
 /** Every prop the implementation reads, internal profiles included. */
-type ButtonImplementationProps = Omit<ButtonBaseProps, "size"> & {
+type ButtonImplementationProps = Omit<ButtonBaseProps, 'size'> & {
   /** `false` leaves the Button out of the border flash (flashesBorder). */
-  "data-flash"?: boolean | undefined;
+  'data-flash'?: boolean | undefined;
   profile?: KitButtonProfile;
   profileMode?: KitButtonProfileMode;
   profileTone?: KitButtonProfileTone;
@@ -295,13 +283,7 @@ type ButtonImplementationProps = Omit<ButtonBaseProps, "size"> & {
 };
 
 /** The text sizes of the control ladder, which a square Button turns square. */
-const controlLadderSizes: ReadonlySet<string> = new Set([
-  "xs",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-]);
+const controlLadderSizes: ReadonlySet<string> = new Set(['xs', 'sm', 'md', 'lg', 'xl']);
 
 // `focusVisible` is not in TypeScript's FocusOptions yet; every current engine
 // reads it.
@@ -319,9 +301,7 @@ const fieldActionFocusOptions: FocusOptions & { focusVisible?: boolean } = {
  * handler that keeps focus elsewhere prevents the default first and wins, as
  * Base UI's Combobox clear and trigger do to keep it in their input.
  */
-function focusFieldActionOnPress(
-  event: React.MouseEvent<HTMLButtonElement>,
-): void {
+function focusFieldActionOnPress(event: React.MouseEvent<HTMLButtonElement>): void {
   if (event.button !== 0 || event.defaultPrevented) return;
   event.preventDefault();
   event.currentTarget.focus(fieldActionFocusOptions);
@@ -334,8 +314,8 @@ function focusFieldActionOnPress(
  * when its size changes, after the first layout too.
  */
 function syncLabelTitle(cut: boolean, label: Element): void {
-  if (cut) label.setAttribute("title", label.textContent ?? "");
-  else label.removeAttribute("title");
+  if (cut) label.setAttribute('title', label.textContent ?? '');
+  else label.removeAttribute('title');
 }
 
 /**
@@ -359,15 +339,15 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
   // Kit components pass internal profiles through KitButton
   // (button-internal.ts), the same function with the wider props type.
   const {
-    "aria-describedby": ariaDescribedByProp,
-    "aria-disabled": ariaDisabledProp,
+    'aria-describedby': ariaDescribedByProp,
+    'aria-disabled': ariaDisabledProp,
     // Read here and never forwarded: the attribute is the Button's own.
-    "data-flash": flashProp,
-    align = "center",
+    'data-flash': flashProp,
+    align = 'center',
     className,
     variant,
     size,
-    shape = "default",
+    shape = 'default',
     render,
     children,
     loading = false,
@@ -379,10 +359,10 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
     onClickCapture,
     onKeyDown,
     onKeyDownCapture,
-    profile = "default",
+    profile = 'default',
     profileMode,
     profileTone,
-    width = "auto",
+    width = 'auto',
     disabled: disabledProp,
     ...props
   } = buttonProps as ButtonImplementationProps;
@@ -390,10 +370,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
   // look, and the aria-disabled guards below block its activation.
   const isDisabled: boolean = Boolean(disabledProp);
   const isAriaDisabled: boolean = Boolean(
-    isDisabled ||
-    loading ||
-    ariaDisabledProp === true ||
-    ariaDisabledProp === "true",
+    isDisabled || loading || ariaDisabledProp === true || ariaDisabledProp === 'true',
   );
   const loadingBesideText = loading && showTextWhileLoading;
   // The dot's meaning is a hidden part of the Button that its description
@@ -401,9 +378,8 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
   const indicatorId = React.useId();
   const indicatorNamed = Boolean(indicator && indicatorLabel);
   const describedBy =
-    [ariaDescribedByProp, indicatorNamed ? indicatorId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+    [ariaDescribedByProp, indicatorNamed ? indicatorId : undefined].filter(Boolean).join(' ') ||
+    undefined;
   // The spinner only shows the busy state that aria-busy already announces, so
   // it stays out of the accessible name: a status region inside the Button
   // would read "Loading Saving" where the label alone says "Saving".
@@ -412,16 +388,14 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
       aria-hidden="true"
       aria-label={undefined}
       className={cn(
-        "pointer-events-none size-[var(--sp-rw-button-icon,1rem)] shrink-0",
-        loadingBesideText && "static",
+        'pointer-events-none size-[var(--sp-rw-button-icon,1rem)] shrink-0',
+        loadingBesideText && 'static',
       )}
       data-slot="button-loading-indicator"
       role={undefined}
     />
   ) : null;
-  const renderElement = React.isValidElement<ButtonRenderCaptureProps>(render)
-    ? render
-    : undefined;
+  const renderElement = React.isValidElement<ButtonRenderCaptureProps>(render) ? render : undefined;
   const renderCaptureProps = renderElement?.props;
   const guardedRender = renderElement
     ? React.cloneElement(renderElement, {
@@ -429,43 +403,36 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
         onKeyDownCapture: undefined,
       })
     : render;
-  const rendersNativeButton = !render || renderElement?.type === "button";
+  const rendersNativeButton = !render || renderElement?.type === 'button';
   // A field action is the glyph's own 24px target. The control size a form
   // hands down must not turn a square one into a field-high box.
   const inheritedSize = useResolvedControlSize(
-    profile === "field-action" && shape === "square" && size == null
-      ? "icon-xs"
-      : size,
+    profile === 'field-action' && shape === 'square' && size == null ? 'icon-xs' : size,
   );
   // A square Button takes the icon size of its step on the control ladder; a
   // size of its own, an icon size or the CloseButton's step, stays as it is.
   const resolvedSize =
-    (shape === "square" || (profile === "avatar" && size == null)) &&
+    (shape === 'square' || (profile === 'avatar' && size == null)) &&
     controlLadderSizes.has(inheritedSize)
-      ? (`icon-${inheritedSize}` as
-          "icon-xs" | "icon-sm" | "icon-md" | "icon-lg" | "icon-xl")
+      ? (`icon-${inheritedSize}` as 'icon-xs' | 'icon-sm' | 'icon-md' | 'icon-lg' | 'icon-xl')
       : inheritedSize;
-  const resolvedVariant =
-    variant ?? (profile === "field-action" ? "ghost" : "default");
+  const resolvedVariant = variant ?? (profile === 'field-action' ? 'ghost' : 'default');
   const { chassis, skin } = buttonVariantBindings[resolvedVariant];
-  const variantLayers = buttonVariantEffectLayers[
-    resolvedVariant
-  ] as readonly string[];
+  const variantLayers = buttonVariantEffectLayers[resolvedVariant] as readonly string[];
   const effectLayers = [
     ...variantLayers,
-    ...(buttonProfileEffectLayers[profile] ?? []).filter(
-      (layer) => !variantLayers.includes(layer),
-    ),
+    ...(buttonProfileEffectLayers[profile] ?? []).filter((layer) => !variantLayers.includes(layer)),
   ];
-  const typeValue: React.ButtonHTMLAttributes<HTMLButtonElement>["type"] =
-    render ? undefined : "button";
+  const typeValue: React.ButtonHTMLAttributes<HTMLButtonElement>['type'] = render
+    ? undefined
+    : 'button';
   // A Button of the default profile keeps its label on one line. Its text is
   // a label that ends with an ellipsis where the Button meets the edge of its
   // space, so a long label never makes its container wider (rulebook K5); the
   // label rule in design-rework.css owns that. Other profiles keep their own
   // text layout, and a multiline Button wraps.
   const content =
-    profile === "default" && !multiline
+    profile === 'default' && !multiline
       ? wrapTextRuns(children, (text, index) => (
           <span
             className="sp-button-label"
@@ -480,7 +447,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
   const defaultProps = {
     children: (
       <>
-        {effectLayers.includes("drop-shadow") && (
+        {effectLayers.includes('drop-shadow') && (
           <span
             aria-hidden="true"
             data-fx-layer="drop-shadow"
@@ -488,7 +455,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             data-slot="button-chassis-drop-shadow"
           />
         )}
-        {effectLayers.includes("interaction") && (
+        {effectLayers.includes('interaction') && (
           <span
             aria-hidden="true"
             data-fx-layer="interaction"
@@ -496,7 +463,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             data-slot="button-chassis-interaction"
           />
         )}
-        {effectLayers.includes("spotlights") && (
+        {effectLayers.includes('spotlights') && (
           <span
             aria-hidden="true"
             data-fx-layer="spotlights"
@@ -504,7 +471,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             data-slot="button-chassis-spotlights"
           />
         )}
-        {effectLayers.includes("dome-overlay") && (
+        {effectLayers.includes('dome-overlay') && (
           <span
             aria-hidden="true"
             data-fx-layer="dome-overlay"
@@ -512,7 +479,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             data-slot="button-chassis-dome-overlay"
           />
         )}
-        {effectLayers.includes("rim") && (
+        {effectLayers.includes('rim') && (
           <span
             aria-hidden="true"
             data-fx-layer="rim"
@@ -520,7 +487,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             data-slot="button-chassis-rim"
           />
         )}
-        {effectLayers.includes("secondary-spotlights") && (
+        {effectLayers.includes('secondary-spotlights') && (
           <span
             aria-hidden="true"
             data-fx-layer="secondary-spotlights"
@@ -532,10 +499,9 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             adds no content gap beside the icon. */}
         <span
           className={cn(
-            "sp-button-content [&>span:empty:not([class],[style],[data-slot])]:hidden",
+            'sp-button-content [&>span:empty:not([class],[style],[data-slot])]:hidden',
             // The spinner stands in the place of the Button's own icons.
-            loadingBesideText &&
-              "[&>svg:not([data-slot=button-loading-indicator])]:hidden",
+            loadingBesideText && '[&>svg:not([data-slot=button-loading-indicator])]:hidden',
           )}
           data-slot="button-content"
         >
@@ -564,41 +530,41 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
       </>
     ),
     className: cn(
-      slotClass("button", props, guardedRender),
+      slotClass('button', props, guardedRender),
       buttonVariants({ size: resolvedSize, variant: resolvedVariant }),
-      resolvedVariant === "glass" && surfaceClassNames.glass,
-      "sp-button-motion",
+      resolvedVariant === 'glass' && surfaceClassNames.glass,
+      'sp-button-motion',
       // A multiline Button's height follows its lines, and one line stays on
       // the control scale: both are design-rework.css's ([data-multiline]).
       // A Select trigger's surface is its profile's, by its mode, there too.
-      width === "fit" && "w-fit",
+      width === 'fit' && 'w-fit',
       className,
     ),
-    "aria-busy": loading || undefined,
-    "aria-describedby": describedBy,
-    "aria-disabled": isAriaDisabled || undefined,
-    "data-align": align === "center" ? undefined : align,
-    "data-loading": loading ? "" : undefined,
-    "data-loading-text": loadingBesideText ? "" : undefined,
-    "data-multiline": multiline ? "" : undefined,
-    "data-profile": profile,
-    "data-profile-mode": profileMode,
-    "data-profile-tone": profileTone,
-    "data-chassis": chassis,
-    "data-flash": flashesBorder({
+    'aria-busy': loading || undefined,
+    'aria-describedby': describedBy,
+    'aria-disabled': isAriaDisabled || undefined,
+    'data-align': align === 'center' ? undefined : align,
+    'data-loading': loading ? '' : undefined,
+    'data-loading-text': loadingBesideText ? '' : undefined,
+    'data-multiline': multiline ? '' : undefined,
+    'data-profile': profile,
+    'data-profile-mode': profileMode,
+    'data-profile-tone': profileTone,
+    'data-chassis': chassis,
+    'data-flash': flashesBorder({
       chassis,
       flash: flashProp,
       profile,
-      sidebar: (props as Record<string, unknown>)["data-sidebar"],
+      sidebar: (props as Record<string, unknown>)['data-sidebar'],
     })
-      ? ""
+      ? ''
       : undefined,
-    "data-shape": shape,
-    "data-size": resolvedSize,
-    "data-skin": skin,
-    "data-slot": "button",
-    "data-variant": resolvedVariant,
-    "data-width": width === "auto" ? undefined : width,
+    'data-shape': shape,
+    'data-size': resolvedSize,
+    'data-skin': skin,
+    'data-slot': 'button',
+    'data-variant': resolvedVariant,
+    'data-width': width === 'auto' ? undefined : width,
     disabled: rendersNativeButton ? isDisabled : undefined,
     onClickCapture:
       isAriaDisabled || renderCaptureProps?.onClickCapture || onClickCapture
@@ -636,15 +602,11 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
             onClick?.(event);
           }
         : undefined,
-    onMouseDown:
-      profile === "field-action" ? focusFieldActionOnPress : undefined,
+    onMouseDown: profile === 'field-action' ? focusFieldActionOnPress : undefined,
     onKeyDown:
       isAriaDisabled || onKeyDown
         ? (event: React.KeyboardEvent<HTMLButtonElement>) => {
-            if (
-              isAriaDisabled &&
-              (event.key === "Enter" || event.key === " ")
-            ) {
+            if (isAriaDisabled && (event.key === 'Enter' || event.key === ' ')) {
               event.preventDefault();
               event.stopPropagation();
               return;
@@ -658,10 +620,7 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
         ? (event: React.KeyboardEvent<HTMLButtonElement>) => {
             // Keep the focusable aria-disabled element in place while blocking
             // its target and bubble activation path.
-            if (
-              isAriaDisabled &&
-              (event.key === "Enter" || event.key === " ")
-            ) {
+            if (isAriaDisabled && (event.key === 'Enter' || event.key === ' ')) {
               event.preventDefault();
               event.stopPropagation();
               return;
@@ -683,8 +642,8 @@ export function Button(buttonProps: ButtonProps): React.ReactElement {
   };
 
   return useRender({
-    defaultTagName: "button",
-    props: mergeProps<"button">(defaultProps, props),
+    defaultTagName: 'button',
+    props: mergeProps<'button'>(defaultProps, props),
     render: guardedRender,
   });
 }

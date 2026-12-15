@@ -251,13 +251,7 @@
         "$value": ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       "mono": {
-        "$value": [
-          "ui-monospace",
-          "SFMono-Regular",
-          "Consolas",
-          "Liberation Mono",
-          "monospace"
-        ]
+        "$value": ["ui-monospace", "SFMono-Regular", "Consolas", "Liberation Mono", "monospace"]
       }
     }
   }

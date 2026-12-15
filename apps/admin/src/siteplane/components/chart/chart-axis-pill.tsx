@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /*
  * The pill on the axis of a chart: the active item's label in the kit's inverse
@@ -33,11 +33,11 @@
  * SOFTWARE.
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../../system/utils/cn";
-import { Badge } from "../badge";
-import { MotionNumber, followed, useFollowValue } from "../motion";
+import { cn } from '../../system/utils/cn';
+import { Badge } from '../badge';
+import { MotionNumber, followed, useFollowValue } from '../motion';
 import {
   CHART_LABEL_HEIGHT,
   CHART_X_LABEL_CENTRE,
@@ -47,8 +47,8 @@ import {
   useFirstSeen,
   useLastValue,
   type CartesianLayout,
-} from "./chart-cartesian";
-import { estimateLabelWidth } from "./chart-scales";
+} from './chart-cartesian';
+import { estimateLabelWidth } from './chart-scales';
 
 /** What a pill is wider than its text, in px: the padding and the border of the Badge on both sides. */
 const pillPadding = 16;
@@ -69,14 +69,13 @@ export type AxisPillSpot = { position: number; text: string };
 export function coveredLabels(
   labels: readonly { position: number; text: string }[],
   spot: AxisPillSpot | null,
-  side: "bottom" | "left",
+  side: 'bottom' | 'left',
 ): boolean[] {
   return labels.map((label) => {
     if (!spot) return false;
     const reach =
-      side === "bottom"
-        ? (estimateLabelWidth(spot.text) + pillPadding) / 2 +
-          estimateLabelWidth(label.text) / 2
+      side === 'bottom'
+        ? (estimateLabelWidth(spot.text) + pillPadding) / 2 + estimateLabelWidth(label.text) / 2
         : pillHeight / 2 + CHART_LABEL_HEIGHT / 2;
     return Math.abs(label.position - spot.position) < reach + pillGap;
   });
@@ -92,7 +91,7 @@ export function coveredLabels(
 export function useCoveredLabels<L extends { position: number; text: string }>(
   labels: readonly L[],
   spot: AxisPillSpot | null,
-  side: "bottom" | "left",
+  side: 'bottom' | 'left',
 ): { fading: boolean; labels: (L & { covered: boolean })[] } {
   const { released: armed, seen } = useFirstSeen(spot !== null);
   const covered = coveredLabels(labels, armed ? spot : null, side);
@@ -125,14 +124,14 @@ export function ChartAxisPill({
   /** Rolls the digits of the label to the next one's (the chart's `rollingNumbers`). */
   rolling?: boolean;
   /** The axis the pill sits on: the bottom of a chart with categories along it, the left side of a horizontal Bar Chart. */
-  side: "bottom" | "left";
+  side: 'bottom' | 'left';
   /** Null while nothing is active. */
   spot: AxisPillSpot | null;
 }): React.ReactElement | null {
   const fade = useFadeClassName();
   const active = spot !== null;
   // The pill waits where it was, saying what it said, while it fades out.
-  const held = useLastValue(spot ? spot.text : null) ?? "";
+  const held = useLastValue(spot ? spot.text : null) ?? '';
   const heldPosition = useLastValue(spot ? spot.position : null) ?? 0;
   // It says what the label it covers says, cut and kept inside the box as that
   // label is: to the column of labels at the left, and along the bottom moved
@@ -140,9 +139,7 @@ export function ChartAxisPill({
   const placed = placeAxisLabel(held, heldPosition, layout, side);
   const text = placed.text;
   const place = useFollowValue(
-    side === "bottom"
-      ? layout.margin.left + placed.x
-      : layout.margin.top + heldPosition,
+    side === 'bottom' ? layout.margin.left + placed.x : layout.margin.top + heldPosition,
     { active, container },
   );
 
@@ -160,7 +157,7 @@ export function ChartAxisPill({
   }
 
   if (!seen) return null;
-  const bottom = side === "bottom";
+  const bottom = side === 'bottom';
   return (
     <div
       aria-hidden="true"
@@ -169,14 +166,14 @@ export function ChartAxisPill({
     >
       <followed.div
         className={cn(
-          "sp-chart-axis-pill",
-          "absolute top-0 left-0 whitespace-nowrap -translate-y-1/2",
-          bottom ? "-translate-x-1/2" : "-translate-x-full",
+          'sp-chart-axis-pill',
+          'absolute top-0 left-0 whitespace-nowrap -translate-y-1/2',
+          bottom ? '-translate-x-1/2' : '-translate-x-full',
           fade,
         )}
         data-side={side}
         data-slot="chart-axis-pill"
-        data-visible={active && released ? "" : undefined}
+        data-visible={active && released ? '' : undefined}
         style={
           bottom
             ? {
@@ -192,9 +189,7 @@ export function ChartAxisPill({
         {/* The sm Badge sets its text at the 12 px of the labels it covers;
             the label, or the number that counts, sits in a span of its own. */}
         <Badge size="sm" variant="inverse">
-          <span>
-            {rolling ? <MotionNumber key={arrivals} value={text} /> : text}
-          </span>
+          <span>{rolling ? <MotionNumber key={arrivals} value={text} /> : text}</span>
         </Badge>
       </followed.div>
     </div>

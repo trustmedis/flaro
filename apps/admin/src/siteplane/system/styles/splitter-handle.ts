@@ -1,5 +1,5 @@
-import { focusRingRecipe } from "../recipes/focus-ring.recipe";
-import { cn } from "../utils/cn";
+import { focusRingRecipe } from '../recipes/focus-ring.recipe';
+import { cn } from '../utils/cn';
 
 /**
  * The classes of every splitter handle of the kit (rulebook T13): the handle
@@ -14,6 +14,6 @@ import { cn } from "../utils/cn";
  * as wide as the ring, with no other change.
  */
 export const splitterHandleClassName: string = cn(
-  "sp-splitter-handle",
+  'sp-splitter-handle',
   focusRingRecipe({ inset: true }),
 );

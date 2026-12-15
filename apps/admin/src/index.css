@@ -1,5 +1,5 @@
-@import "./siteplane/system/styles/base.css";
-@import "@fontsource-variable/geist";
+@import './siteplane/system/styles/base.css';
+@import '@fontsource-variable/geist';
 
 @theme inline {
   --font-heading: var(--font-sans);

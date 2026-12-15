@@ -3,9 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
 
-routes = [
-  { pattern = "flaro.trustmedis.net", custom_domain = true }
-]
+routes = [{ pattern = "flaro.trustmedis.net", custom_domain = true }]
 
 previews = {}
 

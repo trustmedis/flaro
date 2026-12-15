@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-import { useSiteplaneMessages } from "../../system/locale/messages-context";
-import { cn } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
-import { CloseButton } from "../button";
+import { useSiteplaneMessages } from '../../system/locale/messages-context';
+import { cn } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
+import { CloseButton } from '../button';
 import {
   Sidebar,
   SidebarHeader,
@@ -13,15 +13,13 @@ import {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-} from "../sidebar";
-import { KitSidebar, KitSidebarProvider } from "../sidebar/sidebar-internal";
-import { Toggle } from "../toggle";
+} from '../sidebar';
+import { KitSidebar, KitSidebarProvider } from '../sidebar/sidebar-internal';
+import { Toggle } from '../toggle';
 
-export type DashboardShellLayout = "inset" | "push";
+export type DashboardShellLayout = 'inset' | 'push';
 
-export interface DashboardShellProps extends React.ComponentProps<
-  typeof SidebarProvider
-> {
+export interface DashboardShellProps extends React.ComponentProps<typeof SidebarProvider> {
   layout?: DashboardShellLayout;
   /**
    * Keeps DashboardShellHeader in view while the content scrolls. Default
@@ -59,12 +57,10 @@ export interface DashboardShellProps extends React.ComponentProps<
  */
 export type DashboardShellAsideProps = Omit<
   React.ComponentProps<typeof Sidebar>,
-  "collapsible" | "side"
+  'collapsible' | 'side'
 >;
 
-export interface DashboardShellAsideHeaderProps extends React.ComponentProps<
-  typeof SidebarHeader
-> {
+export interface DashboardShellAsideHeaderProps extends React.ComponentProps<typeof SidebarHeader> {
   /**
    * Ends the row with the aside's close button, from the Sidebar's mobile
    * breakpoint up; on a phone the sheet's own close stands in the row.
@@ -73,11 +69,11 @@ export interface DashboardShellAsideHeaderProps extends React.ComponentProps<
   showCloseButton?: boolean;
 }
 
-export interface DashboardShellHeaderProps extends React.ComponentProps<"header"> {
+export interface DashboardShellHeaderProps extends React.ComponentProps<'header'> {
   divider?: boolean;
 }
 
-export interface DashboardShellMainProps extends React.ComponentProps<"div"> {
+export interface DashboardShellMainProps extends React.ComponentProps<'div'> {
   /**
    * Runs the content to the edges of the main area, without its padding, for
    * a view that lays out its own panes, such as a list beside a detail pane.
@@ -90,7 +86,7 @@ export interface DashboardShellMainProps extends React.ComponentProps<"div"> {
 // own behaviour.
 type DashboardShellSettings = {
   inShell: boolean;
-  mobileBreakpoint: "lg" | "md" | undefined;
+  mobileBreakpoint: 'lg' | 'md' | undefined;
   stickyHeader: boolean;
 };
 
@@ -107,7 +103,7 @@ const DashboardShellContext: React.Context<DashboardShellSettings> =
 type DashboardShellAsideState = {
   /** The aside's id, which the button names in aria-controls. */
   id: string;
-  mobileBreakpoint: "lg" | "md";
+  mobileBreakpoint: 'lg' | 'md';
   open: boolean;
   openMobile: boolean;
   setId: (id: string | undefined) => void;
@@ -125,8 +121,9 @@ const DashboardShellAsideContext: React.Context<DashboardShellAsideState | null>
 
 // The name of the aside's close, which its first row's button shares with the
 // close of its sheet on a phone.
-const DashboardShellAsideCloseContext: React.Context<string | undefined> =
-  React.createContext<string | undefined>(undefined);
+const DashboardShellAsideCloseContext: React.Context<string | undefined> = React.createContext<
+  string | undefined
+>(undefined);
 
 function useAsideState(part: string): DashboardShellAsideState {
   const aside = React.useContext(DashboardShellAsideContext);
@@ -139,18 +136,17 @@ function useAsideState(part: string): DashboardShellAsideState {
 // the logo, the workspace switcher or a title with its close alike, up to the
 // bar's height. In the inset layout it moves down with the framed surface
 // (rulebook S2; design-rework.css, "The first row of a sidebar").
-const shellBandClassName =
-  "min-h-(--dashboard-shell-header-height) shrink-0 py-0";
+const shellBandClassName = 'min-h-(--dashboard-shell-header-height) shrink-0 py-0';
 
 export function DashboardShell({
   asideOpen: asideOpenProp,
-  asideStateCookie = "aside_state",
+  asideStateCookie = 'aside_state',
   children,
   className,
   contained = false,
   defaultAsideOpen = true,
-  layout = "push",
-  mobileBreakpoint = "md",
+  layout = 'push',
+  mobileBreakpoint = 'md',
   onAsideOpenChange,
   stickyHeader = true,
   ...props
@@ -203,7 +199,7 @@ export function DashboardShell({
     <DashboardShellContext.Provider value={context}>
       <DashboardShellAsideContext.Provider value={aside}>
         <SidebarProvider
-          className={cn(!contained && "min-h-svh", className)}
+          className={cn(!contained && 'min-h-svh', className)}
           contained={contained}
           // The bar height and the sidebar width are the stylesheet's
           // (design-rework.css, "Dashboard Shell"); an app's style overrides
@@ -225,7 +221,7 @@ export function DashboardShell({
 
 export function DashboardShellSidebar({
   className,
-  collapsible = "icon",
+  collapsible = 'icon',
   ...props
 }: React.ComponentProps<typeof Sidebar>): React.ReactElement {
   return (
@@ -246,7 +242,7 @@ export function DashboardShellSidebarHeader({
     <SidebarHeader
       // Content up to the band's height centres in it, level with the top bar
       // beside it (rulebook S2).
-      className={cn(shellBandClassName, "justify-center", className)}
+      className={cn(shellBandClassName, 'justify-center', className)}
       data-dashboard-shell="sidebar-header"
       data-slot="sidebar-header"
       {...props}
@@ -278,7 +274,7 @@ export function DashboardShellAside({
   id,
   ...props
 }: DashboardShellAsideProps): React.ReactElement {
-  const aside = useAsideState("DashboardShellAside");
+  const aside = useAsideState('DashboardShellAside');
   const { setId } = aside;
   // A consumer's id names the aside for the button's aria-controls.
   React.useEffect(() => {
@@ -333,12 +329,12 @@ export function DashboardShellAsideHeader({
   const { isMobile, setOpen } = useSidebar();
   const aside = React.useContext(DashboardShellAsideContext);
   const closeLabel = React.useContext(DashboardShellAsideCloseContext);
-  const messages = useSiteplaneMessages("sidebar");
+  const messages = useSiteplaneMessages('sidebar');
   return (
     <SidebarHeader
       className={cn(
         shellBandClassName,
-        "flex-row items-center justify-start gap-2 ps-4",
+        'flex-row items-center justify-start gap-2 ps-4',
         className,
       )}
       data-dashboard-shell="aside-header"
@@ -376,7 +372,7 @@ export function DashboardShellAsideTrigger({
   ref,
   ...props
 }: React.ComponentProps<typeof Toggle>): React.ReactElement {
-  const aside = useAsideState("DashboardShellAsideTrigger");
+  const aside = useAsideState('DashboardShellAsideTrigger');
   // The shell's provider: the aside switches to its sheet at the same
   // breakpoint.
   const { isMobile } = useSidebar();
@@ -436,7 +432,7 @@ export function DashboardShellInset({
       // and a sticky bar of the app's own in the content stick to the
       // viewport. A Table's sticky heading row sticks to the table's own
       // scrolling container.
-      className={cn(inShell && "overflow-clip", className)}
+      className={cn(inShell && 'overflow-clip', className)}
       data-dashboard-shell="inset"
       {...props}
     />
@@ -444,7 +440,7 @@ export function DashboardShellInset({
 }
 
 function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === "function") ref(value);
+  if (typeof ref === 'function') ref(value);
   else if (ref) (ref as React.RefObject<T | null>).current = value;
 }
 
@@ -475,12 +471,10 @@ export function DashboardShellHeader({
   const header = React.useCallback(
     (element: HTMLElement | null) => {
       assignRef(ref, element);
-      if (!element || !inShell || typeof ResizeObserver === "undefined") return;
-      const shell = element.closest<HTMLElement>(
-        '[data-dashboard-shell="root"]',
-      );
+      if (!element || !inShell || typeof ResizeObserver === 'undefined') return;
+      const shell = element.closest<HTMLElement>('[data-dashboard-shell="root"]');
       if (!shell) return;
-      const name = "--dashboard-shell-header-block-size";
+      const name = '--dashboard-shell-header-block-size';
       const publish = () => {
         const height = element.getBoundingClientRect().height;
         const bar = Number.parseFloat(getComputedStyle(element).minHeight) || 0;
@@ -501,12 +495,12 @@ export function DashboardShellHeader({
   return (
     <header
       className={cn(
-        slotClass("dashboard-shell-header", props),
-        "flex min-h-(--dashboard-shell-header-height) shrink-0 items-center gap-2 px-4",
+        slotClass('dashboard-shell-header', props),
+        'flex min-h-(--dashboard-shell-header-height) shrink-0 items-center gap-2 px-4',
         className,
       )}
       data-dashboard-shell="header"
-      data-divider={divider ? "true" : "false"}
+      data-divider={divider ? 'true' : 'false'}
       data-menu-bar={inShell ? mobileBreakpoint : undefined}
       data-slot="dashboard-shell-header"
       ref={header}
@@ -527,7 +521,7 @@ export function DashboardShellHeaderTitle({
   className,
   render,
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   /**
    * Another element to render the title as, such as `<h1 />` for the page's
    * heading; it takes the title's props and its own `className` stays.
@@ -537,11 +531,8 @@ export function DashboardShellHeaderTitle({
   // A composite of the shell installs no UI foundation (Wave G), so the title
   // takes its element by a plain clone, as the kit's Button and Input do.
   const titleProps = {
-    className: cn(
-      slotClass("dashboard-shell-header-title", props, render),
-      className,
-    ),
-    "data-slot": "dashboard-shell-header-title",
+    className: cn(slotClass('dashboard-shell-header-title', props, render), className),
+    'data-slot': 'dashboard-shell-header-title',
     ...props,
   };
   if (render) {
@@ -565,9 +556,9 @@ export function DashboardShellMain({
   return (
     <div
       className={cn(
-        slotClass("dashboard-shell-main", props),
-        "min-h-0 flex-1",
-        !flush && "p-4",
+        slotClass('dashboard-shell-main', props),
+        'min-h-0 flex-1',
+        !flush && 'p-4',
         className,
       )}
       data-dashboard-shell="main"
@@ -581,7 +572,7 @@ export function DashboardShellMain({
 export function DashboardShellPrimary({
   className,
   ...props
-}: React.ComponentProps<"section">): React.ReactElement {
+}: React.ComponentProps<'section'>): React.ReactElement {
   // It clips its content without becoming a scroll container (overflow:
   // clip, as the inset does), so a sticky bar of the app's own in the content
   // sticks to the part that scrolls: the page below the breakpoint, and
@@ -591,8 +582,8 @@ export function DashboardShellPrimary({
   return (
     <section
       className={cn(
-        slotClass("dashboard-shell-primary", props),
-        "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip",
+        slotClass('dashboard-shell-primary', props),
+        'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip',
         className,
       )}
       data-dashboard-shell="primary"

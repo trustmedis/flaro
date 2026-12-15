@@ -1,4 +1,4 @@
-import { estimateLabelWidth } from "./chart-scales";
+import { estimateLabelWidth } from './chart-scales';
 
 /**
  * The path of the circle of `radius` around `cx`, `cy`, from 12 o'clock
@@ -6,11 +6,7 @@ import { estimateLabelWidth } from "./chart-scales";
  * bar starts at 12 o'clock and runs clockwise; a closed circle would let the
  * dasher join the last dash to the first at the closing point.
  */
-export function chartCirclePath(
-  cx: number,
-  cy: number,
-  radius: number,
-): string {
+export function chartCirclePath(cx: number, cy: number, radius: number): string {
   const top = cy - radius;
   const bottom = cy + radius;
   return `M ${cx} ${top} A ${radius} ${radius} 0 1 1 ${cx} ${bottom} A ${radius} ${radius} 0 1 1 ${cx} ${top}`;
@@ -69,12 +65,10 @@ export function ringCenterFit({
   const hole = Math.max(0, holeRadius);
   const room = Math.max(0, hole - Math.max(4, hole * 0.12));
   // The width of a line whose corners sit `edge` px above or below the centre.
-  const chord = (edge: number) =>
-    edge >= room ? 0 : 2 * Math.sqrt(room * room - edge * edge);
+  const chord = (edge: number) => (edge >= room ? 0 : 2 * Math.sqrt(room * room - edge * edge));
   const blockHeight = (size: number) =>
     figureHeight(size) + (caption ? captionGap + captionHeight : 0);
-  const width = (text: string, size: number) =>
-    (estimateLabelWidth(text) * size) / 12;
+  const width = (text: string, size: number) => (estimateLabelWidth(text) * size) / 12;
   const candidates = [
     ...steps.slice(0, fullSteps).map((size) => ({ compact: false, size })),
     ...steps.map((size) => ({ compact: true, size })),
@@ -84,8 +78,7 @@ export function ringCenterFit({
     ({ compact: short, size }) =>
       width(short ? compact : full, size) <= chord(blockHeight(size) / 2),
   ) ?? { compact: true, size: smallest };
-  const captionWidth =
-    hole > 0 ? (chord(blockHeight(chosen.size) / 2) / (2 * hole)) * 100 : 0;
+  const captionWidth = hole > 0 ? (chord(blockHeight(chosen.size) / 2) / (2 * hole)) * 100 : 0;
   return {
     captionWidth: Math.round(captionWidth * 100) / 100,
     compact: chosen.compact,

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>A — Tabbed inspector</title>
+<style>
+  :root { --bd:#e5e7eb; --mut:#6b7280; --acc:#2563eb; --bg:#f6f7f8; --ok:#16a34a; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 system-ui,-apple-system,sans-serif; background: var(--bg); color:#1c1e21; margin:0; padding:1.5rem; }
+  .top { display:flex; align-items:center; gap:.6rem; margin-bottom:1.25rem; }
+  .live { display:inline-flex; align-items:center; gap:.4rem; background:#dcfce7; color:#15803d; font-size:.8rem; font-weight:600; padding:.2rem .6rem; border-radius:999px; }
+  .live i { width:7px;height:7px;border-radius:50%;background:#22c55e; }
+  .top .ts { color:var(--mut); font-size:.85rem; }
+  .top .btn { margin-left:auto; }
+  .btn { border:1px solid var(--bd); background:#fff; border-radius:8px; padding:.4rem .8rem; font:inherit; cursor:pointer; }
+  .btn.acc { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .layout { display:grid; grid-template-columns:1fr 400px; gap:1rem; align-items:start; }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
+  .card h2 { font-size:1.05rem; margin:0; }
+  .card .hd { padding:1rem 1.25rem; }
+  .card .hd p { margin:.15rem 0 0; color:var(--mut); font-size:.85rem; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th { text-align:left; color:var(--mut); font-weight:500; padding:.55rem .9rem; border-top:1px solid var(--bd); }
+  td { padding:.6rem .9rem; border-top:1px solid #f0f1f3; }
+  tr.sel { background:#eff6ff; }
+  tr:hover { background:#f8fafc; cursor:pointer; }
+  tr.sel:hover { background:#eff6ff; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78rem; }
+  .badge { display:inline-block; font-size:.72rem; padding:.1rem .45rem; border-radius:6px; background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; }
+  .badge.acc { background:#dbeafe; color:#1d4ed8; border-color:#bfdbfe; }
+  /* tabs */
+  .tabs { display:flex; gap:2px; padding:0 1.25rem; border-bottom:1px solid var(--bd); }
+  .tab { padding:.55rem .8rem; font-size:.85rem; color:var(--mut); border:none; background:none; cursor:pointer; border-bottom:2px solid transparent; }
+  .tab.on { color:var(--acc); border-bottom-color:var(--acc); font-weight:600; }
+  .panel { padding:1rem 1.25rem 1.25rem; }
+  .dl { display:grid; grid-template-columns:auto 1fr; gap:.45rem 1rem; font-size:.85rem; }
+  .dl dt { color:var(--mut); }
+  .dl dd { margin:0; text-align:right; word-break:break-all; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .chip { font-size:.78rem; padding:.25rem .6rem; border-radius:8px; border:1px solid var(--bd); background:#fff; display:inline-flex; gap:.45rem; align-items:center; }
+  .chip b { font-weight:600; }
+  .chip .n { background:var(--acc); color:#fff; border-radius:999px; font-size:.68rem; padding:0 .4rem; }
+  label { display:block; font-size:.8rem; color:#374151; margin:.8rem 0 .3rem; }
+  input, textarea { width:100%; border:1px solid var(--bd); border-radius:8px; padding:.45rem .6rem; font:inherit; font-size:.85rem; }
+  textarea { font-family:ui-monospace,Menlo,monospace; font-size:.78rem; }
+  .result { margin-top:.8rem; font-size:.8rem; color:var(--mut); }
+  .result pre { background:#f8fafc; border:1px solid var(--bd); border-radius:8px; padding:.6rem .75rem; font-size:.72rem; overflow:auto; margin:.4rem 0 0; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="live"><i></i>Live</span>
+  <span class="ts">Updated 12/14/2026, 11:56:58 PM</span>
+  <button class="btn">⟳ Refresh</button>
+</div>
+
+<div class="layout">
+  <div class="card">
+    <div class="hd"><h2>Connected clients</h2><p>1 open WebSocket across all applications</p></div>
+    <table>
+      <tr><th>Connection</th><th>Application</th><th>Mode</th><th>Host</th><th>Connected</th></tr>
+      <tr class="sel">
+        <td class="mono">conn_67ac48ed…a875</td>
+        <td>superchat-dev <span class="badge">dev</span></td>
+        <td><span class="badge">rth</span></td>
+        <td>127.0.0.1</td><td>1m ago</td>
+      </tr>
+      <tr><td class="mono">conn_9c12f77a…41b0</td><td>bootstrap-probe <span class="badge">dev</span></td><td><span class="badge">pusher</span></td><td>10.0.4.12</td><td>6m ago</td></tr>
+      <tr><td class="mono">conn_31e8d0c2…9ff2</td><td>superchat-dev <span class="badge">dev</span></td><td><span class="badge">rth</span></td><td>127.0.0.1</td><td>22m ago</td></tr>
+      <tr><td class="mono">conn_77aa3b10…c3de</td><td>mint-test <span class="badge">staging</span></td><td><span class="badge">rth</span></td><td>192.168.1.20</td><td>1h ago</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>Connection detail</h2><p>Inspect this socket and probe its channels.</p></div>
+    <div class="tabs">
+      <button class="tab on" onclick="show('ov',this)">Overview</button>
+      <button class="tab" onclick="show('ch',this)">Channels</button>
+      <button class="tab" onclick="show('pr',this)">Probe</button>
+    </div>
+
+    <div class="panel" id="ov">
+      <dl class="dl">
+        <dt>Connection ID</dt><dd class="mono">conn_67ac48ed-5a25-47aa-a5ed-f6330013a875 ⧉</dd>
+        <dt>Application</dt><dd>superchat-dev <span class="badge">dev</span></dd>
+        <dt>Mode</dt><dd><span class="badge">rth</span></dd>
+        <dt>Host</dt><dd>127.0.0.1</dd>
+        <dt>User agent</dt><dd class="mono">Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)… ⧉</dd>
+        <dt>Connected</dt><dd>11:55:04 PM (1m ago)</dd>
+      </dl>
+    </div>
+
+    <div class="panel hidden" id="ch">
+      <p style="font-size:.8rem;color:var(--mut);margin:0 0 .6rem">Subscribed by this socket</p>
+      <div class="chips"><span class="chip">public:demo</span></div>
+      <p style="font-size:.8rem;color:var(--mut);margin:1.2rem 0 .6rem">All channels on superchat-dev</p>
+      <div class="chips">
+        <span class="chip"><b>public:demo</b><span class="n">1</span></span>
+        <span class="chip"><b>public:orders</b><span class="n">0</span></span>
+        <span class="chip"><b>presence:lobby</b><span class="n">0</span></span>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="pr">
+      <label>Channel</label><input value="public:demo" />
+      <label>Event name</label><input value="debug" />
+      <label>Payload (JSON)</label><textarea rows="3">{"debug": true}</textarea>
+      <p style="margin:.9rem 0 0"><button class="btn acc" style="width:100%">✈ Send to channel</button></p>
+      <div class="result">Delivered to 1 socket — frame sent to this rth connection:
+        <pre>{
+  "type": "event",
+  "eventId": "evt_50311b8c-ab64-4819-ac1a-af5684860257",
+  "channel": "public:demo",
+  "event": "debug",
+  "data": { "debug": true }
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(id, btn) {
+    for (const p of document.querySelectorAll('.panel')) p.classList.add('hidden');
+    document.getElementById(id).classList.remove('hidden');
+    for (const t of document.querySelectorAll('.tab')) t.classList.remove('on');
+    btn.classList.add('on');
+  }
+</script>
+<p style="color:var(--mut);font-size:.8rem;margin-top:1rem"><a href="./index.html" style="color:var(--acc)">← all variants</a></p>
+</body>
+</html>

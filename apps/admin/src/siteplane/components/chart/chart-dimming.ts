@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /*
  * How far the rest of a chart steps back while one item is active: the bars
@@ -39,7 +39,7 @@
  * SOFTWARE.
  */
 
-import { useReducedMotionPreference } from "../../system/motion/use-reduced-motion-preference";
+import { useReducedMotionPreference } from '../../system/motion/use-reduced-motion-preference';
 
 /**
  * What an item that steps back is drawn at, from 0 to 1: the one place that says
@@ -60,10 +60,7 @@ export type ChartDimKind = keyof typeof CHART_DIM;
  * The opacity of an item of `kind`: `CHART_DIM` while it steps back, nothing
  * (its own, 1) while it does not, so a chart at rest carries no opacity at all.
  */
-export function chartDimOpacity(
-  kind: ChartDimKind,
-  dimmed: boolean,
-): number | undefined {
+export function chartDimOpacity(kind: ChartDimKind, dimmed: boolean): number | undefined {
   return dimmed ? CHART_DIM[kind] : undefined;
 }
 
@@ -75,9 +72,8 @@ export function chartDimOpacity(
  * written whole.
  */
 export const chartDimClassName = {
-  mark: "transition-opacity duration-(--motion-duration-fast) ease-(--motion-ease-soft-in-out)",
-  series:
-    "transition-opacity duration-(--motion-duration-linger) ease-(--motion-ease-soft-in-out)",
+  mark: 'transition-opacity duration-(--motion-duration-fast) ease-(--motion-ease-soft-in-out)',
+  series: 'transition-opacity duration-(--motion-duration-linger) ease-(--motion-ease-soft-in-out)',
 } as const;
 
 /**
@@ -87,10 +83,7 @@ export const chartDimClassName = {
  * next to the rule of its active item, and a mark steps back when either rule
  * says so.
  */
-export function seriesSteppedBack(
-  focusedKey: string | null,
-  key: string,
-): boolean {
+export function seriesSteppedBack(focusedKey: string | null, key: string): boolean {
   return focusedKey !== null && focusedKey !== key;
 }
 
@@ -100,12 +93,10 @@ export function seriesSteppedBack(
  * attribute, so the level is a class, written whole for Tailwind; its test
  * holds it to `CHART_DIM.line`. The entry steps back over the `mark` speed.
  */
-export const chartLegendDimClassName = "opacity-80";
+export const chartLegendDimClassName = 'opacity-80';
 
 /** The class of a step back of `speed`, or none when motion is reduced (rulebook M5). */
-export function useChartDimClassName(
-  speed: keyof typeof chartDimClassName,
-): string | undefined {
+export function useChartDimClassName(speed: keyof typeof chartDimClassName): string | undefined {
   const reduced = useReducedMotionPreference();
   return reduced ? undefined : chartDimClassName[speed];
 }

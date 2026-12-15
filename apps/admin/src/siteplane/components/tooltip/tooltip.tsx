@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
+import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
+import { useRender } from '@base-ui/react/use-render';
+import * as React from 'react';
 
-import { SiteplaneUIPortalScope } from "../../system/provider/siteplane-ui-provider";
-import { surfaceClassNames } from "../../system/styles/surface";
-import { cn, type WithStringClassName } from "../../system/utils/cn";
-import { slotClass } from "../../system/utils/slot-class";
+import { SiteplaneUIPortalScope } from '../../system/provider/siteplane-ui-provider';
+import { surfaceClassNames } from '../../system/styles/surface';
+import { cn, type WithStringClassName } from '../../system/utils/cn';
+import { slotClass } from '../../system/utils/slot-class';
 
 export const TooltipCreateHandle: typeof TooltipPrimitive.createHandle =
   TooltipPrimitive.createHandle;
@@ -20,9 +20,7 @@ export function TooltipProvider({
   timeout = 550,
   ...props
 }: TooltipPrimitive.Provider.Props): React.ReactElement {
-  return (
-    <TooltipPrimitive.Provider delay={delay} timeout={timeout} {...props} />
-  );
+  return <TooltipPrimitive.Provider delay={delay} timeout={timeout} {...props} />;
 }
 
 /*
@@ -48,25 +46,19 @@ type TooltipDescription = {
   id: string;
 };
 
-const TooltipDescriptionContext =
-  React.createContext<TooltipDescription | null>(null);
+const TooltipDescriptionContext = React.createContext<TooltipDescription | null>(null);
 
 const handleDescriptions = new WeakMap<object, TooltipDescription>();
 const handleListeners = new WeakMap<object, Set<() => void>>();
 
-function setHandleDescription(
-  handle: object,
-  description: TooltipDescription | null,
-): void {
+function setHandleDescription(handle: object, description: TooltipDescription | null): void {
   if (description === null) handleDescriptions.delete(handle);
   else handleDescriptions.set(handle, description);
   handleListeners.get(handle)?.forEach((listener) => listener());
 }
 
 /** How the tooltip of a handle describes its triggers. */
-function useHandleDescription(
-  handle: object | undefined,
-): TooltipDescription | null {
+function useHandleDescription(handle: object | undefined): TooltipDescription | null {
   const subscribe = React.useCallback(
     (listener: () => void) => {
       if (handle === undefined) return () => undefined;
@@ -81,30 +73,28 @@ function useHandleDescription(
   );
   return React.useSyncExternalStore(
     subscribe,
-    () =>
-      handle === undefined ? null : (handleDescriptions.get(handle) ?? null),
+    () => (handle === undefined ? null : (handleDescriptions.get(handle) ?? null)),
     () => null,
   );
 }
 
-export type TooltipProps<Payload = unknown> =
-  TooltipPrimitive.Root.Props<Payload> & {
-    /**
-     * The tooltip describes its trigger: the popup takes `role="tooltip"`,
-     * and the trigger that opened it names the popup in `aria-describedby`
-     * while it is open, after the ids it names itself, so a screen reader
-     * reads the tooltip's text after the trigger's name. For a tooltip that
-     * adds what the trigger does not say, such as a title with a sentence.
-     * `"always"` keeps that link while the popup is closed too, for a text
-     * that must also be read on a touch screen, where no tooltip opens: the
-     * popup stays in the page, hidden while it is closed, and every trigger
-     * of the tooltip names it, so give it one trigger, or triggers that share
-     * its text. A tooltip that repeats the trigger's name, the label of an
-     * icon button, leaves it off: the trigger names itself with `aria-label`,
-     * and the name would be read twice. Default: `false`.
-     */
-    describeTrigger?: boolean | "always" | undefined;
-  };
+export type TooltipProps<Payload = unknown> = TooltipPrimitive.Root.Props<Payload> & {
+  /**
+   * The tooltip describes its trigger: the popup takes `role="tooltip"`,
+   * and the trigger that opened it names the popup in `aria-describedby`
+   * while it is open, after the ids it names itself, so a screen reader
+   * reads the tooltip's text after the trigger's name. For a tooltip that
+   * adds what the trigger does not say, such as a title with a sentence.
+   * `"always"` keeps that link while the popup is closed too, for a text
+   * that must also be read on a touch screen, where no tooltip opens: the
+   * popup stays in the page, hidden while it is closed, and every trigger
+   * of the tooltip names it, so give it one trigger, or triggers that share
+   * its text. A tooltip that repeats the trigger's name, the label of an
+   * icon button, leaves it off: the trigger names itself with `aria-label`,
+   * and the name would be read twice. Default: `false`.
+   */
+  describeTrigger?: boolean | 'always' | undefined;
+};
 
 /** The root of a tooltip: Base UI's Tooltip root, which renders no element. */
 export function Tooltip<Payload = unknown>({
@@ -113,10 +103,7 @@ export function Tooltip<Payload = unknown>({
 }: TooltipProps<Payload>): React.ReactElement {
   const id = React.useId();
   const description = React.useMemo<TooltipDescription | null>(
-    () =>
-      describeTrigger === false
-        ? null
-        : { always: describeTrigger === "always", id },
+    () => (describeTrigger === false ? null : { always: describeTrigger === 'always', id }),
     [describeTrigger, id],
   );
   const { handle } = props;
@@ -149,12 +136,7 @@ const TOOLTIP_ARROW_DEPTH = 4;
  */
 function TooltipArrowGlyph(): React.ReactElement {
   return (
-    <svg
-      aria-hidden="true"
-      className="sp-tooltip-arrow-glyph"
-      focusable="false"
-      viewBox="0 0 8 4"
-    >
+    <svg aria-hidden="true" className="sp-tooltip-arrow-glyph" focusable="false" viewBox="0 0 8 4">
       <path className="sp-tooltip-arrow-contour" d="M0 0L4 4L8 0" />
       <path className="sp-tooltip-arrow-ring" d="M0 0L4 4L8 0" />
       <path className="sp-tooltip-arrow-rim" d="M0 0L4 4L8 0" />
@@ -163,7 +145,7 @@ function TooltipArrowGlyph(): React.ReactElement {
   );
 }
 
-type TooltipTriggerRender = TooltipPrimitive.Trigger.Props["render"];
+type TooltipTriggerRender = TooltipPrimitive.Trigger.Props['render'];
 type TooltipTriggerRenderFunction = Extract<
   NonNullable<TooltipTriggerRender>,
   (...args: never[]) => unknown
@@ -172,10 +154,8 @@ type TooltipTriggerRenderProps = Parameters<TooltipTriggerRenderFunction>[0];
 
 /** Ids for `aria-describedby`, each once, in order. */
 function joinIds(...ids: Array<string | undefined>): string | undefined {
-  const unique = [
-    ...new Set(ids.flatMap((value) => value?.split(/\s+/) ?? [])),
-  ].filter(Boolean);
-  return unique.length > 0 ? unique.join(" ") : undefined;
+  const unique = [...new Set(ids.flatMap((value) => value?.split(/\s+/) ?? []))].filter(Boolean);
+  return unique.length > 0 ? unique.join(' ') : undefined;
 }
 
 /** The element of a described trigger, `render` or a button, as Base UI renders it. */
@@ -187,7 +167,7 @@ function TooltipTriggerElement({
   render: React.ReactElement | undefined;
 }): React.ReactElement {
   return useRender({
-    defaultTagName: "button",
+    defaultTagName: 'button',
     props: props as Record<string, unknown>,
     render,
   });
@@ -205,31 +185,25 @@ function describedRender(
   { always, id }: TooltipDescription,
 ): TooltipTriggerRenderFunction {
   return (triggerProps, state) => {
-    const element = React.isValidElement<{ "aria-describedby"?: string }>(
-      render,
-    )
+    const element = React.isValidElement<{ 'aria-describedby'?: string }>(render)
       ? render
       : undefined;
     const describedBy =
       always || state.open
-        ? joinIds(
-            triggerProps["aria-describedby"],
-            element?.props["aria-describedby"],
-            id,
-          )
+        ? joinIds(triggerProps['aria-describedby'], element?.props['aria-describedby'], id)
         : undefined;
     const props =
       describedBy === undefined
         ? triggerProps
-        : { ...triggerProps, "aria-describedby": describedBy };
-    if (typeof render === "function") return render(props, state);
+        : { ...triggerProps, 'aria-describedby': describedBy };
+    if (typeof render === 'function') return render(props, state);
     return (
       <TooltipTriggerElement
         props={props}
         render={
           // The element's own ids would replace the ones it is given.
           element && describedBy !== undefined
-            ? React.cloneElement(element, { "aria-describedby": describedBy })
+            ? React.cloneElement(element, { 'aria-describedby': describedBy })
             : element
         }
       />
@@ -248,43 +222,41 @@ export function TooltipTrigger(
     <TooltipPrimitive.Trigger
       data-slot="tooltip-trigger"
       {...props}
-      className={cn(slotClass("tooltip-trigger", props), props.className)}
-      {...(description === null
-        ? {}
-        : { render: describedRender(props.render, description) })}
+      className={cn(slotClass('tooltip-trigger', props), props.className)}
+      {...(description === null ? {} : { render: describedRender(props.render, description) })}
     />
   );
 }
 
-export type TooltipTone = "neutral" | "error";
+export type TooltipTone = 'neutral' | 'error';
 
 export function TooltipPopup({
   className,
-  align = "center",
+  align = 'center',
   // 6 px between a tooltip and what it describes.
   sideOffset = 6,
-  side = "top",
+  side = 'top',
   anchor,
   disableAnchorTracking,
   arrow = false,
   children,
   interactive = true,
   portalProps,
-  tone = "neutral",
-  variant = "default",
+  tone = 'neutral',
+  variant = 'default',
   ...props
 }: WithStringClassName<TooltipPrimitive.Popup.Props> & {
-  align?: TooltipPrimitive.Positioner.Props["align"];
-  side?: TooltipPrimitive.Positioner.Props["side"];
-  sideOffset?: TooltipPrimitive.Positioner.Props["sideOffset"];
-  anchor?: TooltipPrimitive.Positioner.Props["anchor"];
+  align?: TooltipPrimitive.Positioner.Props['align'];
+  side?: TooltipPrimitive.Positioner.Props['side'];
+  sideOffset?: TooltipPrimitive.Positioner.Props['sideOffset'];
+  anchor?: TooltipPrimitive.Positioner.Props['anchor'];
   /**
    * Stops the popup from watching its anchor and itself for changes of size
    * and place. For an anchor that its owner moves and hands over again at
    * every frame, such as the card of a chart that trails its item, which
    * would otherwise set the watching up anew at every frame.
    */
-  disableAnchorTracking?: TooltipPrimitive.Positioner.Props["disableAnchorTracking"];
+  disableAnchorTracking?: TooltipPrimitive.Positioner.Props['disableAnchorTracking'];
   /**
    * Points an arrow at the anchor. The arrow reaches into the side offset,
    * so the gap between the arrow's tip and the anchor stays `sideOffset`.
@@ -306,7 +278,7 @@ export function TooltipPopup({
    * `glass` lays the shared glass surface over whatever sits behind the
    * tooltip. `tone` applies to the default surface only.
    */
-  variant?: "default" | "glass";
+  variant?: 'default' | 'glass';
 }): React.ReactElement {
   // The popup of a tooltip that describes its trigger (`describeTrigger`)
   // carries the id the trigger names. With `"always"` it stays in the page,
@@ -323,8 +295,8 @@ export function TooltipPopup({
           anchor={anchor}
           disableAnchorTracking={disableAnchorTracking}
           className={cn(
-            "sp-tooltip-positioner",
-            "z-50 max-w-(--available-width)",
+            'sp-tooltip-positioner',
+            'z-50 max-w-(--available-width)',
             // The positioner is as large as the popup was when it opened: Base
             // UI measures it then and sets `--positioner-width` and
             // `--positioner-height`, which fix its size, and it glides when its
@@ -335,44 +307,35 @@ export function TooltipPopup({
             // transitions nor holds a measured size, which the content would
             // outgrow and lose its padding to: it is as large as its content.
             anchor === undefined
-              ? "h-(--positioner-height) w-(--positioner-width) transition-[top,left,right,bottom,transform] duration-(--motion-duration-fast) ease-(--motion-ease-state) data-instant:transition-none"
-              : "h-max w-max",
-            !interactive && "pointer-events-none",
+              ? 'h-(--positioner-height) w-(--positioner-width) transition-[top,left,right,bottom,transform] duration-(--motion-duration-fast) ease-(--motion-ease-state) data-instant:transition-none'
+              : 'h-max w-max',
+            !interactive && 'pointer-events-none',
           )}
           data-slot="tooltip-positioner"
           side={side}
           sideOffset={
-            arrow && typeof sideOffset === "number"
-              ? sideOffset + TOOLTIP_ARROW_DEPTH
-              : sideOffset
+            arrow && typeof sideOffset === 'number' ? sideOffset + TOOLTIP_ARROW_DEPTH : sideOffset
           }
         >
           <TooltipPrimitive.Popup
             className={cn(
-              slotClass("tooltip-popup", props),
-              "sp-floating-panel relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) text-balance before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] data-instant:duration-0",
+              slotClass('tooltip-popup', props),
+              'sp-floating-panel relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) text-balance before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] data-instant:duration-0',
               // Glass takes the glass surface in place of the opaque one, whose
               // fill, text colour and shadow the glass rule draws.
-              variant === "glass" && surfaceClassNames.glass,
-              !interactive && "pointer-events-none",
+              variant === 'glass' && surfaceClassNames.glass,
+              !interactive && 'pointer-events-none',
               className,
             )}
             data-slot="tooltip-popup"
             // Only the error tone paints; glass keeps its own surface.
-            data-tone={
-              tone === "error" && variant !== "glass" ? "error" : undefined
-            }
-            data-variant={variant === "glass" ? variant : undefined}
+            data-tone={tone === 'error' && variant !== 'glass' ? 'error' : undefined}
+            data-variant={variant === 'glass' ? variant : undefined}
             {...props}
-            {...(description === null
-              ? {}
-              : { id: description.id, role: "tooltip" })}
+            {...(description === null ? {} : { id: description.id, role: 'tooltip' })}
           >
             {arrow && (
-              <TooltipPrimitive.Arrow
-                className="sp-tooltip-arrow"
-                data-slot="tooltip-arrow"
-              >
+              <TooltipPrimitive.Arrow className="sp-tooltip-arrow" data-slot="tooltip-arrow">
                 <TooltipArrowGlyph />
               </TooltipPrimitive.Arrow>
             )}
@@ -400,10 +363,10 @@ export function TooltipPopup({
 export function TooltipTitle({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
-      className={cn(slotClass("tooltip-title", props), className)}
+      className={cn(slotClass('tooltip-title', props), className)}
       data-slot="tooltip-title"
       {...props}
     />
@@ -417,10 +380,10 @@ export function TooltipTitle({
 export function TooltipDescription({
   className,
   ...props
-}: React.ComponentProps<"div">): React.ReactElement {
+}: React.ComponentProps<'div'>): React.ReactElement {
   return (
     <div
-      className={cn(slotClass("tooltip-description", props), className)}
+      className={cn(slotClass('tooltip-description', props), className)}
       data-slot="tooltip-description"
       {...props}
     />
