@@ -30,11 +30,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/siteplane/components/select';
+import { ScrollArea } from '@/siteplane/components/scroll-area';
 import {
   Sheet,
   SheetDescription,
   SheetHeader,
-  SheetPanel,
   SheetPopup,
   SheetTitle,
 } from '@/siteplane/components/sheet';
@@ -273,10 +273,12 @@ function domainPrefix(name: string): string | null {
 
 function AppChannelColumn({
   appChannels,
+  channel,
   conn,
   onPick,
 }: {
   appChannels: Array<AppChannel>;
+  channel: string;
   conn: LiveConnection;
   onPick: (channel: string) => void;
 }) {
@@ -289,7 +291,7 @@ function AppChannelColumn({
   const shown = sorted.filter((ch) => ch.name.toLowerCase().includes(q));
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex h-full min-h-0 min-w-0 flex-col gap-2">
       <div className={sheetHeading}>Subscribed by this socket</div>
       <div className="flex flex-wrap gap-1">
         {conn.channels.length === 0 ? (
@@ -324,20 +326,27 @@ function AppChannelColumn({
         placeholder="Filter channels…"
         value={filter}
       />
-      <div className="max-h-52 overflow-y-auto rounded-md border">
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-md border">
         <div className="flex flex-col p-1">
           {shown.length === 0 ? (
             <span className="p-2 text-muted-foreground text-xs">No channels match.</span>
           ) : (
             shown.map((ch) => (
               <button
-                className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs hover:bg-accent/10"
+                aria-pressed={ch.name === channel}
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs ${
+                  ch.name === channel ? 'bg-accent/10' : 'hover:bg-accent/10'
+                }`}
                 key={ch.name}
                 onClick={() => onPick(ch.name)}
                 title={ch.name}
                 type="button"
               >
-                <span className="min-w-0 truncate font-mono">{ch.name}</span>
+                <span
+                  className={`min-w-0 truncate font-mono ${ch.name === channel ? 'font-medium text-accent' : ''}`}
+                >
+                  {ch.name}
+                </span>
                 <span
                   className={`shrink-0 tabular-nums ${ch.subscribers > 0 ? 'font-medium text-accent' : 'text-muted-foreground'}`}
                 >
@@ -416,9 +425,11 @@ function ConnectionSheetBody({
         <SheetHeader>
           <SheetTitle>Connection</SheetTitle>
         </SheetHeader>
-        <SheetPanel>
-          <ConnectionDetailEmpty missing={missing} />
-        </SheetPanel>
+        <ScrollArea className="min-h-0" fill scrollFade>
+          <div className="flex min-h-full items-center justify-center p-6">
+            <ConnectionDetailEmpty missing={missing} />
+          </div>
+        </ScrollArea>
       </>
     );
   }
@@ -436,14 +447,19 @@ function ConnectionSheetBody({
           {conn.appName} · {conn.mode}
         </SheetDescription>
       </SheetHeader>
-      <SheetPanel className="p-0">
-        <div className="grid divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <ScrollArea className="min-h-0" fill scrollFade>
+        <div className="grid min-h-full divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           <section className={sheetSection}>
             <div className={sheetHeading}>Identity</div>
             <ConnectionDataList conn={conn} />
           </section>
           <section className={sheetSection}>
-            <AppChannelColumn appChannels={appChannels} conn={conn} onPick={setProbeChannel} />
+            <AppChannelColumn
+              appChannels={appChannels}
+              channel={channel}
+              conn={conn}
+              onPick={setProbeChannel}
+            />
           </section>
           <section className={sheetSection}>
             <div className={sheetHeading}>Probe</div>
@@ -456,7 +472,7 @@ function ConnectionSheetBody({
             />
           </section>
         </div>
-      </SheetPanel>
+      </ScrollArea>
     </>
   );
 }
