@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { PaperPlaneTiltIcon, PlugsConnectedIcon } from '@phosphor-icons/react/dist/ssr';
 import { Badge } from '@/siteplane/components/badge';
 import { Button } from '@/siteplane/components/button';
-import { Card, CardAction, CardHeader, CardPanel, CardTitle } from '@/siteplane/components/card';
+import { Card, CardPanel } from '@/siteplane/components/card';
 import { CodeBlock } from '@/siteplane/components/code';
 import { CopyButton } from '@/siteplane/components/copy-button';
 import {
@@ -30,7 +30,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/siteplane/components/select';
-import { Separator } from '@/siteplane/components/separator';
+import {
+  Sheet,
+  SheetDescription,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+} from '@/siteplane/components/sheet';
 import {
   Table,
   TableBody,
@@ -250,8 +257,8 @@ function ConnectionDataList({ conn }: { conn: LiveConnection }) {
   );
 }
 
-const dockSection = 'p-4 lg:p-5';
-const dockHeading = 'mb-2 font-medium text-muted-foreground text-xs uppercase tracking-wide';
+const sheetSection = 'p-4 lg:p-5';
+const sheetHeading = 'mb-2 font-medium text-muted-foreground text-xs uppercase tracking-wide';
 
 // Channel names carry the client domain as a prefix ({domain}{type}_…), e.g.
 // c4105ke1501.kfd.co.idpoli_semua_… or 192.168.103.98_pelayanan1_farmasi_… —
@@ -283,7 +290,7 @@ function AppChannelColumn({
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className={dockHeading}>Subscribed by this socket</div>
+      <div className={sheetHeading}>Subscribed by this socket</div>
       <div className="flex flex-wrap gap-1">
         {conn.channels.length === 0 ? (
           <span className="text-muted-foreground text-xs">—</span>
@@ -295,7 +302,7 @@ function AppChannelColumn({
           ))
         )}
       </div>
-      <div className={`${dockHeading} mt-3 flex items-baseline justify-between gap-2`}>
+      <div className={`${sheetHeading} mt-3 flex items-baseline justify-between gap-2`}>
         <span className="min-w-0 truncate">
           Channels on {conn.appName}
           {socketPrefix && filter === socketPrefix ? ` matching ${socketPrefix}` : ''} (
@@ -346,15 +353,49 @@ function AppChannelColumn({
   );
 }
 
-function ConnectionDock({
+function ConnectionSheet({
   conn,
   missing,
   onClose,
   onError,
+  open,
 }: {
   conn: LiveConnection | null;
   missing: boolean;
   onClose: () => void;
+  onError: (message: string) => void;
+  open: boolean;
+}) {
+  return (
+    <Sheet
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          onClose();
+        }
+      }}
+      open={open}
+    >
+      {/* The three columns need ~1 000 px; the popup's own max-w-100 caps a
+       * side sheet at 400, so widen it here. */}
+      <SheetPopup className="max-w-5xl">
+        <ConnectionSheetBody
+          conn={conn}
+          key={conn === null ? 'gone' : connKey(conn)}
+          missing={missing}
+          onError={onError}
+        />
+      </SheetPopup>
+    </Sheet>
+  );
+}
+
+function ConnectionSheetBody({
+  conn,
+  missing,
+  onError,
+}: {
+  conn: LiveConnection | null;
+  missing: boolean;
   onError: (message: string) => void;
 }) {
   const appId = conn?.appId;
@@ -371,53 +412,52 @@ function ConnectionDock({
 
   if (conn === null) {
     return (
-      <Card>
-        <CardPanel>
+      <>
+        <SheetHeader>
+          <SheetTitle>Connection</SheetTitle>
+        </SheetHeader>
+        <SheetPanel>
           <ConnectionDetailEmpty missing={missing} />
-        </CardPanel>
-      </Card>
+        </SheetPanel>
+      </>
     );
   }
 
   const channel = probeChannel || conn.channels[0] || '';
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex min-w-0 items-center gap-2">
-          <CardTitle className="truncate font-mono text-sm">{conn.connId}</CardTitle>
+    <>
+      <SheetHeader>
+        <SheetTitle className="flex min-w-0 items-center gap-2 text-sm">
+          <span className="truncate font-mono">{conn.connId}</span>
           <CopyButton value={conn.connId} />
-          <span className="text-muted-foreground text-xs">
-            {conn.appName} · {conn.mode}
-          </span>
+        </SheetTitle>
+        <SheetDescription>
+          {conn.appName} · {conn.mode}
+        </SheetDescription>
+      </SheetHeader>
+      <SheetPanel className="p-0">
+        <div className="grid divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          <section className={sheetSection}>
+            <div className={sheetHeading}>Identity</div>
+            <ConnectionDataList conn={conn} />
+          </section>
+          <section className={sheetSection}>
+            <AppChannelColumn appChannels={appChannels} conn={conn} onPick={setProbeChannel} />
+          </section>
+          <section className={sheetSection}>
+            <div className={sheetHeading}>Probe</div>
+            <ProbePanel
+              appChannels={appChannels}
+              channel={channel}
+              conn={conn}
+              onChannelChange={setProbeChannel}
+              onError={onError}
+            />
+          </section>
         </div>
-        <CardAction>
-          <Button onClick={onClose} size="xs" variant="ghost">
-            ✕ Close
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <Separator />
-      <div className="grid divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-        <section className={dockSection}>
-          <div className={dockHeading}>Identity</div>
-          <ConnectionDataList conn={conn} />
-        </section>
-        <section className={dockSection}>
-          <AppChannelColumn appChannels={appChannels} conn={conn} onPick={setProbeChannel} />
-        </section>
-        <section className={dockSection}>
-          <div className={dockHeading}>Probe</div>
-          <ProbePanel
-            appChannels={appChannels}
-            channel={channel}
-            conn={conn}
-            onChannelChange={setProbeChannel}
-            onError={onError}
-          />
-        </section>
-      </div>
-    </Card>
+      </SheetPanel>
+    </>
   );
 }
 
@@ -618,15 +658,13 @@ export function ConnectionsView({ onError }: ConnectionsViewProps) {
         </CardPanel>
       </Card>
 
-      {selectedKey !== null ? (
-        <ConnectionDock
-          conn={selected}
-          key={connKey(selected ?? { appId: '', connId: 'gone' })}
-          missing={selected === null}
-          onClose={() => setSelectedKey(null)}
-          onError={onError}
-        />
-      ) : null}
+      <ConnectionSheet
+        conn={selected}
+        missing={selected === null && selectedKey !== null}
+        onClose={() => setSelectedKey(null)}
+        onError={onError}
+        open={selectedKey !== null}
+      />
     </div>
   );
 }
