@@ -24,9 +24,13 @@ export default async function setup() {
   }
   // wrangler validates assets.directory at boot; CI has no built admin SPA and
   // no test reads real assets — a stub index.html keeps /admin/ SPA-shaped.
+  // It must sit at dist/admin/index.html like the real build output: a root
+  // dist/index.html makes GET / match an asset (200) instead of reaching the
+  // Worker's redirect to /admin/, so remove any stray copy an earlier run left.
   const adminDist = path.resolve(workerDir, '..', 'admin', 'dist');
-  mkdirSync(adminDist, { recursive: true });
-  const stubIndex = path.join(adminDist, 'index.html');
+  rmSync(path.join(adminDist, 'index.html'), { force: true });
+  const stubIndex = path.join(adminDist, 'admin', 'index.html');
+  mkdirSync(path.dirname(stubIndex), { recursive: true });
   if (!existsSync(stubIndex)) {
     writeFileSync(stubIndex, '<!doctype html><html><body><div id="root"></div></body></html>\n');
   }
